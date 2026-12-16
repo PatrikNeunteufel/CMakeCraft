@@ -2,7 +2,7 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.2
+# Version: 1.1.3
 # Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -35,6 +35,9 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.3 (CMakeCraft v0.16.1):
+#   - E307 no longer raised: discover needs no script of a framework
 #
 # Changes v1.1.2 (CMakeCraft v0.16.0):
 #   - Catalog: E307 (discover script of the test framework not found)
@@ -128,7 +131,8 @@ include_guard(GLOBAL)
             E303 - Test source directory not found
             E304 - App test target without type
             E305 - Path of an app test target does not exist
-            E307 - discover: Catch.cmake / doctestAddTests.cmake not found
+            E307 - discover: script of the test framework not found
+                   (v0.16.0 only; no longer raised since v0.16.1)
 
         E4xx - Apps
             E400 - App definition without name (collect phase)

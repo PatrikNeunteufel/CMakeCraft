@@ -1,6 +1,6 @@
 # Project — Project Pipeline Modules
 
-> **Version:** 1.1.0  
+> **Version:** 1.1.1  
 > **Date:** 2026-12-16  
 > **Language:** English  
 > **German:** [README.md](../../../../de/guide/module/project/project_README.md)
@@ -29,6 +29,7 @@
 2. [TestCollect.md](TestCollect.md) — JSON parsing
 3. [TestCreate.md](TestCreate.md) — Test target creation
 4. [TestDiscover.md](TestDiscover.md) — Register test cases one by one with CTest (`discover`, phase 13)
+5. [TestDiscoverList.md](TestDiscoverList.md) — List the cases of catch2 and doctest (when ctest starts)
 
 **Building a package?** (Phase 10)
 1. [Packages.md](Packages.md) — Block `packages` → target `package_<name>`
@@ -76,6 +77,7 @@ Solution.cmake          ← Loads and parses Solution.json
          ├── TestCollect      → JSON → Context
          ├── TestCreate       → Context → Test Target
          └── TestDiscover     → one CTest test per test case (phase 13; also from AppCreate)
+             └── TestDiscoverList → list catch2/doctest (runs under ctest)
 ```
 
 ---
@@ -113,6 +115,7 @@ Solution.cmake          ← Loads and parses Solution.json
 | [TestCollect.md](TestCollect.md) | JSON parsing → context |
 | [TestCreate.md](TestCreate.md) | Context → test target |
 | [TestDiscover.md](TestDiscover.md) | `discover`: every test case its own CTest test (phase 13; also for app tests) |
+| [TestDiscoverList.md](TestDiscoverList.md) | Script under ctest: list the cases of catch2 and doctest, `add_test` with properties per case |
 
 ### App Containers (Phase 8)
 
@@ -182,4 +185,5 @@ All pipelines follow the same Collect/Create pattern:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: TestDiscoverList.md in quick start, pipeline and file list** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: TestDiscover.md (field `discover`, phase 13) in quick start, pipeline and file list; Changelog section new (earlier states only in the Git history)** |

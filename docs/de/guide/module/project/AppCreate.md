@@ -1,6 +1,6 @@
 # AppCreate.cmake — Dokumentation
 
-> **Version:** 1.0.4  
+> **Version:** 1.0.5  
 > **Datum:** 2026-12-16  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung  
@@ -273,7 +273,6 @@ Alle Keys setzt [AppCollect § 5.5/5.6](AppCollect.md).
 - `E305` — Pfad des Test-Targets existiert nicht
 - `E010` — Framework/External nicht definiert
 - `E101` — Dependency des Test-Targets existiert nicht
-- `E307` — `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden
 - `W403` — Tests konfiguriert, aber `tests/` fehlt oder das Target hat keine Sources
 
 ---
@@ -483,7 +482,6 @@ ctest --timeout 60
 | `E301` | Kein Test-Framework angegeben (weder `tests.framework` noch `targets[].framework`) |
 | `E302` | Unbekanntes Test-Framework (gültig: `doctest`, `googletest`, `catch2`) |
 | `E305` | Pfad des Test-Targets existiert nicht |
-| `E307` | `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden |
 
 ### 8.3 Warnungen (W4xx)
 
@@ -557,6 +555,7 @@ int main() {
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.5** | **2026-12-16** | **E307 aus § 4.3 und § 8.2 entfernt: seit CMakeCraft v0.16.1 nicht mehr ausgelöst (kein Skript eines Frameworks nötig)** |
 | **1.0.4** | **2026-12-16** | **_create_app_test_target(): neuer Parameter DISCOVER — mit `tests.targets[].discover` wird jeder Testfall ein eigener CTest-Test (`_craft_discover_tests()`, TestDiscover.cmake); Key TESTS_TARGET_{n}_DISCOVER (§ 4.3), E307 (§ 4.3, § 8.2) (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-11-09** | **An den Code angeglichen: § 8.2 E301 = kein Framework, E302 = unbekanntes Framework (wie § 4.3); E101 und E305 ergänzt** |
 | **1.0.2** | **2026-10-09** | **_create_app_test_target(): neuer Parameter COMPILE_OPTIONS — `tests.targets[].compile_options` wird als PRIVATE Compiler-Flags ans Test-Target gesetzt (CMakeCraft v0.11.0)** |

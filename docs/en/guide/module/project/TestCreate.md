@@ -1,6 +1,6 @@
 # TestCreate.cmake — Module Documentation
 
-> **Version:** 1.1.0  
+> **Version:** 1.1.1  
 > **Date:** 2026-12-16  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
@@ -206,8 +206,9 @@ ctest --output-on-failure           # Output on failure
 If `DISCOVER` is set, the module calls `_craft_discover_tests(name framework timeout labels parallel)` from
 [TestDiscover.cmake](TestDiscover.md) instead of `add_test()` and `set_tests_properties()`
 (`cmake/project/TestCreate.cmake:328-330`). Every test case becomes a CTest test `<name>: <case>`, listed when
-ctest starts; `TIMEOUT`, `LABELS` and `RUN_SERIAL` apply per case. If `doctestAddTests.cmake` (doctest) or
-`Catch.cmake` (catch2) is missing in the external, configuring aborts with E307.
+ctest starts; `TIMEOUT`, `LABELS` and `RUN_SERIAL` apply per case. CMakeCraft lists catch2 and
+doctest itself ([TestDiscoverList.cmake](TestDiscoverList.md)); the external needs no framework script (since
+v0.16.1).
 
 ---
 
@@ -242,6 +243,7 @@ ctest starts; `TIMEOUT`, `LABELS` and `RUN_SERIAL` apply per case. If `doctestAd
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §6.4 without E307 — no framework script needed** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: context key DISCOVER, call of `_craft_discover_tests()` (§4.1, new §6.4), dependency TestDiscover.cmake** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |
 | 0.5.1 | 2025-12-17 | collect_sources() integration, SourceCollect.cmake dependency |

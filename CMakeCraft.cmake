@@ -3,7 +3,7 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.16.0
+# Version:      0.16.1
 # Date:         2026-12-16
 #
 # Description:
@@ -29,6 +29,16 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.16.1 (2026-12-16): discover: cases with ";" in the name keep labels
+#                        and timeout (v0.16.0 set them over TEST_LIST, which
+#                        splits such names; finding of Novaseed). catch2 and
+#                        doctest cases are listed by CMakeCraft
+#                        (TestDiscoverList.cmake), name and properties written
+#                        together; googletest via the module's PROPERTIES,
+#                        labels separated by "\;". catch_discover_tests kept
+#                        only the first label, doctest's script split names at
+#                        ";" into tests that passed without selecting a case.
+#                        No framework script needed: E307 no longer raised.
 #   v0.16.0 (2026-12-16): Test cases registered one by one. New field
 #                        "discover": true on tests[] and
 #                        apps[].tests.targets[] registers each case as CTest

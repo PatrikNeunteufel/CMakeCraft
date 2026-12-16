@@ -1,6 +1,6 @@
 # Solution.json — Cheatsheet
 
-> **Version:** 1.2.0  
+> **Version:** 1.2.1  
 > **Date:** 2026-12-16  
 > **For:** CMake Architecture  
 > **Language:** English  
@@ -171,8 +171,8 @@
 ```
 
 Every test case becomes its own CTest test `Sim_Tests: <case>`; `timeout`, `labels` and `parallel` apply per case.
-The cases are listed when ctest starts (`-C <configuration>` under Visual Studio). doctest needs
-`doctestAddTests.cmake` in the external (otherwise E307). See [Solution_Schema.md](../references/Solution_Schema.md) §8.8.
+The cases are listed when ctest starts (`-C <configuration>` under Visual Studio). Names with `;`, `,` or `[` are
+allowed; the external needs no framework script (since v0.16.1). See [Solution_Schema.md](../references/Solution_Schema.md) §8.8.
 
 ### Test Type Defaults
 

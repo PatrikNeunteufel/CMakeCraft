@@ -1,6 +1,6 @@
 # Solution Schema — Referenz
 
-> **Version:** 1.1.0  
+> **Version:** 1.1.1  
 > **Solution Schema Version:** 1.0  
 > **Datum:** 2026-12-16  
 > **Typ:** Reference  
@@ -722,6 +722,7 @@ drei Frameworks.
 | Catch2 `SKIP` | `SKIP_RETURN_CODE 4`: ein Fall, der sich mit `SKIP` verabschiedet, zählt als übersprungen |
 | Verborgene Fälle | Catch2-Fälle mit `[.]` werden nicht angemeldet |
 | Arbeitsverzeichnis | Build-Verzeichnis, wie ohne `discover` |
+| Sonderzeichen im Namen | Fälle mit `;`, `,` oder `[` im Namen werden unzerteilt angemeldet und tragen Labels und `timeout` (seit v0.16.1; in v0.16.0 verloren Namen mit `;` beides) |
 
 **Wann die Fälle gelistet werden:** erst wenn ctest startet (Discovery-Modus `PRE_TEST`), für jede Konfiguration
 getrennt und erneut nur, wenn die Exe neuer ist als die Liste. Unter Generatoren mit mehreren Konfigurationen
@@ -731,15 +732,11 @@ getrennt und erneut nur, wenn die Exe neuer ist als die Liste. Unter Generatoren
 `<Target>_NO_TESTS`. Beide schlagen fehl und tragen die Labels des Eintrags, damit `ctest -L <Label>` ein fehlendes
 Target nicht verschweigt.
 
-**Was das External mitbringen muss:**
-
-| Framework | Gebraucht | Gesucht in |
-|-----------|-----------|------------|
-| `catch2` | `Catch.cmake` | `extras/` des Externals (Git oder lokal), sonst neben `Catch2Config.cmake` (`Catch2_DIR`) |
-| `googletest` | — | CMake-Modul `GoogleTest` |
-| `doctest` | `doctestAddTests.cmake` aus dem doctest-Repo, passend zur Fassung von `doctest.h` | `scripts/cmake/`, `cmake/` oder Wurzel des Externals |
-
-Fehlt die Datei, bricht der Configure mit **E307** ab und nennt die durchsuchten Ordner.
+**Was das External mitbringen muss:** nichts über das Framework hinaus. catch2- und doctest-Fälle listet CMakeCraft
+selbst auf (`--list-tests` bzw. `--list-test-cases`, `cmake/project/TestDiscoverList.cmake`) und schreibt Name und
+Eigenschaften jedes Falls zusammen; googletest geht über `gtest_discover_tests` des CMake-Moduls `GoogleTest`.
+`Catch.cmake` und `doctestAddTests.cmake` werden seit v0.16.1 nicht gebraucht (v0.16.0 verlangte sie und brach
+sonst mit E307 ab).
 
 **Wann es sich lohnt:** wenn einzelne Fälle lange laufen und eine eigene Grenze brauchen, oder um zu sehen, welcher
 Fall hängt. Jeder Fall startet die Exe neu; bei teurer Initialisierung je Prozess wird der ganze Lauf langsamer.
@@ -1277,7 +1274,7 @@ Der optionale Block legt ein Bauziel für die API-Referenz an. Doxygen läuft mi
 | E301 | Unbekanntes Test-Framework |
 | E302 | source_from Executable existiert nicht |
 | E303 | Test-Source-Verzeichnis nicht gefunden |
-| E307 | `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden |
+| E307 | `discover`: Skript des Frameworks nicht gefunden — nur v0.16.0, seit v0.16.1 nicht mehr ausgelöst |
 
 ### 13.3 App-Container Fehler (apps[])
 
@@ -1301,7 +1298,7 @@ Der optionale Block legt ein Bauziel für die API-Referenz an. Doxygen läuft mi
 | E303 | Test-Target: `name` fehlt |
 | E304 | Test-Target: `type` fehlt |
 | E305 | Test-Pfad existiert nicht |
-| E307 | `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden |
+| E307 | `discover`: Skript des Frameworks nicht gefunden — nur v0.16.0, seit v0.16.1 nicht mehr ausgelöst |
 
 ### 13.5 Warnungen
 
@@ -1337,6 +1334,7 @@ Der optionale Block legt ein Bauziel für die API-Referenz an. Doxygen läuft mi
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §8.8 — Namen mit `;`, `,`, `[` behalten Labels und `timeout`; das External braucht kein Skript des Frameworks mehr (catch2 und doctest listet CMakeCraft selbst); E307 in §13.2/§13.4 als nicht mehr ausgelöst** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: Feld `discover` für tests[] (§8.3, neuer §8.8) und apps[].tests.targets[] (§9.8) — jeder Testfall ein eigener CTest-Test, E307. Berichtigt: §13.4 nannte E306 (keine Source-Dateien), das der Code nicht auslöst; ein App-Test-Target ohne Sources meldet W403 (`cmake/project/AppCreate.cmake:710`)** |
 | **1.0.8** | **2026-11-26** | **CMakeCraft v0.15.0: Block `documentation` (§10) — Ziel `docs` mit der Doxyfile des Projekts (`doxyfile`, `target`), E107, W202. Abschnitte 10–14 werden 11–15; ältere Einträge unten nennen die alte Nummerierung** |
 | **1.0.7** | **2026-11-09** | **An den Code angeglichen: `schemaVersion` im vollständigen Beispiel §11 ist `"1.0"` (`cmake/project/Solution.cmake:50`); CMakeCraft v0.14.1: `required` ohne `find_package(… REQUIRED)`, E504/E505 in §12.1, E217 als nicht ausgelöst** |

@@ -1,6 +1,6 @@
 # Erste Schritte – Benutzerhandbuch
 
-> **Version:** 1.0.3  
+> **Version:** 1.0.4  
 > **Datum:** 2026-12-16  
 > **Typ:** Guide  
 > **Status:** Stabil  
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — unverändert übernehmen.
-- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.16.0")`.
+- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.16.1")`.
 - `CMakeLists.txt` — nur den Namen in `project(<Name> LANGUAGES NONE)` anpassen. Die Zeile ist
   Pflicht (seit v0.13.0, sonst E005); Name und Version setzt CMakeCraft aus der Solution.json.
 
@@ -935,6 +935,7 @@ cmake --build out/build/... --target help
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.0.4 | 2026-12-16 | CMakeCraft v0.16.1: Pin-Beispiel v0.16.1 |
 | 1.0.3 | 2026-12-16 | CMakeCraft v0.16.0: Pin-Beispiel v0.16.0 |
 | 1.0.2 | 2026-11-26 | Pin-Beispiel v0.15.0 |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: Bezug über `templates/consumer/` und `cmakecraft.pin` (§3.1, §4), `CMakeLists.txt` als Dünnfassung mit Pflichtzeile `project(<Name> LANGUAGES NONE)`, `schemaVersion` `1.0`, Standardpfade `projects/exec/…` und `projects/libs/…`, `Source.cmake` (explizite Quellen), Ausgabepfad `exec/<Name>/bin/<Config>/`, vorhandene Presets, Fehlermeldungen E001/E101/E104 statt `[E0401]`, `settings.output` und `all_tests` entfernt |

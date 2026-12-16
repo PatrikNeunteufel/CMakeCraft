@@ -1,6 +1,6 @@
 # Build System Tests — Phase Test Documentation
 
-> **Version:** 1.0.3  
+> **Version:** 1.0.4  
 > **Date:** 2026-12-16  
 > **Language:** English  
 > **German:** [buildSystemTest_README.md](../../../../de/guide/module/buildSystemTest/buildSystemTest_README.md)
@@ -69,7 +69,7 @@ Files: cmake/buildSystemTest/phase<n>.cmake
 | [Phase10_doc.md](Phase10_doc.md) | 10 | Packages, CMakeCraftPackage, archive externals |
 | [Phase11_doc.md](Phase11_doc.md) | 11 | compile_options per library, source package, E105, E106 |
 | [Phase12_doc.md](Phase12_doc.md) | 12 | Target `docs` from `documentation.doxygen`, W202, E107 |
-| [Phase13_doc.md](Phase13_doc.md) | 13 | Test cases one by one (`discover`), placeholders, E307 |
+| [Phase13_doc.md](Phase13_doc.md) | 13 | Test cases one by one (`discover`), placeholders, names with `;`, `,`, `[` |
 
 ---
 
@@ -89,7 +89,7 @@ Files: cmake/buildSystemTest/phase<n>.cmake
 | **10** | ✅ Stable | Packages, CMakeCraftPackage, archive/Handler | Package target, output_name/defines, fetch via URL/cache/fallback path, apply to target |
 | **11** | ✅ Stable | LibraryCreate, SourcePackage, PackageBuild, CompilerOptions | compile_options on the target, generated CMakeLists.txt, build the package, build and run a consumer without CMakeCraft, E105, E106 |
 | **12** | ✅ Stable | Documentation | Doxyfile in the project root, not part of ALL, `target`, exit code passed through, W202, E107, E001 |
-| **13** | ✅ Stable | TestDiscover, TestCreate, AppCreate | Placeholders `_NOT_BUILT`/`_NO_TESTS` with labels, one test per case (catch2, googletest, doctest, app test), TIMEOUT/LABELS/RUN_SERIAL/SKIP_RETURN_CODE per case, `-L`/`-R`, E307; builds Catch2 and GoogleTest (a few minutes) |
+| **13** | ✅ Stable | TestDiscover, TestDiscoverList, TestCreate, AppCreate | Placeholders `_NOT_BUILT`/`_NO_TESTS` with labels, one test per case (catch2, googletest, doctest, app test), TIMEOUT/LABELS/RUN_SERIAL/SKIP_RETURN_CODE per case, names with `;`, `,`, `[`, `-L`/`-R`, catch2 without `Catch.cmake`; builds Catch2 and GoogleTest (a few minutes) |
 
 ---
 
@@ -172,6 +172,7 @@ Each phase sets a cache flag on success:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: phase 13 with names containing `;`, `,`, `[` and catch2 without `Catch.cmake` (instead of E307)** |
 | **1.0.3** | **2026-12-16** | **CMakeCraft v0.16.0: phase 13 (test cases one by one, `discover`)** |
 | **1.0.2** | **2026-11-26** | **CMakeCraft v0.15.0: phase 12 (target `docs`, Doxygen)** |
 | **1.0.1** | **2026-11-09** | **Aligned with the code: `RUN_BUILD_SYSTEM_TESTS` default `OFF`, preset `craft-selftest`; phase tests run from `CMakeCraft.cmake`, file names `phase<n>.cmake` in lowercase; `TEST_PHASE` only takes effect together with `RUN_BUILD_SYSTEM_TESTS=ON`** |

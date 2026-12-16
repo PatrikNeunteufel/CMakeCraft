@@ -1,6 +1,6 @@
 # CMakeLists.txt — Reference
 
-> **Version:** 1.0.4  
+> **Version:** 1.0.5  
 > **Date:** 2026-12-16  
 > **Type:** Reference  
 > **Status:** Stable  
@@ -117,7 +117,7 @@ How a consumer obtains CMakeCraft (bootstrap fetch via `cmakecraft.pin`, develop
 | **10** | Packages & archive externals | Packages, PackageBuild (build-time script), archive/Handler, `CMakeCraftPackage.cmake` | ✅ |
 | **11** | Library `compile_options` & source package | LibraryCreate, SourcePackage | ✅ |
 | **12** | Documentation (Doxygen) | Documentation | ✅ |
-| **13** | Test cases one by one (`discover`) | TestDiscover (from TestCreate and AppCreate) | ✅ |
+| **13** | Test cases one by one (`discover`) | TestDiscover, TestDiscoverList (from TestCreate and AppCreate) | ✅ |
 
 ### Execution Order
 
@@ -421,7 +421,7 @@ CMakeCraft/
 │   │   ├── Apps.cmake, AppCollect.cmake, AppCreate.cmake
 │   │   ├── Packages.cmake, PackageBuild.cmake, SourcePackage.cmake
 │   │   ├── Documentation.cmake
-│   │   └── Tests.cmake, TestCollect.cmake, TestCreate.cmake, TestDiscover.cmake
+│   │   └── Tests.cmake, TestCollect.cmake, TestCreate.cmake, TestDiscover.cmake, TestDiscoverList.cmake
 │   ├── externals/              ← externals system (phase 5, 6, 9, 10)
 │   │   ├── Orchestrator.cmake
 │   │   ├── core/Fetch.cmake
@@ -600,6 +600,7 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.6.0/gcc_64
 - [Documentation.md](project/Documentation.md)
 - [Tests.md](project/Tests.md)
 - [TestDiscover.md](project/TestDiscover.md)
+- [TestDiscoverList.md](project/TestDiscoverList.md)
 
 ### Build System Tests
 
@@ -618,6 +619,7 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.6.0/gcc_64
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.5** | **2026-12-16** | **CMakeCraft v0.16.1: TestDiscoverList.cmake in phase 13, directory tree and see also** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.0: phase 13 (TestDiscover.cmake, field `discover`) and phase test 13; §7.2 names the success flags up to `PHASE13_TEST_PASSED` (still said 11)** |
 | **1.0.3** | **2026-11-26** | **CMakeCraft v0.15.0: phase 12 (Documentation.cmake, target `docs`) and phase test 12; section 5.9 new, tests now 5.10** |
 | **1.0.2** | **2026-11-09** | **Aligned with the code: entry point `CMakeCraft.cmake` (self-locating, `CMAKECRAFT_DIR`), `CMakeLists.txt` as a thin wrapper with the required `project()` line; execution order externals → libraries → executables → apps → packages → tests; phases 1–11 and phase tests 1–11; `RUN_BUILD_SYSTEM_TESTS` default `OFF`, preset `craft-selftest`; `BUILD_TESTS`, debug levels, debug IDs, directory tree and error messages (E005, E101, E010) as in the code** |

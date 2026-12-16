@@ -1,6 +1,6 @@
 # Module — CMake-Modul-Dokumentation
 
-> **Version:** 1.0.3  
+> **Version:** 1.0.4  
 > **Datum:** 2026-12-16  
 > **Sprache:** Deutsch  
 > **English:** [README.md](../../../en/guide/module/README.md)
@@ -29,7 +29,7 @@ Die Modul-Dokumentation beschreibt alle CMake-Module des Build-Systems. Jedes Mo
 | Kategorie | Beschreibung | Module |
 |-----------|--------------|--------|
 | **Core** | Grundlegende Funktionen | 10 Module |
-| **Project** | Projekt-Erstellung | 19 Module |
+| **Project** | Projekt-Erstellung | 20 Module |
 | **Externals** | Dependency-Management | 9 Module + Hooks, Includes, Systempakete |
 
 ---
@@ -87,6 +87,7 @@ project/
 ├── TestCollect.cmake        → Test-Discovery
 ├── TestCreate.cmake         → Test-Erstellung
 ├── TestDiscover.cmake       → Testfälle einzeln bei CTest (Phase 13)
+├── TestDiscoverList.cmake   → Fälle von catch2/doctest auflisten (unter ctest)
 ├── Apps.cmake               → App-Container-Pipeline (Phase 8)
 ├── AppCollect.cmake         → App-Discovery
 ├── AppCreate.cmake          → App-Erstellung (Core/Runner/Tests)
@@ -127,6 +128,7 @@ externals/
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: Project 20 Module (`TestDiscoverList.cmake`)** |
 | **1.0.3** | **2026-12-16** | **CMakeCraft v0.16.0: Project 19 Module (`TestDiscover.cmake`), Phasentests 1–13; `Documentation.cmake` im Baum der Project-Module nachgetragen; Kopf auf den jüngsten Eintrag (stand seit 1.0.2 noch auf 1.0.1)** |
 | **1.0.2** | **2026-11-26** | **CMakeCraft v0.15.0: Project 18 Module (`Documentation.cmake`), Phasentests 1–12** |
 | **1.0.1** | **2026-11-09** | **An den Code angeglichen: Phasentests 1–11; Modulzahlen (Core 10 mit `Configurations.cmake`, Project 17); Phasen der Modulgruppen; Externals-Baum mit `local/` und `system/`** |

@@ -1,6 +1,6 @@
 # TestDiscover.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.0  
+> **Version:** 1.1.0  
 > **Datum:** 2026-12-16  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
@@ -9,8 +9,8 @@
 > **Sprache:** Deutsch  
 > **English:** [TestDiscover.md](../../../../en/guide/module/project/TestDiscover.md)  
 > **Modul:** [`cmake/project/TestDiscover.cmake`](../../../../../cmake/project/TestDiscover.cmake)  
-> **Modul-Version:** 1.0.0  
-> **Phase:** 7 und 8 (aufgerufen aus TestCreate und AppCreate); Selbsttest: Phase 13
+> **Modul-Version:** 1.1.0  
+> **Phase:** 13 (Testfälle einzeln, aufgerufen aus Phase 7 und 8)
 
 ---
 
@@ -36,31 +36,39 @@ CTest-Test je Target. Unterstützt sind `catch2`, `googletest` und `doctest`.
 | Eigenschaft | Wert |
 |-------------|------|
 | Name je Fall | `<Target>: <Fall>` (Präfix `"<Target>: "`) |
-| Wann gelistet | beim Start von ctest (`DISCOVERY_MODE PRE_TEST`), je Konfiguration; erneut nur, wenn die Exe neuer ist als die Liste |
+| Wann gelistet | beim Start von ctest (PRE_TEST), je Konfiguration; erneut nur, wenn die Exe neuer ist als die Liste |
+| Wie gelistet | catch2 und doctest: CMakeCraft selbst ([TestDiscoverList.cmake](TestDiscoverList.md)); googletest: `gtest_discover_tests` des CMake-Moduls `GoogleTest` |
 | Arbeitsverzeichnis | `CMAKE_BINARY_DIR`, wie ohne `discover` |
 | Eigenschaften je Fall | `TIMEOUT`, `LABELS`, `RUN_SERIAL` bei `parallel: false`, bei catch2 zusätzlich `SKIP_RETURN_CODE 4` |
+| Fallnamen | `;`, `,` und `[` im Namen sind erlaubt (Phasentest 13 belegt sie für catch2 `;`, doctest `;`, `,`, `[`) |
 | Exe nicht gebaut | Platzhalter `<Target>_NOT_BUILT`, schlägt fehl, trägt die Labels |
 | Exe listet keinen Fall | Platzhalter `<Target>_NO_TESTS`, schlägt fehl, trägt die Labels |
-| Multi-Config ohne `-C` | keine Fälle, keine Platzhalter (ctest braucht `-C <Konfiguration>`) |
+| Multi-Config ohne `-C` | keine Fälle, keine Platzhalter; Hinweis `No configuration for testing specified, use '-C <cfg>'.` |
+| Skript eines Frameworks | nicht nötig — weder `Catch.cmake` noch `doctestAddTests.cmake` (seit v0.16.1) |
 
 ### Warum PRE_TEST und nicht POST_BUILD
 
 Unter Generatoren mit mehreren Konfigurationen (Visual Studio, Ninja Multi-Config) schreibt `POST_BUILD` **eine**
-Liste für alle Konfigurationen, mit dem Pfad der zuletzt gebauten Exe. `PRE_TEST` listet je Konfiguration getrennt
-(Kopfkommentar `cmake/project/TestDiscover.cmake:26-29`).
+Liste für alle Konfigurationen, mit dem Pfad der zuletzt gebauten Exe. PRE_TEST listet je Konfiguration getrennt
+(Kopfkommentar `cmake/project/TestDiscover.cmake:25-28`).
 
-### Warum die Eigenschaften nicht über PROPERTIES der Frameworks laufen
+### Warum CMakeCraft catch2 und doctest selbst auflistet (seit v0.16.1)
 
-Die Skripte von Catch2, GoogleTest und doctest zerlegen Listenwerte in `PROPERTIES`: `LABELS "unit;fast"` käme als
-`LABELS unit fast` an. CMakeCraft setzt die Eigenschaften deshalb selbst, in einer zweiten Include-Datei, die ctest
-**nach** der Liste der Fälle liest und die die Variable aus `TEST_LIST` auswertet (`TestDiscover.cmake:31-35`,
-`:221-248`).
+Name und Eigenschaften eines Falls müssen zusammen geschrieben werden, sonst geht ein Name mit `;` verloren. Die
+Kopfkommentare (`TestDiscover.cmake:41-51`, `TestDiscoverList.cmake:26-35`) nennen die Befunde:
 
-### Warum doctest eigens behandelt wird
+| Weg | Befund |
+|-----|--------|
+| Eigenschaften über die Variable aus `TEST_LIST` (v0.16.0) | Eine CMake-Liste zerlegt Namen mit `;` — solche Fälle bekamen weder Labels noch `TIMEOUT` (Befund Novaseed) |
+| `catch_discover_tests` von Catch2 | behält von mehreren Labels nur das erste |
+| `doctestAddTests.cmake` von doctest | zerlegt Namen mit `;` in Tests, die keinen Fall wählen und grün sind (doctest endet mit 0, wenn nichts gewählt ist) |
+| Labels am Verzeichnis | ctest gibt sie nur Tests, deren Arbeitsverzeichnis das Verzeichnis selbst ist |
 
-`doctest_discover_tests()` aus dem doctest-Repo kennt nur `POST_BUILD`. CMakeCraft schreibt die PRE_TEST-Include-Datei
-deshalb selbst — so, wie `Catch.cmake` und `GoogleTest.cmake` es tun — und ruft daraus beim Start von ctest
-`doctestAddTests.cmake` des Externals auf (`TestDiscover.cmake:116-161`).
+### Warum googletest beim CMake-Modul bleibt
+
+`gtest_discover_tests` übernimmt alle Eigenschaften über `PROPERTIES`; mehrere Labels kommen an, wenn sie mit `\;`
+getrennt sind (gemessen 2026-12-16, auch mit dem Build-Root als Arbeitsverzeichnis). Namen von googletest-Fällen
+können kein `;` enthalten (`TestDiscover.cmake:33-35`).
 
 ### Position im Ablauf
 
@@ -74,12 +82,10 @@ Kein eigener Pipeline-Schritt: [TestCreate.cmake](TestCreate.md) (Phase 7) und [
 
 | Modul | Verwendung |
 |-------|------------|
-| Errors.cmake | `cmake_fatal` (E301, E307) |
+| Errors.cmake | `cmake_fatal` (E301) |
 | Debug.cmake | `dbg` (ID `TESTS`, Level `DBG_RARE`) |
+| [TestDiscoverList.cmake](TestDiscoverList.md) | Auflisten der Fälle von catch2 und doctest; liest ctest beim Start |
 | GoogleTest (CMake-Modul) | `gtest_discover_tests()` für `googletest` |
-| `Catch.cmake` des catch2-Externals | `catch_discover_tests()` für `catch2` |
-| `doctestAddTests.cmake` des doctest-Externals | Auflisten der Fälle für `doctest` |
-| Global Properties der Externals | `EXTERNAL_<name>_SOURCE_DIR` (gefetcht), `EXTERNAL_<name>_PATH` (lokal) |
 
 ---
 
@@ -99,44 +105,41 @@ _craft_discover_tests(<TARGET> <FRAMEWORK> <TIMEOUT> <LABELS> <PARALLEL>)
 | `LABELS` | Liste | ✓ | CTest-Labels für jeden Fall (bei App-Tests mit App-Name) |
 | `PARALLEL` | Bool | ✓ | `FALSE` → `RUN_SERIAL TRUE` je Fall |
 
-Ablauf:
+Ablauf (`TestDiscover.cmake:184-210`):
 
-1. Präfix `"<TARGET>: "`, Arbeitsverzeichnis `CMAKE_BINARY_DIR`, Listenvariable
-   `CRAFT_DISCOVERED_<TARGET>` (als C-Bezeichner, ein `.` wird `_`).
-2. Je Framework:
-   - `catch2`: `Catch.cmake` suchen (§3.3), einbinden, `catch_discover_tests(… DISCOVERY_MODE PRE_TEST)`.
-   - `googletest`: `include(GoogleTest)`, `gtest_discover_tests(… DISCOVERY_MODE PRE_TEST)`.
-   - `doctest`: `doctestAddTests.cmake` suchen (§3.3), `_craft_discover_doctest()` (§3.5).
-   - sonst E301 (in der Praxis vorher abgefangen: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
-3. Eigenschafts-Include schreiben (§4): sind Fälle gelistet, `set_tests_properties()` auf alle; sonst, wenn die Exe
-   existiert, Platzhalter `<TARGET>_NO_TESTS` mit den Labels; sonst bekommt `<TARGET>_NOT_BUILT` die Labels.
+1. Präfix `"<TARGET>: "`, Arbeitsverzeichnis `CMAKE_BINARY_DIR`, Listenvariable `CRAFT_DISCOVERED_<TARGET>` (als
+   C-Bezeichner, ein `.` wird `_`).
+2. Einwertige Eigenschaften jedes Falls: `TIMEOUT <TIMEOUT>`, bei `PARALLEL` = `FALSE` `RUN_SERIAL TRUE`, bei
+   catch2 `SKIP_RETURN_CODE 4` (Catch2 v3 endet mit 4, wenn jeder gewählte Fall übersprungen wurde).
+3. catch2 und doctest → `_craft_discover_listed()` (§3.2); googletest → `_craft_discover_gtest()` (§3.3); sonst
+   E301 (in der Praxis vorher abgefangen: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
 
-Die Unterscheidung „kein Fall“ gegen „nicht gebaut“ läuft über die Exe: Die Frameworks schreiben `set(<Liste>)` ohne
-Wert, wenn die Exe keinen Fall listet, und das hebt die Variable auf (`TestDiscover.cmake:235-237`).
-
-### 3.2 _craft_external_root()
+### 3.2 _craft_discover_listed()
 
 ```cmake
-_craft_external_root(<EXT_NAME> <OUT_VAR>)
+_craft_discover_listed(<TARGET> <FRAMEWORK> <PREFIX> <WORKING_DIR> <LIST_VAR> <PROPERTIES> <LABELS>)
 ```
 
-Quellordner eines gefetchten Externals (`EXTERNAL_<EXT_NAME>_SOURCE_DIR`), sonst Wurzel eines lokalen
-(`EXTERNAL_<EXT_NAME>_PATH`); leer bei System-Externals und unbekannten Namen. Gesucht wird unter den Namen
-`catch2` und `doctest` — dem Schlüssel des Externals, der auch das Framework benennt.
+Schreibt über `_craft_ctest_include()` (§3.4) die PRE_TEST-Datei für catch2 und doctest (`TestDiscover.cmake:97-133`).
+Beim Start von ctest gilt:
 
-### 3.3 _craft_find_discover_script()
+- **Exe vorhanden:** Fehlt die Liste `<TARGET>_discover_tests.cmake` (Multi-Config: `…_tests-<Konfiguration>.cmake`)
+  oder ist sie nicht neuer als die Exe oder als die Include-Datei selbst, setzt die Datei die Variablen `TEST_*` und
+  `CTEST_FILE` und bindet [TestDiscoverList.cmake](TestDiscoverList.md) ein. Danach liest sie die Liste. Ist die
+  Listenvariable danach 0 (kein Fall), meldet sie `<TARGET>_NO_TESTS` mit den Labels an.
+- **Exe fehlt:** `<TARGET>_NOT_BUILT` mit den Labels.
+
+### 3.3 _craft_discover_gtest()
 
 ```cmake
-_craft_find_discover_script(<TARGET> <FRAMEWORK> <FILE_NAME> <OUT_VAR> <DIR>...)
+_craft_discover_gtest(<TARGET> <PREFIX> <WORKING_DIR> <LIST_VAR> <PROPERTIES> <LABELS>)
 ```
 
-Erster Ordner der Liste, der `FILE_NAME` enthält; leere Einträge werden übersprungen. Kein Treffer → E307 mit allen
-durchsuchten Ordnern.
-
-| Framework | Datei | Ordner (in dieser Reihenfolge) |
-|-----------|-------|--------------------------------|
-| `catch2` | `Catch.cmake` | `<External>/extras`, `Catch2_DIR` |
-| `doctest` | `doctestAddTests.cmake` | `<External>/scripts/cmake`, `<External>/cmake`, `<External>` |
+Ruft `gtest_discover_tests(<TARGET> TEST_PREFIX … WORKING_DIRECTORY … TEST_LIST … DISCOVERY_MODE PRE_TEST
+PROPERTIES <PROPERTIES> LABELS "<Labels mit \;>")` auf. Eine zweite Include-Datei `<TARGET>_discover_placeholders`
+gibt den Platzhaltern ihre Labels: Das Modul legt `<TARGET>_NOT_BUILT` ohne Labels an und schreibt `set(<Liste>)`
+ohne Wert, wenn kein Fall gelistet ist. Ist die Liste leer und die Exe vorhanden, meldet die Datei
+`<TARGET>_NO_TESTS` an; fehlt die Exe, setzt sie die Labels an `<TARGET>_NOT_BUILT` (`TestDiscover.cmake:146-167`).
 
 ### 3.4 _craft_ctest_include()
 
@@ -147,33 +150,22 @@ _craft_ctest_include(<BASE> <CONTENT>)
 Schreibt `CONTENT` (darf Generator-Ausdrücke wie `$<TARGET_FILE:…>` enthalten) mit `file(GENERATE)` nach
 `<BASE>_include-<Konfiguration>.cmake` je Konfiguration, bei Single-Config nach `<BASE>_include-single.cmake`, dazu
 `<BASE>.cmake`, das ctest liest (`TEST_INCLUDE_FILES` des Verzeichnisses) und die Datei der laufenden Konfiguration
-einbindet. Unter Multi-Config ohne `-C` (`CTEST_CONFIGURATION_TYPE` leer) bindet es nichts ein.
-
-### 3.5 _craft_discover_doctest()
-
-```cmake
-_craft_discover_doctest(<TARGET> <PREFIX> <WORKING_DIR> <LIST_VAR> <SCRIPT>)
-```
-
-Schreibt über `_craft_ctest_include()` die PRE_TEST-Datei für doctest: Existiert die Exe und ist die Liste
-`<TARGET>_doctest_tests.cmake` (Multi-Config: `…_tests-<Konfiguration>.cmake`) nicht neuer als die Exe oder als die
-Include-Datei selbst, setzt sie die Variablen, die `doctestAddTests.cmake` erwartet (`TEST_TARGET`,
-`TEST_EXECUTABLE`, `TEST_PREFIX`, `TEST_LIST`, `CTEST_FILE` u. a.), und bindet das Skript ein; danach die Liste.
-Existiert die Exe nicht, meldet sie `<TARGET>_NOT_BUILT` an.
+einbindet. Unter Multi-Config ohne `-C` (`CTEST_CONFIGURATION_TYPE` leer) bindet es nichts ein und gibt
+`No configuration for testing specified, use '-C <cfg>'.` aus (`TestDiscover.cmake:67-85`).
 
 ---
 
 ## 4. Erzeugte Dateien
 
 Alle im Binärverzeichnis des Aufrufers (`CMAKE_CURRENT_BINARY_DIR`); ctest liest sie in der Reihenfolge, in der
-sie in `TEST_INCLUDE_FILES` stehen — die Liste der Fälle vor den Eigenschaften.
+sie in `TEST_INCLUDE_FILES` stehen.
 
-| Datei | Von | Inhalt |
-|-------|-----|--------|
-| Include-Dateien von `Catch.cmake` bzw. `GoogleTest.cmake` | catch2, googletest | Liste der Fälle, Platzhalter `<Target>_NOT_BUILT` |
-| `<Target>_doctest.cmake`, `<Target>_doctest_include-*.cmake` | doctest | Aufruf von `doctestAddTests.cmake`, Platzhalter `<Target>_NOT_BUILT` |
-| `<Target>_doctest_tests[-<Konfiguration>].cmake` | doctest (beim Start von ctest) | Liste der Fälle |
-| `<Target>_craft_properties.cmake`, `<Target>_craft_properties_include-*.cmake` | alle | Eigenschaften je Fall, Platzhalter `<Target>_NO_TESTS` |
+| Datei | Framework | Inhalt |
+|-------|-----------|--------|
+| `<Target>_discover.cmake`, `<Target>_discover_include-*.cmake` | catch2, doctest | Aufruf von TestDiscoverList.cmake, Platzhalter mit Labels |
+| `<Target>_discover_tests[-<Konfiguration>].cmake` | catch2, doctest (beim Start von ctest) | je Fall `add_test` und `set_tests_properties`, am Ende `set(<Liste> <Anzahl>)` |
+| Include-Dateien von `GoogleTest.cmake` | googletest | Liste der Fälle mit Eigenschaften, Platzhalter `<Target>_NOT_BUILT` |
+| `<Target>_discover_placeholders.cmake`, `…_include-*.cmake` | googletest | Labels der Platzhalter, `<Target>_NO_TESTS` |
 
 ---
 
@@ -194,21 +186,22 @@ App-Tests steht der App-Name zuerst in den Labels. Schema: [Solution_Schema.md](
 
 | Code | Auslöser |
 |------|----------|
-| E307 | `Catch.cmake` (catch2) bzw. `doctestAddTests.cmake` (doctest) in keinem der Ordner aus §3.3 |
 | E301 | Unbekanntes Framework (wird vorher von TestCreate bzw. AppCreate abgefangen) |
+| E307 | Nur v0.16.0 (Skript des Frameworks nicht gefunden); seit v0.16.1 nicht mehr ausgelöst |
 
 Die Platzhalter `<Target>_NOT_BUILT` und `<Target>_NO_TESTS` sind keine Fehlercodes: sie lassen den ctest-Lauf
-scheitern, nicht das Konfigurieren.
+scheitern, nicht das Konfigurieren. Scheitert das Auflisten einer Exe, meldet [TestDiscoverList.cmake](TestDiscoverList.md)
+den Fehler beim Start von ctest.
 
 ---
 
 ## 7. Siehe auch
 
+- [TestDiscoverList.md](TestDiscoverList.md) — Auflisten der Fälle von catch2 und doctest
 - [Solution_Schema.md](../../references/Solution_Schema.md) §8.8 — das Feld `discover`
 - [Testing.md](../../userguides/Testing.md) §9.7 — Benutzung
 - [TestCreate.md](TestCreate.md), [AppCreate.md](AppCreate.md) — Aufrufer
 - [Phase13_doc.md](../buildSystemTest/Phase13_doc.md) — Selbsttest
-- [ErrorCodes.md](../../references/ErrorCodes.md) — E307
 
 ---
 
@@ -216,4 +209,5 @@ scheitern, nicht das Konfigurieren.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.1: neu beschrieben — catch2 und doctest listet CMakeCraft selbst (TestDiscoverList.cmake, `_craft_discover_listed`), googletest über `PROPERTIES` (`_craft_discover_gtest`); Namen mit `;`, `,`, `[`; kein Skript eines Frameworks, E307 nicht mehr ausgelöst; `_craft_external_root`, `_craft_find_discover_script` und `_craft_discover_doctest` entfallen** |
 | **1.0.0** | **2026-12-16** | **Initial (CMakeCraft v0.16.0)** |

@@ -1,6 +1,6 @@
 # AppCreate.cmake — Documentation
 
-> **Version:** 1.0.4  
+> **Version:** 1.0.5  
 > **Date:** 2026-12-16  
 > **Type:** ModuleDoc  
 > **Status:** In Development  
@@ -273,7 +273,6 @@ All keys are set by [AppCollect § 5.5/5.6](AppCollect.md).
 - `E305` — Path of the test target does not exist
 - `E010` — Framework/external not defined
 - `E101` — Dependency of the test target does not exist
-- `E307` — `discover`: `Catch.cmake` or `doctestAddTests.cmake` of the framework not found
 - `W403` — Tests configured, but `tests/` is missing or the target has no sources
 
 ---
@@ -483,7 +482,6 @@ ctest --timeout 60
 | `E301` | No test framework specified (neither `tests.framework` nor `targets[].framework`) |
 | `E302` | Unknown test framework (valid: `doctest`, `googletest`, `catch2`) |
 | `E305` | Path of the test target does not exist |
-| `E307` | `discover`: `Catch.cmake` or `doctestAddTests.cmake` of the framework not found |
 
 ### 8.3 Warnings (W4xx)
 
@@ -557,6 +555,7 @@ int main() {
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.5** | **2026-12-16** | **E307 removed from § 4.3 and § 8.2: no longer raised since CMakeCraft v0.16.1 (no framework script needed)** |
 | **1.0.4** | **2026-12-16** | **_create_app_test_target(): new parameter DISCOVER — with `tests.targets[].discover` every test case becomes its own CTest test (`_craft_discover_tests()`, TestDiscover.cmake); key TESTS_TARGET_{n}_DISCOVER (§ 4.3), E307 (§ 4.3, § 8.2) (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-11-09** | **Aligned with the code: § 8.2 E301 = no framework, E302 = unknown framework (as in § 4.3); E101 and E305 added** |
 | **1.0.2** | **2026-10-09** | **_create_app_test_target(): new parameter COMPILE_OPTIONS — `tests.targets[].compile_options` is set as PRIVATE compiler flags on the test target (CMakeCraft v0.11.0)** |

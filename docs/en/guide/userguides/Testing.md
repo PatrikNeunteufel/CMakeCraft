@@ -1,6 +1,6 @@
 # Testing – User Guide
 
-> **Version:** 1.1.0  
+> **Version:** 1.1.1  
 > **Date:** 2026-12-16  
 > **Type:** Guide  
 > **Status:** Stable  
@@ -573,7 +573,8 @@ ctest --test-dir out/build/<preset> -C Release -L unit           # all cases lab
 
 The cases are named `<Target>: <case>`. They are listed when ctest starts, per configuration; under Visual Studio and
 Ninja Multi-Config therefore always with `-C`. An executable that has not been built shows up as `<Target>_NOT_BUILT`
-and fails. Details, including what doctest needs in the external:
+and fails. Names with `;`, `,` or `[` are allowed, and since v0.16.1 the external needs no framework script.
+Details:
 [Solution_Schema.md §8.8](../references/Solution_Schema.md#88-discover-registering-test-cases-one-by-one).
 
 ---
@@ -791,6 +792,7 @@ cmake --build ... --target help | grep -i test
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §9.7 — doctest no longer needs anything in the external; names with `;`, `,`, `[`** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: field `discover` (§7.3, new §9.7)** |
 | 1.0.1 | 2026-11-09 | Aligned with the code: preset `windows-ninja-debug` does not exist, replaced by `windows-ninja-debug-msvc` (`CMakePresets.json`) |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |

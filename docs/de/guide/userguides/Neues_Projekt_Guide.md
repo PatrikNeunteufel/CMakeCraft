@@ -1,6 +1,6 @@
 # Neues Projekt mit CMakeCraft — Bedienungsanleitung
 
-> **Version:** 1.4.4  
+> **Version:** 1.4.5  
 > **Datum:** 2026-12-16  
 > **Typ:** Guide  
 > **Status:** Entwurf  
@@ -101,7 +101,7 @@ In `cmakecraft.pin` die gewünschte CMakeCraft-Version (Git-Tag) eintragen — d
 **einzige** Ort, an dem die Build-System-Version steht:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.16.0")
+set(CMAKECRAFT_VERSION "v0.16.1")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -353,6 +353,7 @@ Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgab
 
 ## Changelog
 
+- **1.4.5** (2026-12-16): Pin-Beispiel v0.16.1 (CMakeCraft v0.16.1: `discover` mit Namen mit `;`, ohne Skript eines Frameworks)
 - **1.4.4** (2026-12-16): Pin-Beispiel v0.16.0 (Feld `discover`: Testfälle einzeln bei CTest anmelden)
 - **1.4.3** (2026-11-26): Pin-Beispiel v0.15.0 (Ziel `docs` für die API-Referenz mit der Doxyfile des Projekts)
 - **1.4.2** (2026-11-09): An den Code angeglichen: Reste des Snapshot-Verfahrens auf den Bezug mit `cmakecraft.pin` umgestellt (§1, §5.3, §6, Schritt 8, Troubleshooting Qt6/AUTOMOC), „drei Pflichtdateien“ gegen die Tabelle berichtigt (Schritt 2), Troubleshooting-Zeile `No project() command is present` durch E005 ersetzt; `QT_ROOT` als `environment` statt `cacheVariables` (der Resolver liest nur Umgebungsvariablen, `PathResolver.cmake:108-116`), vorhandene Preset-Namen (Schritt 7)
