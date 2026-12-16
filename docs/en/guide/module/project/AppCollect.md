@@ -1,12 +1,12 @@
 # AppCollect.cmake — Documentation
 
-> **Version:** 1.0.3  
-> **Date:** 2026-10-09  
+> **Version:** 1.0.4  
+> **Date:** 2026-12-16  
 > **Type:** ModuleDoc  
 > **Status:** In Development  
 > **Target Audience:** Build system developers  
 > **Module:** [cmake/project/AppCollect.cmake](../../../../../cmake/project/AppCollect.cmake)  
-> **Module Version:** 1.0.0  
+> **Module Version:** 1.1.0  
 > **Based on:** ModuleDoc v0.5  
 > **Language:** English  
 > **German:** [AppCollect.md](../../../../de/guide/module/project/AppCollect.md)
@@ -116,6 +116,7 @@ The module applies the following defaults:
 | `targets[].timeout` | Type-dependent | e.g. unit=30s, integration=120s (see [Solution_Schema § 9.9](../../references/Solution_Schema.md#99-test-types-and-defaults)) |
 | `targets[].labels` | Type-dependent | e.g. unit → `["unit", "fast"]` |
 | `targets[].parallel` | Type-dependent | `FALSE` for performance, system, fuzz, security, ui |
+| `targets[].discover` | `false` | One CTest test per target as before; `true` only on request |
 
 ---
 
@@ -223,6 +224,7 @@ ctx_get(APP_0 RUNNER_TYPE _type)
 | `TESTS_TARGET_{n}_EXTERNAL_OPTIONS` | JSON | `targets[].external_options` | `{}` |
 | `TESTS_TARGET_{n}_COMPILE_OPTIONS` | List | `targets[].compile_options` | `""` |
 | `TESTS_TARGET_{n}_PARALLEL` | Bool | `targets[].parallel` | Type-dependent |
+| `TESTS_TARGET_{n}_DISCOVER` | Bool | `targets[].discover` | `FALSE` |
 
 The type-dependent defaults (timeout, labels, parallel) are provided by `_get_test_type_defaults()`; the table is in [Solution_Schema § 9.9](../../references/Solution_Schema.md#99-test-types-and-defaults).
 
@@ -388,6 +390,7 @@ AppCollect raises only parsing errors. Validation errors (path does not exist, u
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.4** | **2026-12-16** | **New key TESTS_TARGET_{n}_DISCOVER (§ 3.3, § 5.6): `targets[].discover` is collected (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-10-09** | **New key TESTS_TARGET_{n}_COMPILE_OPTIONS (§ 5.6): `targets[].compile_options` is collected (CMakeCraft v0.11.0)** |
 | **1.0.2** | **2026-10-05** | **New key TESTS_TARGET_{n}_EXTERNAL_OPTIONS (§ 5.6): `targets[].external_options` is collected — until now the key was ignored on app tests** |
 | **1.0.1** | **2026-07-20** | **Test keys brought up to the tests.targets[] structure (§ 5.5/5.6): TESTS_TARGET_{n}_* keys documented incl. new DEPENDENCIES key, old tests.unit/tests.integration schema removed; example 6.2 and error list (§ 7) corrected (E400 instead of E401, E303/E304, W401/W402)** |

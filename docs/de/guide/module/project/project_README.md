@@ -1,7 +1,7 @@
 # Project — Projekt-Pipeline-Module
 
-> **Version:** 1.0.0  
-> **Datum:** 2026-11-26  
+> **Version:** 1.1.0  
+> **Datum:** 2026-12-16  
 > **Sprache:** Deutsch  
 > **English:** [README.md](../../../../en/guide/module/project/project_README.md)
 
@@ -28,6 +28,7 @@
 1. [Tests.md](Tests.md) — Test-Pipeline
 2. [TestCollect.md](TestCollect.md) — JSON-Parsing
 3. [TestCreate.md](TestCreate.md) — Test-Target-Erstellung
+4. [TestDiscover.md](TestDiscover.md) — Testfälle einzeln bei CTest anmelden (`discover`, Phase 13)
 
 **Paket schnüren?** (Phase 10)
 1. [Packages.md](Packages.md) — Block `packages` → Target `package_<name>`
@@ -73,7 +74,8 @@ Solution.cmake          ← Lädt und parst Solution.json
      │
      └── Tests.cmake          ← Test-Pipeline
          ├── TestCollect      → JSON → Context
-         └── TestCreate       → Context → Test Target
+         ├── TestCreate       → Context → Test Target
+         └── TestDiscover     → ein CTest-Test je Testfall (Phase 13; auch aus AppCreate)
 ```
 
 ---
@@ -110,6 +112,7 @@ Solution.cmake          ← Lädt und parst Solution.json
 | [Tests.md](Tests.md) | Test-Pipeline-Orchestrator |
 | [TestCollect.md](TestCollect.md) | JSON-Parsing → Context |
 | [TestCreate.md](TestCreate.md) | Context → Test Target |
+| [TestDiscover.md](TestDiscover.md) | `discover`: jeder Testfall ein eigener CTest-Test (Phase 13; auch für App-Tests) |
 
 ### App-Container (Phase 8)
 
@@ -172,3 +175,11 @@ Alle Pipelines folgen dem gleichen Collect/Create-Pattern:
 - [../core/README.md](../core/core_README.md) — Core-Module
 - [../../references/Solution_Schema.md](../../references/Solution_Schema.md) — JSON-Schema
 - [../../projects/buildsystem/concepts/AppContainer_Concept.md](../../../konzepte/abgeschlossen/AppContainer_Concept.md) — App-Container-Konzept
+
+---
+
+## Changelog
+
+| Version | Datum | Änderungen |
+|---------|-------|------------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: TestDiscover.md (Feld `discover`, Phase 13) in Quick-Start, Pipeline und Dateiliste; Abschnitt Changelog neu (ältere Stände nur im Git-Verlauf)** |

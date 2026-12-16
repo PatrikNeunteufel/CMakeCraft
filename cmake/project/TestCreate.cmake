@@ -2,8 +2,8 @@
 # ===============================
 # Creates test targets from prepared Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.1.0
+# Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -16,6 +16,7 @@
 #   - cmake/core/OutputDirs.cmake
 #   - cmake/core/SourceCollect.cmake
 #   - cmake/externals/Orchestrator.cmake
+#   - cmake/project/TestDiscover.cmake
 #
 # Provides:
 #   - _create_test_target(CTX)
@@ -25,6 +26,8 @@
 #   - Tests.cmake
 
 include_guard(GLOBAL)
+
+include("${CMAKECRAFT_DIR}/project/TestDiscover.cmake")
 
 # ==============================================================================
 # _create_test_target - Main Creation Function
@@ -70,6 +73,7 @@ function(_create_test_target CTX)
     ctx_get(${CTX} TIMEOUT _timeout)
     ctx_get(${CTX} LABELS _labels)
     ctx_get(${CTX} PARALLEL _parallel)
+    ctx_get(${CTX} DISCOVER _discover)
     ctx_get(${CTX} SKIP _skip)
     ctx_get(${CTX} DEFINES _defines)
     ctx_get(${CTX} COMPILE_OPTIONS _compile_options)
@@ -321,30 +325,35 @@ function(_create_test_target CTX)
     # CTest Registration
     # ==========================================================================
     
-    # Add test
-    add_test(
-        NAME ${_name}
-        COMMAND ${_name}
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    )
-    
-    # Set timeout
-    set_tests_properties(${_name} PROPERTIES
-        TIMEOUT ${_timeout}
-    )
-    
-    # Set labels
-    if(_labels)
-        set_tests_properties(${_name} PROPERTIES
-            LABELS "${_labels}"
+    if(_discover)
+        # Each test case its own CTest test; timeout, labels, serial per case
+        _craft_discover_tests("${_name}" "${_framework}" "${_timeout}" "${_labels}" "${_parallel}")
+    else()
+        # Add test
+        add_test(
+            NAME ${_name}
+            COMMAND ${_name}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         )
-    endif()
     
-    # Serial execution (not parallel)
-    if(NOT _parallel)
+        # Set timeout
         set_tests_properties(${_name} PROPERTIES
-            RUN_SERIAL TRUE
+            TIMEOUT ${_timeout}
         )
+    
+        # Set labels
+        if(_labels)
+            set_tests_properties(${_name} PROPERTIES
+                LABELS "${_labels}"
+            )
+        endif()
+    
+        # Serial execution (not parallel)
+        if(NOT _parallel)
+            set_tests_properties(${_name} PROPERTIES
+                RUN_SERIAL TRUE
+            )
+        endif()
     endif()
     
     # Display name for IDE

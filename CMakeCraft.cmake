@@ -3,8 +3,8 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.15.0
-# Date:         2026-11-26
+# Version:      0.16.0
+# Date:         2026-12-16
 #
 # Description:
 #   Single entry point of the CMakeCraft build system. Self-locating: all
@@ -24,11 +24,22 @@
 #   -DBUILD_TESTS=ON|OFF          Build project tests (default: OFF)
 #   -DRUN_BUILD_SYSTEM_TESTS=ON   Run phase tests (default: OFF; CMakeCraft
 #                                 repo itself: use preset "craft-selftest")
-#   -DTEST_PHASE=1..12            Specific phase(s) to test (default: all)
+#   -DTEST_PHASE=1..13            Specific phase(s) to test (default: all)
 #   -DDEBUG_MESSAGES=ON|OFF       Debug output on/off (default: ON)
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.16.0 (2026-12-16): Test cases registered one by one. New field
+#                        "discover": true on tests[] and
+#                        apps[].tests.targets[] registers each case as CTest
+#                        test "<Target>: <case>" (catch2, googletest, doctest),
+#                        listed when ctest runs (PRE_TEST, per configuration).
+#                        timeout, labels and parallel=false apply per case,
+#                        catch2 adds SKIP_RETURN_CODE 4. Not built ->
+#                        <Target>_NOT_BUILT, no case -> <Target>_NO_TESTS, both
+#                        failing. doctest needs doctestAddTests.cmake in its
+#                        external, else E307. Without the field nothing
+#                        changes. New: TestDiscover.cmake, phase 13.
 #   v0.15.0 (2026-11-26): Target "docs" for the API reference. New block
 #                        "documentation": { "doxygen": { "doxyfile": "...",
 #                        "target": "docs" } } runs Doxygen with the project's
@@ -291,7 +302,7 @@ if(RUN_BUILD_SYSTEM_TESTS)
         dbg(${DBG_COMMON} "Testing all completed phases" ID BUILD_TEST)
     endif()
 
-    foreach(_craft_phase RANGE 1 12)
+    foreach(_craft_phase RANGE 1 13)
         if("${TEST_PHASE}" STREQUAL "" OR "${_craft_phase}" IN_LIST TEST_PHASE)
             dbgspace(ID BUILD_TEST)
             include("${CMAKECRAFT_DIR}/buildSystemTest/phase${_craft_phase}.cmake")

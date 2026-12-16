@@ -1,7 +1,7 @@
 # Solution.json — Cheatsheet
 
-> **Version:** 1.1.0  
-> **Date:** 2026-11-26  
+> **Version:** 1.2.0  
+> **Date:** 2026-12-16  
 > **For:** CMake Architecture  
 > **Language:** English  
 > **German:** [Solution_Cheatsheet.md](../../../de/guide/cheatsheets/Solution_Cheatsheet.md)
@@ -163,6 +163,16 @@
     "parallel": true
 }
 ```
+
+### Registering cases one by one (discover, since v0.16.0)
+
+```json
+{ "name": "Sim_Tests", "framework": "catch2", "timeout": 60, "discover": true }
+```
+
+Every test case becomes its own CTest test `Sim_Tests: <case>`; `timeout`, `labels` and `parallel` apply per case.
+The cases are listed when ctest starts (`-C <configuration>` under Visual Studio). doctest needs
+`doctestAddTests.cmake` in the external (otherwise E307). See [Solution_Schema.md](../references/Solution_Schema.md) §8.8.
 
 ### Test Type Defaults
 

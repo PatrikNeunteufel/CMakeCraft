@@ -2,8 +2,8 @@
 # ================================
 # Collects test data from JSON into a Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.1.0
+# Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -24,7 +24,7 @@
 # Context Keys Set:
 #   - NAME, DISPLAY_NAME, VERSION, TYPE, FRAMEWORK, PATH
 #   - TARGET, DEPENDENCIES, EXTERNALS, EXTERNAL_OPTIONS
-#   - TIMEOUT, LABELS, PARALLEL, SKIP, PLATFORMS
+#   - TIMEOUT, LABELS, PARALLEL, DISCOVER, SKIP, PLATFORMS
 #   - DEFINES, COMPILE_OPTIONS, SOURCE_FROM, EXCLUDE_SOURCES
 #
 # Used by:
@@ -121,6 +121,10 @@ function(_collect_test TEST_JSON CTX)
     # PARALLEL
     _json_get_bool_or_default("${TEST_JSON}" "parallel" ${_TEST_DEFAULT_PARALLEL} _parallel)
     ctx_set(${CTX} PARALLEL "${_parallel}")
+
+    # DISCOVER (each test case its own CTest test, default false)
+    _json_get_bool_or_default("${TEST_JSON}" "discover" FALSE _discover)
+    ctx_set(${CTX} DISCOVER "${_discover}")
     
     # ==========================================================================
     # Array Fields

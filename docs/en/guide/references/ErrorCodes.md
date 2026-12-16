@@ -1,7 +1,7 @@
 # ErrorCodes — Reference
 
-> **Version:** 1.7.0  
-> **Date:** 2026-11-26  
+> **Version:** 1.8.0  
+> **Date:** 2026-12-16  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -658,6 +658,30 @@ For apps, the same code reports a test target without `name`:
 
 ---
 
+#### E307 — discover: script of the test framework not found
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.16.0 |
+
+**Description:** A test target with `"discover": true` needs the script its framework uses to list the test cases:
+`Catch.cmake` for `catch2`, `doctestAddTests.cmake` for `doctest`. It is not in the external. The message names every
+folder searched. `googletest` needs no script (CMake module `GoogleTest`).
+
+```
+[E307] Test 'D_Tests': discover=true needs doctestAddTests.cmake of the doctest external, searched:
+  <External>/scripts/cmake
+  <External>/cmake
+  <External>
+```
+
+**Fix:** For `doctest`, put `doctestAddTests.cmake` from `scripts/cmake/` of the doctest repo into the same folder of
+the external, in the version of `doctest.h`. For `catch2`, `Catch.cmake` lies in `extras/` of every Catch2 clone;
+a system external needs `Catch2_DIR`. See [Solution_Schema.md](Solution_Schema.md) §8.8.
+
+---
+
 ### 3.5 E4xx — App Container Errors
 
 #### E400 — App definition without name (collect phase)
@@ -1291,6 +1315,7 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | E303 | Test | Test source directory not found |
 | E304 | Test | App test target without type |
 | E305 | Test | Path of an app test target does not exist |
+| E307 | Test | `discover`: script of the test framework not found |
 | E400 | AppContainer | App definition without name (collect phase) |
 | E401 | AppContainer | name is a required field |
 | E402 | AppContainer | App path does not exist |
@@ -1368,6 +1393,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.8.0** | **2026-12-16** | **E307 (discover: script of the test framework not found) added, CMakeCraft v0.16.0. E306 stays unused: the completed concepts name it for "no source files"** |
 | **1.7.0** | **2026-11-26** | **E107 (Doxyfile not found) and W202 (Doxygen not found) added, CMakeCraft v0.15.0** |
 | **1.6.1** | **2026-11-09** | **Aligned with the code: messages of E001, E002, E003, E010, E012, E201, E301–E303, E401, W101, W102, W303, W403 verbatim; E003 with schema `1.0` (`cmake/project/Solution.cmake:50`); further triggers of E003, E302, E303, W101, W401, W402; E203, E304, E305, E400, W111 and the phase test warnings W601–W999 (§4.7) added; E217 hook path in lower case; §6 with three-digit codes. CMakeCraft v0.14.1: E501 and W502 dropped; E503 with the three variants from `system/Handler.cmake`, E504 and E505 raised and with message; messages of E502 and W501; E103, E217, W001, W002, W105 (W106–W108) and W301 marked as currently not raised; §6 with a multi-part message** |
 | **1.6.0** | **2026-11-07** | **E105 (compile_options on an INTERFACE library) and E106 (source package cannot be expressed) added, CMakeCraft v0.14.0** |

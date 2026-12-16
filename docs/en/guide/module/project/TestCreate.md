@@ -1,7 +1,7 @@
 # TestCreate.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2025-12-26  
+> **Version:** 1.1.0  
+> **Date:** 2026-12-16  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [TestCreate.md](../../../../de/guide/module/project/TestCreate.md)  
 > **Module:** [`cmake/project/TestCreate.cmake`](../../../../../cmake/project/TestCreate.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.1.0
 
 ---
 
@@ -41,7 +41,7 @@ Analogous to ExecutableCreate — but with test-specific logic (framework, CTest
 |------|-------------|
 | Target creation | add_executable() for the test |
 | Framework | doctest, catch2, gtest integration |
-| CTest | add_test(), labels, timeout |
+| CTest | add_test(), labels, timeout; with `discover` one CTest test per test case |
 | Dependencies | Target, libraries, externals |
 
 ---
@@ -57,6 +57,7 @@ Analogous to ExecutableCreate — but with test-specific logic (framework, CTest
 | CompilerOptions.cmake | 0.5.0 | `apply_compiler_options` |
 | OutputDirs.cmake | 0.5.0 | `setup_output_dirs` |
 | Orchestrator.cmake | 0.5.0 | `apply_external_to_target` |
+| TestDiscover.cmake | 1.0.0 | `_craft_discover_tests` (with `discover`) |
 
 ---
 
@@ -89,6 +90,7 @@ _create_test_target(<CTX>)
 | TIMEOUT | CTest timeout |
 | LABELS | CTest labels |
 | PARALLEL | Parallel flag |
+| DISCOVER | `TRUE`: every test case its own CTest test (§6.4) |
 
 ---
 
@@ -122,10 +124,12 @@ _create_test_target(CTX)
     │   └── setup_output_dirs()
     │
     └── 9. Register with CTest
-        ├── add_test(NAME name COMMAND name)
-        ├── set_tests_properties(TIMEOUT)
-        ├── set_tests_properties(LABELS)
-        └── set_tests_properties(RUN_SERIAL) if !parallel
+        ├── discover: _craft_discover_tests(name framework timeout labels parallel)
+        └── otherwise:
+            ├── add_test(NAME name COMMAND name)
+            ├── set_tests_properties(TIMEOUT)
+            ├── set_tests_properties(LABELS)
+            └── set_tests_properties(RUN_SERIAL) if !parallel
 ```
 
 ---
@@ -197,6 +201,14 @@ ctest -R "Core"                      # Filter by name
 ctest --output-on-failure           # Output on failure
 ```
 
+### 6.4 Test Cases One by One (discover)
+
+If `DISCOVER` is set, the module calls `_craft_discover_tests(name framework timeout labels parallel)` from
+[TestDiscover.cmake](TestDiscover.md) instead of `add_test()` and `set_tests_properties()`
+(`cmake/project/TestCreate.cmake:328-330`). Every test case becomes a CTest test `<name>: <case>`, listed when
+ctest starts; `TIMEOUT`, `LABELS` and `RUN_SERIAL` apply per case. If `doctestAddTests.cmake` (doctest) or
+`Catch.cmake` (catch2) is missing in the external, configuring aborts with E307.
+
 ---
 
 ## 7. Error Handling
@@ -230,6 +242,7 @@ ctest --output-on-failure           # Output on failure
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: context key DISCOVER, call of `_craft_discover_tests()` (§4.1, new §6.4), dependency TestDiscover.cmake** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |
 | 0.5.1 | 2025-12-17 | collect_sources() integration, SourceCollect.cmake dependency |
 | 0.5.0 | 2025-12-15 | Migration to Blueprint v0.5.0 |

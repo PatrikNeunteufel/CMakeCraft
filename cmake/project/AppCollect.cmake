@@ -2,8 +2,8 @@
 # ================================
 # Collects App-Container data from JSON into a Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.1.0
+# Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -436,6 +436,13 @@ function(_collect_app APP_JSON CTX)
                     endif()
                 endif()
                 
+                # --- Optional: discover (each test case its own CTest test) ---
+                set(_t_discover FALSE)
+                _json_has_key("${_target_json}" "discover" _has_t_discover)
+                if(_has_t_discover)
+                    _json_get_bool_from_key("${_target_json}" "discover" _t_discover)
+                endif()
+    
                 # Store in context
                 ctx_set(${CTX} TESTS_TARGET_${_t_idx}_NAME "${_t_name}")
                 ctx_set(${CTX} TESTS_TARGET_${_t_idx}_TYPE "${_t_type}")
@@ -449,6 +456,7 @@ function(_collect_app APP_JSON CTX)
                 ctx_set(${CTX} TESTS_TARGET_${_t_idx}_EXTERNAL_OPTIONS "${_t_external_options}")
                 ctx_set(${CTX} TESTS_TARGET_${_t_idx}_COMPILE_OPTIONS "${_t_compile_options}")
                 ctx_set(${CTX} TESTS_TARGET_${_t_idx}_PARALLEL "${_t_parallel}")
+                ctx_set(${CTX} TESTS_TARGET_${_t_idx}_DISCOVER "${_t_discover}")
                 
                 dbg(${DBG_ULTRA_RARE} "    Test Target [${_t_idx}]: ${_t_name} (${_t_type}, skip=${_t_skip})" ID APPS)
                 

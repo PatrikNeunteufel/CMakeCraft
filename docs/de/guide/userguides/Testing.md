@@ -1,11 +1,11 @@
 # Testing – Benutzerhandbuch
 
-> **Version:** 1.0.1  
-> **Datum:** 2026-11-09  
+> **Version:** 1.1.0  
+> **Datum:** 2026-12-16  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler  
-> **Modul:** Tests.cmake, TestCollect.cmake, TestCreate.cmake  
+> **Modul:** Tests.cmake, TestCollect.cmake, TestCreate.cmake, TestDiscover.cmake  
 > **Sprache:** Deutsch  
 > **English:** [Testing_UserGuide.md](../../../en/guide/userguides/Testing.md)
 
@@ -332,6 +332,7 @@ projects/tests/{type}/{name}/src
 | `timeout` | int | 60 | Timeout (Sekunden) |
 | `labels` | string[] | `[type]` | CTest Labels |
 | `parallel` | bool | true | Parallel ausführbar |
+| `discover` | bool | false | Jeden Testfall als eigenen CTest-Test anmelden (§9.7) |
 | `skip` | bool | false | Überspringen |
 
 ---
@@ -560,6 +561,23 @@ ctest -L unit -j8 --output-on-failure
 
 ---
 
+### 9.7 Testfälle einzeln (discover)
+
+Seit v0.16.0 meldet `"discover": true` jeden Testfall eines Test-Targets als eigenen CTest-Test an. Dann gilt
+`timeout` für jeden Fall, und ctest zeigt, welcher Fall scheitert oder hängt:
+
+```bash
+ctest --test-dir out/build/<preset> -C Release -N -R Sim_Tests   # Fälle von Sim_Tests auflisten
+ctest --test-dir out/build/<preset> -C Release -L unit           # alle Fälle mit Label unit
+```
+
+Die Fälle heißen `<Target>: <Fall>`. Gelistet wird beim Start von ctest, je Konfiguration; unter Visual Studio und
+Ninja Multi-Config deshalb immer mit `-C`. Eine nicht gebaute Exe erscheint als `<Target>_NOT_BUILT` und schlägt
+fehl. Einzelheiten, auch was doctest im External braucht:
+[Solution_Schema.md §8.8](../references/Solution_Schema.md#88-discover-testfälle-einzeln-anmelden).
+
+---
+
 ## 10. Best Practices
 
 ### 10.1 Testbenennung
@@ -773,6 +791,7 @@ cmake --build ... --target help | grep -i test
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: Feld `discover` (§7.3, neuer §9.7)** |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: Preset `windows-ninja-debug` gibt es nicht, ersetzt durch `windows-ninja-debug-msvc` (`CMakePresets.json`) |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |
 | **0.5.0** | **2025-12-14** | **Blueprint v0.5.0 Konformität: Voraussetzungen, Stolpersteine/Troubleshooting getrennt, Siehe auch** |

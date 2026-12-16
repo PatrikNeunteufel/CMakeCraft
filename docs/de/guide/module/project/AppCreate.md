@@ -1,12 +1,12 @@
 # AppCreate.cmake — Dokumentation
 
-> **Version:** 1.0.3  
-> **Datum:** 2026-11-09  
+> **Version:** 1.0.4  
+> **Datum:** 2026-12-16  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung  
 > **Zielgruppe:** Build-System-Entwickler  
 > **Modul:** [cmake/project/AppCreate.cmake](../../../../../cmake/project/AppCreate.cmake)  
-> **Modul-Version:** 1.0.0  
+> **Modul-Version:** 1.1.0  
 > **Basiert auf:** ModuleDoc v0.5  
 > **Sprache:** Deutsch  
 > **English:** [AppCreate.md](../../../../en/guide/module/project/AppCreate.md)
@@ -66,6 +66,7 @@ Das `AppCreate`-Modul ist verantwortlich für die **Erstellung aller CMake-Targe
 | `Warnings.cmake` | Modul | Warning-Konfiguration |
 | `CompilerOptions.cmake` | Modul | Compiler-Einstellungen |
 | `Orchestrator.cmake` | Modul | External-Integration |
+| `TestDiscover.cmake` | Modul | Testfälle einzeln anmelden (`discover`) |
 
 ---
 
@@ -250,6 +251,7 @@ Erstellt Test Executables basierend auf der Tests-Konfiguration im Context.
 | `TESTS_TARGET_{n}_EXTERNAL_OPTIONS` | Optionen je External aus `EXTERNALS` (JSON) |
 | `TESTS_TARGET_{n}_PARALLEL` | Parallele Ausführung erlaubt |
 | `TESTS_TARGET_{n}_COMPILE_OPTIONS` | Compiler-Flags nur für dieses Test-Target |
+| `TESTS_TARGET_{n}_DISCOVER` | `TRUE`: jeder Testfall ein eigener CTest-Test |
 
 Alle Keys setzt [AppCollect § 5.5/5.6](AppCollect.md).
 
@@ -271,6 +273,7 @@ Alle Keys setzt [AppCollect § 5.5/5.6](AppCollect.md).
 - `E305` — Pfad des Test-Targets existiert nicht
 - `E010` — Framework/External nicht definiert
 - `E101` — Dependency des Test-Targets existiert nicht
+- `E307` — `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden
 - `W403` — Tests konfiguriert, aber `tests/` fehlt oder das Target hat keine Sources
 
 ---
@@ -278,7 +281,7 @@ Alle Keys setzt [AppCollect § 5.5/5.6](AppCollect.md).
 ### 4.4 _create_app_test_target()
 
 ```cmake
-_create_app_test_target(TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS)
+_create_app_test_target(TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS DISCOVER)
 ```
 
 **Beschreibung:**  
@@ -300,6 +303,12 @@ Interne Hilfsfunktion zur Erstellung eines einzelnen Test-Targets.
 | `APP_NAME` | App-Name für IDE-Folder |
 | `PARALLEL` | `TRUE` erlaubt parallele Ausführung, `FALSE` erzwingt seriell |
 | `COMPILE_OPTIONS` | Compiler-Flags nur für dieses Test-Target (Liste, PRIVATE; nach `apply_compiler_options()` gesetzt) |
+| `DISCOVER` | `TRUE`: jeder Testfall ein eigener CTest-Test; `TIMEOUT`, Labels und `PARALLEL` gelten je Fall |
+
+**CTest-Registrierung:** Die Labels sind der App-Name, gefolgt von `LABELS`. Ohne `DISCOVER` meldet die Funktion
+einen CTest-Test `TARGET_NAME` mit `TIMEOUT`, Labels und bei `PARALLEL` = `FALSE` `RUN_SERIAL` an; mit `DISCOVER`
+ruft sie `_craft_discover_tests(TARGET_NAME FRAMEWORK TIMEOUT <Labels> PARALLEL)` aus
+[TestDiscover.cmake](TestDiscover.md) auf (`cmake/project/AppCreate.cmake:814-845`).
 
 ---
 
@@ -474,6 +483,7 @@ ctest --timeout 60
 | `E301` | Kein Test-Framework angegeben (weder `tests.framework` noch `targets[].framework`) |
 | `E302` | Unbekanntes Test-Framework (gültig: `doctest`, `googletest`, `catch2`) |
 | `E305` | Pfad des Test-Targets existiert nicht |
+| `E307` | `discover`: `Catch.cmake` bzw. `doctestAddTests.cmake` des Frameworks nicht gefunden |
 
 ### 8.3 Warnungen (W4xx)
 
@@ -547,6 +557,7 @@ int main() {
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.4** | **2026-12-16** | **_create_app_test_target(): neuer Parameter DISCOVER — mit `tests.targets[].discover` wird jeder Testfall ein eigener CTest-Test (`_craft_discover_tests()`, TestDiscover.cmake); Key TESTS_TARGET_{n}_DISCOVER (§ 4.3), E307 (§ 4.3, § 8.2) (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-11-09** | **An den Code angeglichen: § 8.2 E301 = kein Framework, E302 = unbekanntes Framework (wie § 4.3); E101 und E305 ergänzt** |
 | **1.0.2** | **2026-10-09** | **_create_app_test_target(): neuer Parameter COMPILE_OPTIONS — `tests.targets[].compile_options` wird als PRIVATE Compiler-Flags ans Test-Target gesetzt (CMakeCraft v0.11.0)** |
 | **1.0.1** | **2026-10-05** | **_create_app_test_target(): neuer Parameter EXTERNAL_OPTIONS — `tests.targets[].external_options` wird je External angewandt statt fest `{}`. Signatur in § 4.4 berichtigt (DEPENDENCIES, PARALLEL fehlten). § 4.3 auf tests.targets[]-Stand gebracht (altes tests.unit/tests.integration-Schema entfernt, Fehlerliste ergänzt)** |

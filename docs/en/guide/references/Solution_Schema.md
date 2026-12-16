@@ -1,8 +1,8 @@
 # Solution Schema — Reference
 
-> **Version:** 1.0.8  
+> **Version:** 1.1.0  
 > **Solution Schema Version:** 1.0  
-> **Date:** 2026-11-26  
+> **Date:** 2026-12-16  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -639,6 +639,7 @@ configuration error (**E105**), not silently skipped. A source package of the li
 | `timeout` | int | 60 | Timeout in seconds |
 | `labels` | string[] | `[type]` | CTest labels |
 | `parallel` | bool | true | Can run in parallel |
+| `discover` | bool | false | Register each test case as its own CTest test (§8.8, since v0.16.0) |
 | `skip` | bool | false | Skip the test |
 | `source_from` | string | – | Take over sources from an executable |
 | `exclude_sources` | string[] | `[]` | Sources to exclude |
@@ -692,6 +693,56 @@ ctest -LE slow       # no slow tests
 # Run in parallel
 ctest -j8            # 8 parallel jobs
 ```
+
+### 8.8 discover (registering test cases one by one)
+
+> **Since:** CMakeCraft v0.16.0 · Module: `cmake/project/TestDiscover.cmake`
+
+Without the field, CMakeCraft registers **one** CTest test per test target. With `"discover": true`, every test case
+of the target becomes its own CTest test. The field applies in `tests[]` and in `apps[].tests.targets[]` (§9.8), for all
+three frameworks.
+
+```json
+{
+    "name": "Sim_Tests",
+    "type": "unit",
+    "framework": "catch2",
+    "timeout": 60,
+    "labels": ["unit", "sim"],
+    "discover": true
+}
+```
+
+| Aspect | Behavior |
+|--------|----------|
+| Name | `<Target>: <case>`, e.g. `Sim_Tests: braking distance when wet`. `ctest -R Sim_Tests` selects all cases of the target |
+| `timeout` | applies **per case** |
+| `labels` | carried by every case (app tests additionally carry the app name) |
+| `parallel: false` | `RUN_SERIAL` per case |
+| Catch2 `SKIP` | `SKIP_RETURN_CODE 4`: a case that ends with `SKIP` counts as skipped |
+| Hidden cases | Catch2 cases tagged `[.]` are not registered |
+| Working directory | build directory, as without `discover` |
+
+**When the cases are listed:** only when ctest starts (discovery mode `PRE_TEST`), separately for each configuration,
+and again only when the executable is newer than the list. Under multi-config generators (Visual Studio, Ninja
+Multi-Config) ctest therefore needs `-C <configuration>`; without `-C` it lists no cases.
+
+**Placeholders:** If the executable has not been built, the list shows `<Target>_NOT_BUILT`; if the executable lists no
+case, `<Target>_NO_TESTS`. Both fail and carry the labels of the entry, so `ctest -L <label>` does not keep quiet about
+a missing target.
+
+**What the external must provide:**
+
+| Framework | Needed | Searched in |
+|-----------|--------|-------------|
+| `catch2` | `Catch.cmake` | `extras/` of the external (Git or local), otherwise next to `Catch2Config.cmake` (`Catch2_DIR`) |
+| `googletest` | — | CMake module `GoogleTest` |
+| `doctest` | `doctestAddTests.cmake` from the doctest repo, matching the version of `doctest.h` | `scripts/cmake/`, `cmake/` or root of the external |
+
+If the file is missing, configure aborts with **E307** and names the folders searched.
+
+**When it pays off:** when single cases run long and need a limit of their own, or to see which case hangs. Every
+case starts the executable anew; with expensive per-process initialization the whole run gets slower.
 
 ---
 ## 9. apps Array
@@ -898,6 +949,7 @@ Each element defines a test target.
 | `external_options` | object | — | `{}` | Per-external options for the entries in `externals` |
 | `compile_options` | string[] | — | `[]` | Compiler flags for this test target only (PRIVATE) |
 | `parallel` | bool | — | type-dependent | Parallel execution |
+| `discover` | bool | — | `false` | Register each test case as its own CTest test (§8.8, since v0.16.0) |
 
 `external_options` only affects externals listed in `externals` of the same test target.
 The test framework (`framework`) is always applied without options — an entry such as
@@ -1225,6 +1277,7 @@ The optional block creates a build target for the API reference. Doxygen runs wi
 | E301 | Unknown test framework |
 | E302 | source_from executable does not exist |
 | E303 | Test source directory not found |
+| E307 | `discover`: `Catch.cmake` or `doctestAddTests.cmake` of the framework not found |
 
 ### 13.3 App Container Errors (apps[])
 
@@ -1248,7 +1301,7 @@ The optional block creates a build target for the API reference. Doxygen runs wi
 | E303 | Test target: `name` missing |
 | E304 | Test target: `type` missing |
 | E305 | Test path does not exist |
-| E306 | No source files in the test path |
+| E307 | `discover`: `Catch.cmake` or `doctestAddTests.cmake` of the framework not found |
 
 ### 13.5 Warnings
 
@@ -1284,6 +1337,7 @@ The optional block creates a build target for the API reference. Doxygen runs wi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: field `discover` for tests[] (§8.3, new §8.8) and apps[].tests.targets[] (§9.8) — every test case its own CTest test, E307. Corrected: §13.4 named E306 (no source files), which the code does not raise; an app test target without sources reports W403 (`cmake/project/AppCreate.cmake:710`)** |
 | **1.0.8** | **2026-11-26** | **CMakeCraft v0.15.0: block `documentation` (§10) — target `docs` with the project's Doxyfile (`doxyfile`, `target`), E107, W202. Sections 10–14 become 11–15; older entries below refer to the old numbering** |
 | **1.0.7** | **2026-11-09** | **Aligned with the code: `schemaVersion` in the complete example §11 is `"1.0"` (`cmake/project/Solution.cmake:50`); CMakeCraft v0.14.1: `required` without `find_package(… REQUIRED)`, E504/E505 in §12.1, E217 as not raised** |
 | **1.0.6** | **2026-11-07** | **CMakeCraft v0.14.0: `compile_options` for libraries[] (§7, E105 for INTERFACE); source package of a library in the `packages` block (`library` instead of `contents`, [Packages.md](Packages.md) §2.5, E106)** |

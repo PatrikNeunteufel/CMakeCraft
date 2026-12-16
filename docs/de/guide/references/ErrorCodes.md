@@ -1,7 +1,7 @@
 # ErrorCodes — Referenz
 
-> **Version:** 1.7.0  
-> **Datum:** 2026-11-26  
+> **Version:** 1.8.0  
+> **Datum:** 2026-12-16  
 > **Typ:** Reference  
 > **Status:** Stabil  
 > **Zielgruppe:** Alle Entwickler  
@@ -659,6 +659,30 @@ Bei Apps meldet derselbe Code ein Test-Target ohne `name`:
 
 ---
 
+#### E307 — discover: Skript des Test-Frameworks nicht gefunden
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.16.0 |
+
+**Beschreibung:** Ein Test-Target mit `"discover": true` braucht das Skript, mit dem sein Framework die Testfälle
+auflistet: bei `catch2` `Catch.cmake`, bei `doctest` `doctestAddTests.cmake`. Es liegt nicht im External. Die
+Meldung nennt jeden durchsuchten Ordner. `googletest` braucht kein Skript (CMake-Modul `GoogleTest`).
+
+```
+[E307] Test 'D_Tests': discover=true needs doctestAddTests.cmake of the doctest external, searched:
+  <External>/scripts/cmake
+  <External>/cmake
+  <External>
+```
+
+**Lösung:** Bei `doctest` `doctestAddTests.cmake` aus `scripts/cmake/` des doctest-Repos in denselben Ordner des
+Externals legen, in der Fassung von `doctest.h`. Bei `catch2` liegt `Catch.cmake` in `extras/` jedes Catch2-Klons;
+ein System-External braucht `Catch2_DIR`. Siehe [Solution_Schema.md](Solution_Schema.md) §8.8.
+
+---
+
 ### 3.5 E4xx — App-Container Errors
 
 #### E400 — App-Definition ohne name (Sammelphase)
@@ -1296,6 +1320,7 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | E303 | Test | Test-Source-Verzeichnis nicht gefunden |
 | E304 | Test | App-Test-Target ohne type |
 | E305 | Test | Pfad eines App-Test-Targets existiert nicht |
+| E307 | Test | `discover`: Skript des Test-Frameworks nicht gefunden |
 | E400 | AppContainer | App-Definition ohne name (Sammelphase) |
 | E401 | AppContainer | name ist Pflichtfeld |
 | E402 | AppContainer | App-Pfad existiert nicht |
@@ -1373,6 +1398,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.8.0** | **2026-12-16** | **E307 (discover: Skript des Test-Frameworks nicht gefunden) hinzugefügt, CMakeCraft v0.16.0. E306 bleibt frei: die abgeschlossenen Konzepte nennen ihn für „keine Source-Dateien“** |
 | **1.7.0** | **2026-11-26** | **E107 (Doxyfile nicht gefunden) und W202 (Doxygen nicht gefunden) hinzugefügt, CMakeCraft v0.15.0** |
 | **1.6.1** | **2026-11-09** | **An den Code angeglichen: Meldungen von E001, E002, E003, E010, E012, E201, E301–E303, E401, W101, W102, W303, W403 wörtlich; E003 mit Schema `1.0` (`cmake/project/Solution.cmake:50`); weitere Auslöser von E003, E302, E303, W101, W401, W402; E203, E304, E305, E400, W111 und die Phasentest-Warnungen W601–W999 (§4.7) ergänzt; E217-Hook-Pfad klein; §6 mit dreistelligen Codes. CMakeCraft v0.14.1: E501 und W502 entfallen; E503 mit den drei Fassungen aus `system/Handler.cmake`, E504 und E505 ausgelöst und mit Meldung; Meldungen von E502 und W501; E103, E217, W001, W002, W105 (W106–W108) und W301 als derzeit nicht ausgelöst gekennzeichnet; §6 mit mehrteiliger Meldung** |
 | **1.6.0** | **2026-11-07** | **E105 (compile_options an INTERFACE-Library) und E106 (Quellpaket nicht abbildbar) hinzugefügt, CMakeCraft v0.14.0** |

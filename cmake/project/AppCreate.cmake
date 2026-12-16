@@ -2,8 +2,8 @@
 # ==============================
 # Creates App-Container targets from prepared Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.1.0
+# Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -15,6 +15,7 @@
 #   - cmake/core/Warnings.cmake
 #   - cmake/core/CompilerOptions.cmake
 #   - cmake/externals/Orchestrator.cmake
+#   - cmake/project/TestDiscover.cmake
 #
 # Provides:
 #   - _create_app_core(CTX)    - Creates {AppName}.Core STATIC library
@@ -25,6 +26,8 @@
 #   - Apps.cmake
 
 include_guard(GLOBAL)
+
+include("${CMAKECRAFT_DIR}/project/TestDiscover.cmake")
 
 # ==============================================================================
 # _create_app_core - Creates the Core STATIC library
@@ -605,6 +608,7 @@ function(_create_app_tests CTX)
         ctx_get(${CTX} TESTS_TARGET_${_t_idx}_EXTERNAL_OPTIONS _t_external_options)
         ctx_get(${CTX} TESTS_TARGET_${_t_idx}_COMPILE_OPTIONS _t_compile_options)
         ctx_get(${CTX} TESTS_TARGET_${_t_idx}_PARALLEL _t_parallel)
+        ctx_get(${CTX} TESTS_TARGET_${_t_idx}_DISCOVER _t_discover)
         
         # Check individual skip
         if(_t_skip)
@@ -649,6 +653,7 @@ function(_create_app_tests CTX)
             "${_name}"
             "${_t_parallel}"
             "${_t_compile_options}"
+            "${_t_discover}"
         )
         
         dbg(${DBG_COMMON} "  Created: ${_target_name} (${_t_type}, ${_effective_framework})" ID APPS)
@@ -661,7 +666,7 @@ endfunction()
 # _create_app_test_target - Helper to create a single test target
 # ==============================================================================
 #[[
-    _create_app_test_target(TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS)
+    _create_app_test_target(TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS DISCOVER)
 
     Internal helper function to create a test executable.
 
@@ -680,8 +685,11 @@ endfunction()
         PARALLEL         - TRUE to allow parallel execution, FALSE for serial
         COMPILE_OPTIONS  - Compiler flags for this test target only
                            (semicolon-separated, PRIVATE)
+        DISCOVER         - TRUE: each test case its own CTest test
+                           (TestDiscover.cmake); timeout, labels and
+                           serial execution apply per case
 ]]
-function(_create_app_test_target TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS)
+function(_create_app_test_target TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FRAMEWORK TIMEOUT LABELS EXTRA_EXTERNALS EXTERNAL_OPTIONS APP_NAME PARALLEL COMPILE_OPTIONS DISCOVER)
     
     # --------------------------------------------------------------------------
     # Collect Sources (via SourceCollect.cmake)
@@ -803,31 +811,37 @@ function(_create_app_test_target TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FR
     # CTest Registration
     # --------------------------------------------------------------------------
     
-    add_test(
-        NAME ${TARGET_NAME}
-        COMMAND ${TARGET_NAME}
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    )
-    
-    # Timeout
-    set_tests_properties(${TARGET_NAME} PROPERTIES
-        TIMEOUT ${TIMEOUT}
-    )
-    
     # Labels (add app name as label automatically)
     set(_all_labels "${APP_NAME}")
     if(LABELS)
         list(APPEND _all_labels ${LABELS})
     endif()
-    set_tests_properties(${TARGET_NAME} PROPERTIES
-        LABELS "${_all_labels}"
-    )
     
-    # Parallel execution (RUN_SERIAL=TRUE when parallel=FALSE)
-    if(NOT PARALLEL)
-        set_tests_properties(${TARGET_NAME} PROPERTIES
-            RUN_SERIAL TRUE
+    if(DISCOVER)
+        # Each test case its own CTest test; timeout, labels, serial per case
+        _craft_discover_tests("${TARGET_NAME}" "${FRAMEWORK}" "${TIMEOUT}" "${_all_labels}" "${PARALLEL}")
+    else()
+        add_test(
+            NAME ${TARGET_NAME}
+            COMMAND ${TARGET_NAME}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         )
+    
+        # Timeout
+        set_tests_properties(${TARGET_NAME} PROPERTIES
+            TIMEOUT ${TIMEOUT}
+        )
+    
+        set_tests_properties(${TARGET_NAME} PROPERTIES
+            LABELS "${_all_labels}"
+        )
+    
+        # Parallel execution (RUN_SERIAL=TRUE when parallel=FALSE)
+        if(NOT PARALLEL)
+            set_tests_properties(${TARGET_NAME} PROPERTIES
+                RUN_SERIAL TRUE
+            )
+        endif()
     endif()
     
     # --------------------------------------------------------------------------

@@ -7,10 +7,13 @@
 
 ## Zweck
 
-Phasentests der „CMake Architecture V2": `phase1.cmake` … `phase11.cmake` prüfen die
+Phasentests der „CMake Architecture V2": `phase1.cmake` … `phase13.cmake` prüfen die
 Build-System-Module (Core, Solution, Libraries, Externals, Tests, App-Container, Pakete,
-Quellpakete, …) zur Configure-Zeit. Phase 11 konfiguriert dabei drei kleine Projekte unter
-`<build>/phase11/` und baut eines davon — sie braucht deutlich länger als die übrigen.
+Quellpakete, Ziel `docs`, Testfälle einzeln, …) zur Configure-Zeit. Phase 11 konfiguriert dabei
+drei kleine Projekte unter `<build>/phase11/` und baut eines davon — sie braucht deutlich länger
+als die übrigen. Phase 13 baut unter `<build>/phase13/` ein Projekt mit Catch2 und GoogleTest
+(aus dem Fetch-Cache dieses Builds, offline) und dauert einige Minuten; ohne `catch2` und
+`googletest` im Cache bricht sie ab — die Demo-Solution dann einmal mit Netz konfigurieren.
 
 ## Wann laufen sie?
 

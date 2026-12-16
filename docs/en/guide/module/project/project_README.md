@@ -1,7 +1,7 @@
 # Project — Project Pipeline Modules
 
-> **Version:** 1.0.0  
-> **Date:** 2026-11-26  
+> **Version:** 1.1.0  
+> **Date:** 2026-12-16  
 > **Language:** English  
 > **German:** [README.md](../../../../de/guide/module/project/project_README.md)
 
@@ -28,6 +28,7 @@
 1. [Tests.md](Tests.md) — Test pipeline
 2. [TestCollect.md](TestCollect.md) — JSON parsing
 3. [TestCreate.md](TestCreate.md) — Test target creation
+4. [TestDiscover.md](TestDiscover.md) — Register test cases one by one with CTest (`discover`, phase 13)
 
 **Building a package?** (Phase 10)
 1. [Packages.md](Packages.md) — Block `packages` → target `package_<name>`
@@ -73,7 +74,8 @@ Solution.cmake          ← Loads and parses Solution.json
      │
      └── Tests.cmake          ← Test pipeline
          ├── TestCollect      → JSON → Context
-         └── TestCreate       → Context → Test Target
+         ├── TestCreate       → Context → Test Target
+         └── TestDiscover     → one CTest test per test case (phase 13; also from AppCreate)
 ```
 
 ---
@@ -110,6 +112,7 @@ Solution.cmake          ← Loads and parses Solution.json
 | [Tests.md](Tests.md) | Test pipeline orchestrator |
 | [TestCollect.md](TestCollect.md) | JSON parsing → context |
 | [TestCreate.md](TestCreate.md) | Context → test target |
+| [TestDiscover.md](TestDiscover.md) | `discover`: every test case its own CTest test (phase 13; also for app tests) |
 
 ### App Containers (Phase 8)
 
@@ -172,3 +175,11 @@ All pipelines follow the same Collect/Create pattern:
 - [../core/README.md](../core/core_README.md) — Core modules
 - [../../references/Solution_Schema.md](../../references/Solution_Schema.md) — JSON schema
 - [../../projects/buildsystem/concepts/AppContainer_Concept.md](../../../konzepte/abgeschlossen/AppContainer_Concept.md) — App container concept
+
+---
+
+## Changelog
+
+| Version | Date | Changes |
+|---------|------|---------|
+| **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: TestDiscover.md (field `discover`, phase 13) in quick start, pipeline and file list; Changelog section new (earlier states only in the Git history)** |

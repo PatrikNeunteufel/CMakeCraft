@@ -2,8 +2,8 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.1
-# Date:    2026-11-26
+# Version: 1.1.2
+# Date:    2026-12-16
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -35,6 +35,9 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.2 (CMakeCraft v0.16.0):
+#   - Catalog: E307 (discover script of the test framework not found)
 #
 # Changes v1.1.1 (CMakeCraft v0.15.0):
 #   - Catalog: E107 (Doxyfile not found), W202 (Doxygen not found)
@@ -125,6 +128,7 @@ include_guard(GLOBAL)
             E303 - Test source directory not found
             E304 - App test target without type
             E305 - Path of an app test target does not exist
+            E307 - discover: Catch.cmake / doctestAddTests.cmake not found
 
         E4xx - Apps
             E400 - App definition without name (collect phase)

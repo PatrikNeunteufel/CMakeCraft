@@ -1,7 +1,7 @@
 # TestCollect.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2025-12-26  
+> **Version:** 1.0.1  
+> **Date:** 2026-12-16  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [TestCollect.md](../../../../de/guide/module/project/TestCollect.md)  
 > **Module:** [`cmake/project/TestCollect.cmake`](../../../../../cmake/project/TestCollect.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.1.0
 
 ---
 
@@ -90,6 +90,7 @@ _collect_test(<TEST_JSON> <CTX>)
 | `TIMEOUT` | Int | 60 | Timeout in seconds |
 | `LABELS` | List | [TYPE] | CTest labels |
 | `PARALLEL` | Bool | TRUE | Can run in parallel |
+| `DISCOVER` | Bool | FALSE | Register each test case as its own CTest test ([TestDiscover](TestDiscover.md)) |
 | `SKIP` | Bool | FALSE | Skip |
 | `PLATFORMS` | List | "" | Platform filter |
 | `DEFINES` | List | "" | Preprocessor definitions |
@@ -133,6 +134,7 @@ _collect_test(<TEST_JSON> <CTX>)
     "timeout": 120,
     "labels": ["unit", "core", "fast"],
     "parallel": true,
+    "discover": false,
     "skip": false,
     "platforms": ["windows", "linux"],
     "defines": ["TESTING=1"],
@@ -154,6 +156,7 @@ _collect_test(<TEST_JSON> <CTX>)
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.1** | **2026-12-16** | **CMakeCraft v0.16.0: context key DISCOVER (`discover`, default `false`) in §4 and in example §6.2** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |
 | 0.5.0 | 2025-12-15 | Migration to Blueprint v0.5.0 |
 | 0.1.0 | 2025-12-11 | Initial (clean start): test data collection |
