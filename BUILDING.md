@@ -23,7 +23,8 @@ vor, und CMakeCraft wird beim Konfigurieren automatisch geholt.
 |---|---|---|
 | **CMake** | ≥ 3.25 | wegen der Preset-Version 6 |
 | **Git** | beliebig | wird **während** der Konfiguration aufgerufen, um Git-Externals zu holen |
-| **C++-Compiler mit C++20** | MSVC 2022, Clang 15+, GCC 12+ | Windows ist die Hauptplattform |
+| **C++-Compiler mit C++20** | MSVC (VS 2022 oder neuer), Clang 15+, GCC 12+ | Windows ist die Hauptplattform |
+| **Visual Studio** | 2022 oder neuer | nur für die `windows-vs-*`-Presets; sie nehmen die neueste installierte Fassung. Für VS 2026 braucht es CMake ≥ 4.2 (das CMake, das VS 2026 mitbringt, genügt) |
 | **Ninja** | beliebig | für die Ninja-Presets, u. a. den Selbsttest |
 
 Für den Selbsttest ist das alles. Optional — nur für einzelne Demo-Targets:
@@ -75,7 +76,7 @@ mehrere Executables, ein App-Container mit Unit-, Integrations- und
 Performance-Tests. Sie zu bauen ist der zweite Nachweis, dass das Build-System
 funktioniert — der erste ist der Selbsttest.
 
-**Windows — Visual Studio 2022, x64, Debug:**
+**Windows — Visual Studio (neueste installierte Fassung), x64, Debug:**
 
 ```bash
 cmake --preset windows-vs-x64-debug_dynamic
@@ -226,6 +227,30 @@ geglobbt.
 Setze `QT_ROOT` auf das Verzeichnis **mit** `bin/` und `lib/` darin, nicht auf
 das Qt-Wurzelverzeichnis darüber. Prüfen lässt es sich am Configure-Log: der
 Qt6-Handler gibt aus, wo er sucht und was er findet.
+
+### `Generator NMake Makefiles` (oder `Ninja`) `does not support platform specification`
+
+Ein `windows-vs-*`-Preset hat keinen Visual-Studio-Generator bekommen. Die
+Presets nennen bewusst keinen Generator, damit CMake die neueste installierte
+Visual-Studio-Fassung nimmt. Zwei Ursachen:
+
+- Das CMake kennt die installierte Fassung nicht und fällt auf NMake zurück —
+  VS 2026 kennt CMake erst ab 4.2. Abhilfe: ein neueres CMake, etwa das aus
+  `…\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\` der
+  VS-Installation.
+- Die Umgebungsvariable `CMAKE_GENERATOR` ist gesetzt. Für die VS-Presets
+  leeren, oder ein Ninja-Preset nehmen.
+
+### `Does not match the generator used previously`
+
+Der Build-Ordner stammt von einer anderen Visual-Studio-Fassung oder einer
+anderen Einstellung des Presets (Plattform, Toolset). Die Meldung kommt von CMake
+selbst, bevor CMakeCraft läuft: einmal mit `--fresh` konfigurieren. Die
+Unterbauten von FetchContent (`out/build/<preset>/_deps/*-subbuild`) merken sich
+den alten Generator ebenfalls; einen abweichenden entfernt CMakeCraft vor
+FetchContent selbst und meldet das mit
+[W305](docs/de/guide/references/ErrorCodes.md). Scheitert das Löschen, folgt
+E221 mit dem Pfad.
 
 ### Ein Git-External wird bei jedem Configure neu geholt
 

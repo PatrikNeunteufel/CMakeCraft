@@ -1,7 +1,7 @@
 # Neues Projekt mit CMakeCraft — Bedienungsanleitung
 
-> **Version:** 1.4.5  
-> **Datum:** 2026-12-16  
+> **Version:** 1.5.0  
+> **Datum:** 2026-12-18  
 > **Typ:** Guide  
 > **Status:** Entwurf  
 > **Zielgruppe:** Entwickler, die ein neues, eigenständiges Projekt-Repo auf Basis von CMakeCraft aufsetzen  
@@ -48,7 +48,8 @@ wichtigste Regel dieses Guides:
 
 ## 2. Voraussetzungen
 
-- **CMake ≥ 3.26**, ein C++20-Compiler (MSVC, Clang), **Ninja** und/oder Visual Studio 2022+
+- **CMake ≥ 3.26**, ein C++20-Compiler (MSVC, Clang), **Ninja** und/oder Visual Studio 2022 oder neuer (die `windows-vs-*`-Presets nehmen die neueste
+  installierte Fassung; VS 2026 braucht CMake ≥ 4.2)
 - **Git**
 - Optional je nach Projekt: **Qt6** (Pfad für `QT_ROOT`), weitere SDKs
 - Eine lokale **CMakeCraft-Arbeitskopie** (dieses Repo)
@@ -101,7 +102,7 @@ In `cmakecraft.pin` die gewünschte CMakeCraft-Version (Git-Tag) eintragen — d
 **einzige** Ort, an dem die Build-System-Version steht:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.16.1")
+set(CMAKECRAFT_VERSION "v0.16.2")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -274,6 +275,11 @@ CMakeCraft ändern → gegen das Projekt testen → committen + taggen → Pin b
    ```
    chore(buildsystem): CMakeCraft v0.7.1 — <was die Version bringt>
    ```
+5. **Presets nachziehen:** Der Pin hebt nur die Module. `CMakePresets.json` ist eine Kopie im
+   Projekt und bleibt, wie sie ist. Nennt der Changelog der neuen Version (Kopf von
+   `CMakeCraft.cmake`) eine Änderung an `CMakePresets.json`, sie von Hand übernehmen —
+   etwa v0.16.2: in `windows-vs-base` die Zeile `"generator"` streichen, in den Blöcken
+   `architecture` und `toolset` der VS-Presets `"strategy": "set"`.
 
 ### 5.2 Notfall-Weg (Fix fällt mitten in der Projektarbeit an)
 
@@ -332,6 +338,8 @@ Kopien/USB — Klone von USB-Sticks haben schon Dateien verloren.
 | `[E005] /path/to/MyProject/CMakeLists.txt has no project() line. Add 'project(<Name> LANGUAGES NONE)' directly after cmake_minimum_required() - name and version still come from Solution.json. Then configure with --fresh.` | Pflichtzeile `project(<Name> LANGUAGES NONE)` fehlt in der Dünnfassung (Pflicht seit v0.13.0) | Zeile nach `cmake_minimum_required()` ergänzen (§3 Schritt 2), dann mit `--fresh` konfigurieren |
 | Build-System verhält sich „alt" trotz neuem Pin | `.externals/cmakecraft/<version>/` ist ein Cache pro Version; gleicher Tag wird nie neu geholt | Tags nie umhängen! Neuer Stand = neuer Tag. Notfalls `.externals/cmakecraft/` löschen |
 | Build-System verhält sich anders als erwartet | vergessener `CMAKECRAFT_LOCAL_DIR`-Override im Cache | Configure-Ausgabe prüfen (`[Bootstrap] … LOKAL-OVERRIDE`); Variable leeren |
+| `Generator NMake Makefiles` (oder `Ninja`) `does not support platform specification, but platform x64 was specified` | Ein `windows-vs-*`-Preset nennt keinen Generator (seit v0.16.2). Das CMake kennt die installierte VS-Fassung nicht (VS 2026 erst ab CMake 4.2) und fällt auf NMake zurück, oder die Umgebungsvariable `CMAKE_GENERATOR` ist gesetzt | Neueres CMake nehmen (das aus der VS-Installation genügt) oder `CMAKE_GENERATOR` leeren |
+| `Does not match the generator used previously` | Build-Ordner einer anderen VS-Fassung oder Plattform (VS-Presets vor v0.16.2 setzten keine) | Einmal mit `--fresh` konfigurieren — den obersten Cache prüft CMake, bevor CMakeCraft läuft. Unterbauten von FetchContent (`_deps/*-subbuild`) mit altem Generator entfernt CMakeCraft selbst (W305; E221, wenn das Löschen scheitert) |
 | CLI: `Could not read presets` / VS zeigt nur noch x64-Debug-Standardkonfigurationen | Preset-Datei verletzt das Schema. Achtung: **Preset-JSONs vertragen KEINE Kommentare** — `/* */` bricht das CLI, `"$comment"` bräuchte Schema v10 (CMake ≥ 3.31), aber Visual Studio kann nur v2–v9 und fällt bei v10 still auf Default-Konfigurationen zurück | Presets über `displayName`/`description` dokumentieren, Schema-Version 6 belassen. Kommentar-Konvention `"_comment"` gilt nur für **Nicht-Preset-JSONs** (z. B. Solution.json). Nach Reparatur: in VS den Ordner neu laden |
 
 Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgaben via
@@ -353,6 +361,7 @@ Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgab
 
 ## Changelog
 
+- **1.5.0** (2026-12-18): Pin-Beispiel v0.16.2; Voraussetzung VS 2022 oder neuer (§2); §5.1 Schritt 5 — Presets beim Pin-Wechsel von Hand nachziehen; zwei Troubleshooting-Zeilen zum Generator der VS-Presets
 - **1.4.5** (2026-12-16): Pin-Beispiel v0.16.1 (CMakeCraft v0.16.1: `discover` mit Namen mit `;`, ohne Skript eines Frameworks)
 - **1.4.4** (2026-12-16): Pin-Beispiel v0.16.0 (Feld `discover`: Testfälle einzeln bei CTest anmelden)
 - **1.4.3** (2026-11-26): Pin-Beispiel v0.15.0 (Ziel `docs` für die API-Referenz mit der Doxyfile des Projekts)

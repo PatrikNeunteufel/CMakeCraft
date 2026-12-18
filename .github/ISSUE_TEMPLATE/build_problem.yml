@@ -91,7 +91,7 @@ body:
     id: umgebung
     attributes:
       label: CMake-Version, Generator, Compiler, Preset
-      placeholder: CMake 3.28.1 · Visual Studio 17 2022 · MSVC · Preset windows-vs-x64-debug_dynamic
+      placeholder: CMake 4.3.1 · Visual Studio 18 2026 · MSVC · Preset windows-vs-x64-debug_dynamic
     validations:
       required: true
 

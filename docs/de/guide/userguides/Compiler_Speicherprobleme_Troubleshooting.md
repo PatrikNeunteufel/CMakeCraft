@@ -1,7 +1,7 @@
 # Compiler Speicherprobleme — Troubleshooting Guide
 
-> **Version:** 1.0.0  
-> **Datum:** 2026-01-01  
+> **Version:** 1.0.1  
+> **Datum:** 2026-12-18  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler  
@@ -50,7 +50,7 @@ Diese Fehler manifestieren sich als:
 
 - [ ] Windows 10/11 als Entwicklungsumgebung
 - [ ] CMake 3.19+ installiert
-- [ ] Visual Studio 2022 mit C++ Workload
+- [ ] Visual Studio 2022 oder neuer mit C++ Workload
 - [ ] Administrator-Rechte (für Page File Änderungen)
 - [ ] Mindestens 10 GB freier Festplattenspeicher auf C:
 
@@ -300,4 +300,5 @@ Get-Process | Where-Object { $_.Name -match "clang|cl" }
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.0.1 | 2026-12-18 | Voraussetzung: Visual Studio 2022 oder neuer |
 | **1.0.0** | **2026-01-01** | **Initial: Diagnose und Lösungen für Clang/MSVC OOM-Fehler** |

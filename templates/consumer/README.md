@@ -32,6 +32,18 @@ statt nur verboten.
 
 Hintergrund: [`docs/de/konzepte/Konzept_Versionierter_Bezug.md`](../../docs/de/konzepte/Konzept_Versionierter_Bezug.md).
 
+## Pin heben: Presets nachziehen
+
+Der Pin hebt nur die Module. `CMakePresets.json` ist eine Kopie im Projekt und
+bleibt, wie sie ist. Nennt der Changelog der neuen Version (Kopf von
+`CMakeCraft.cmake`) eine Aenderung an den Presets, sie von Hand uebernehmen.
+
+Seit v0.16.2 nennen die `windows-vs-*`-Presets keinen Generator mehr (CMake nimmt
+die neueste installierte Visual-Studio-Fassung) und setzen `architecture` und
+`toolset` mit `"strategy": "set"`. Ein Build-Ordner aus der Zeit davor wird einmal
+mit `cmake --preset <preset> --fresh` konfiguriert. Unterbauten von FetchContent
+(`_deps/*-subbuild`) mit altem Generator entfernt CMakeCraft dabei selbst (W305).
+
 ## Am Build-System selbst arbeiten
 
 Wenn du CMakeCraft parallel zum Projekt aenderst, willst du nicht bei jeder

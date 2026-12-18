@@ -2,8 +2,8 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.3
-# Date:    2026-12-16
+# Version: 1.1.4
+# Date:    2026-12-18
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -35,6 +35,10 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.4 (CMakeCraft v0.16.2):
+#   - Catalog: W305 (FetchContent sub-build of another generator removed),
+#     E221 (such a sub-build cannot be removed)
 #
 # Changes v1.1.3 (CMakeCraft v0.16.1):
 #   - E307 no longer raised: discover needs no script of a framework
@@ -124,6 +128,8 @@ include_guard(GLOBAL)
             E218 - External not cached and offline mode enabled
             E219 - Cache directory could not be removed
             E220 - Archive external: 'pin' field missing
+            E221 - FetchContent sub-build of another generator, platform
+                   or toolset cannot be removed
 
         E3xx - Tests (standalone tests and app tests)
             E301 - No / unknown test framework
@@ -211,6 +217,8 @@ endfunction()
             W302 - Version mismatch but offline mode - using cached
             W303 - Incomplete clone in cache - removed and fetched again
             W304 - Archive external not available - targets build without it
+            W305 - FetchContent sub-build of another generator, platform or
+                   toolset - removed
 
         W4xx - Apps
             W401 - App has no include/ directory / tests.targets is empty

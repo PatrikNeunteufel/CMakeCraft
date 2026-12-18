@@ -1,7 +1,7 @@
 # CMake User Presets – User Guide
 
-> **Version:** 1.0.1  
-> **Date:** 2026-11-09  
+> **Version:** 1.0.2  
+> **Date:** 2026-12-18  
 > **Type:** Guide  
 > **Status:** Stable  
 > **Target Audience:** C++ developers  
@@ -122,7 +122,7 @@ cmake --build out/build/my-debug
 
 ### 3.3 Use in an IDE
 
-**Visual Studio 2022:**
+**Visual Studio (2022 or newer):**
 - Open the project folder
 - Select the preset from the dropdown (toolbar)
 
@@ -807,6 +807,7 @@ cmake -LAH out/build/my-debug
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.2 | 2026-12-18 | §3.3: Visual Studio 2022 or newer (since CMakeCraft v0.16.2 the VS presets name no generator) |
 | 1.0.1 | 2026-11-09 | Aligned with the code: §11.2 — `inherits` as a string is valid (CMake documentation `cmake-presets(7)`); the cause is the order of the parents; checklist §12 accordingly; base presets switched to existing names (`windows-ninja-debug-msvc`, `windows-ninja-release-msvc`, `linux-gcc-debug`) |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |
 | **0.5.0** | **2025-12-14** | **Blueprint v0.5.0 conformance: extended with workflow presets, practical scenarios, pitfalls/troubleshooting** |

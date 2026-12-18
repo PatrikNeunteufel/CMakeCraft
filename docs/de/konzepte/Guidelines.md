@@ -1,7 +1,7 @@
 # Guidelines — CMake Build-System
 
-> **Version:** 1.0.4  
-> **Datum:** 2026-12-16  
+> **Version:** 1.0.5  
+> **Datum:** 2026-12-18  
 > **Typ:** Standard  
 > **Status:** Stabil  
 > **Zielgruppe:** Build-System-Entwickler  
@@ -120,14 +120,14 @@ include_guard(GLOBAL)
 |---------|--------|--------------|
 | JSON/Parsing | `E0xx` | E001-E005, E010, E012, E013 |
 | Target-Erstellung | `E1xx` | E101, E102, E104-E107 |
-| Externals | `E2xx` | E201-E203, E213-E216, E218-E220 |
+| Externals | `E2xx` | E201-E203, E213-E216, E218-E221 |
 | Tests | `E3xx` | E301-E305 |
 | AppContainer | `E4xx` | E400-E407 |
 | System-Externals | `E5xx` | E502-E505 |
 | Deprecation | `W0xx` | — |
 | Konfiguration | `W1xx` | W101-W104, W109-W112 |
 | Tools/Setup | `W2xx` | W201, W202 |
-| Externals | `W3xx` | W302-W304 |
+| Externals | `W3xx` | W302-W305 |
 | AppContainer | `W4xx` | W401-W403 |
 | System-Externals | `W5xx` | W501 |
 | Selbsttest | `W6xx`-`W9xx` | W601, W602, W701, W801-W803, W901, W902, W999 — nur in `cmake/buildSystemTest/` |
@@ -489,6 +489,7 @@ Vor Code Review prüfen:
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.5** | **2026-12-18** | **CMakeCraft v0.16.2: §3.3 mit E221 und W305 (`cmake/externals/core/Fetch.cmake`)** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: §3.3 ohne E307 (nicht mehr ausgelöst, Hinweis unter der Tabelle)** |
 | **1.0.3** | **2026-12-16** | **CMakeCraft v0.16.0: §3.3 mit E307 (`cmake/project/TestDiscover.cmake`)** |
 | **1.0.2** | **2026-11-26** | **CMakeCraft v0.15.0: §3.3 mit E107 und W202 (`cmake/project/Documentation.cmake`)** |

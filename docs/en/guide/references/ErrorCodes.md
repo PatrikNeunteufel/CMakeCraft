@@ -1,7 +1,7 @@
 # ErrorCodes — Reference
 
-> **Version:** 1.8.1  
-> **Date:** 2026-12-16  
+> **Version:** 1.9.0  
+> **Date:** 2026-12-18  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -565,6 +565,35 @@ the project to a shorter path or enable long paths in Windows and Git
 checksum live only there.
 
 **Fix:** Create a pin file and name it with `"pin"` — see [Packages.md](Packages.md) §4.
+
+---
+
+#### E221 — FetchContent sub-build cannot be removed
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.16.2 |
+
+**Message:**
+```
+[E221] External 'glfw': Could not remove the FetchContent sub-build
+    .../out/build/<preset>/_deps/glfw-subbuild
+  It was configured with another generator, platform or toolset and has to go before the external can be configured.
+  ...
+```
+
+**Description:** A FetchContent sub-build comes from another generator, platform or
+toolset (see [W305](#w305--fetchcontent-sub-build-of-another-generator-removed)).
+CMakeCraft tried to remove it, but the deletion failed.
+
+**Fix:**
+1. Close programs that hold something open in the directory (Visual Studio,
+   editor, Explorer window, virus scanner)
+2. Delete `out/build/<preset>/_deps/<name>-subbuild` by hand
+3. Configure again
+
+The sources in `.externals/` stay.
 
 ---
 
@@ -1197,6 +1226,38 @@ runtime files.
 
 ---
 
+#### W305 — FetchContent sub-build of another generator removed
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⚠️ WARNING |
+| **Since** | v0.16.2 |
+
+**Message:**
+```
+[W305] External 'glfw': FetchContent sub-build of another generator, platform or toolset - removing it, FetchContent sets it up again:
+    .../out/build/<preset>/_deps/glfw-subbuild
+    generator: 'Visual Studio 17 2022' -> 'Visual Studio 18 2026'
+  The build folder comes from another Visual Studio version or another preset setting; '--fresh' clears only the top-level cache.
+```
+
+**Description:** FetchContent sets up a small sub-build in `_deps/<name>-subbuild`
+for every fetched external, with a `CMakeCache.txt` of its own. `--fresh` clears
+only the top-level cache. If the generator (another Visual Studio version), the
+platform or the toolset changes — for example when moving to CMakeCraft v0.16.2,
+whose VS presets set `-A x64` explicitly — CMake would stop inside FetchContent
+with "Does not match the generator (platform) used previously". CMakeCraft compares
+the sub-builds first and removes one that differs; FetchContent sets it up again.
+The sources in `.externals/` stay.
+
+CMakeCraft cannot check the top-level cache: CMake compares it before it reads
+any `CMakeLists.txt`. There `--fresh` helps.
+
+**Fix:** None needed. If the sub-build cannot be removed,
+[E221](#e221--fetchcontent-sub-build-cannot-be-removed) follows.
+
+---
+
 ### 4.5 W4xx — App Container Warnings
 
 #### W401 — App has no include/ directory
@@ -1313,6 +1374,7 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | E218 | External | Not cached and offline mode enabled |
 | E219 | External | Cache directory cannot be removed |
 | E220 | External | Archive external: field `pin` missing |
+| E221 | External | FetchContent sub-build (another generator) cannot be removed |
 | E301 | Test | Unknown test framework |
 | E302 | Test | source_from executable does not exist |
 | E303 | Test | Test source directory not found |
@@ -1353,6 +1415,7 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | W302 | Caching | Version differs, offline mode uses the cache |
 | W303 | Caching | Incomplete clone in the cache — removed and fetched again |
 | W304 | Externals | Archive external not available — targets build without it |
+| W305 | Externals | FetchContent sub-build of another generator, platform or toolset — removed |
 | W401 | AppContainer | No include/ directory |
 | W402 | AppContainer | PCH header not found |
 | W403 | AppContainer | Tests directory without sources |
@@ -1396,6 +1459,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.9.0** | **2026-12-18** | **W305 (FetchContent sub-build of another generator removed) and E221 (it cannot be removed) added, CMakeCraft v0.16.2** |
 | **1.8.1** | **2026-12-16** | **CMakeCraft v0.16.1: E307 no longer raised (`discover` needs no framework script); description as of v0.16.0, fix and quick reference adjusted** |
 | **1.8.0** | **2026-12-16** | **E307 (discover: script of the test framework not found) added, CMakeCraft v0.16.0. E306 stays unused: the completed concepts name it for "no source files"** |
 | **1.7.0** | **2026-11-26** | **E107 (Doxyfile not found) and W202 (Doxygen not found) added, CMakeCraft v0.15.0** |

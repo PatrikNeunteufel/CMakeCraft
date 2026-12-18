@@ -1,7 +1,7 @@
 # ErrorCodes — Referenz
 
-> **Version:** 1.8.1  
-> **Datum:** 2026-12-16  
+> **Version:** 1.9.0  
+> **Datum:** 2026-12-18  
 > **Typ:** Reference  
 > **Status:** Stabil  
 > **Zielgruppe:** Alle Entwickler  
@@ -566,6 +566,35 @@ in Windows und Git aktivieren (`git config --global core.longpaths true`).
 Adresse und Prüfsumme stehen nur dort.
 
 **Lösung:** Pin-Datei anlegen und mit `"pin"` nennen — siehe [Packages.md](Packages.md) §4.
+
+---
+
+#### E221 — Unterbau von FetchContent lässt sich nicht entfernen
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.16.2 |
+
+**Meldung:**
+```
+[E221] External 'glfw': Could not remove the FetchContent sub-build
+    .../out/build/<preset>/_deps/glfw-subbuild
+  It was configured with another generator, platform or toolset and has to go before the external can be configured.
+  ...
+```
+
+**Beschreibung:** Ein Unterbau von FetchContent stammt von einem anderen Generator,
+einer anderen Plattform oder einem anderen Toolset (siehe [W305](#w305--unterbau-von-fetchcontent-mit-anderem-generator-entfernt)).
+CMakeCraft wollte ihn entfernen, das Löschen ist aber gescheitert.
+
+**Lösung:**
+1. Programme schließen, die im Verzeichnis etwas offen halten (Visual Studio,
+   Editor, Explorer-Fenster, Virenscanner)
+2. `out/build/<preset>/_deps/<name>-subbuild` von Hand löschen
+3. Erneut konfigurieren
+
+Die Quellen in `.externals/` bleiben.
 
 ---
 
@@ -1202,6 +1231,38 @@ Define noch Laufzeitdateien.
 
 ---
 
+#### W305 — Unterbau von FetchContent mit anderem Generator entfernt
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⚠️ WARNING |
+| **Seit** | v0.16.2 |
+
+**Meldung:**
+```
+[W305] External 'glfw': FetchContent sub-build of another generator, platform or toolset - removing it, FetchContent sets it up again:
+    .../out/build/<preset>/_deps/glfw-subbuild
+    generator: 'Visual Studio 17 2022' -> 'Visual Studio 18 2026'
+  The build folder comes from another Visual Studio version or another preset setting; '--fresh' clears only the top-level cache.
+```
+
+**Beschreibung:** FetchContent richtet für jedes geholte External einen kleinen
+Unterbau in `_deps/<name>-subbuild` ein, mit eigenem `CMakeCache.txt`. `--fresh`
+leert nur den obersten Cache. Wechselt der Generator (andere Visual-Studio-Fassung),
+die Plattform oder das Toolset — etwa beim Umstieg auf CMakeCraft v0.16.2, dessen
+VS-Presets `-A x64` ausdrücklich setzen —, bräche CMake im Inneren von FetchContent
+mit „Does not match the generator (platform) used previously“ ab. CMakeCraft
+vergleicht die Unterbauten vorher und entfernt einen abweichenden; FetchContent
+richtet ihn neu ein. Die Quellen in `.externals/` bleiben.
+
+Den obersten Cache kann CMakeCraft nicht prüfen: CMake vergleicht ihn, bevor es
+eine `CMakeLists.txt` liest. Dort hilft `--fresh`.
+
+**Lösung:** Keine nötig. Lässt sich der Unterbau nicht entfernen, folgt
+[E221](#e221--unterbau-von-fetchcontent-lässt-sich-nicht-entfernen).
+
+---
+
 ### 4.5 W4xx — App-Container Warnings
 
 #### W401 — App hat kein include/ Verzeichnis
@@ -1318,6 +1379,7 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | E218 | External | Nicht im Cache und Offline-Modus aktiv |
 | E219 | External | Cache-Verzeichnis lässt sich nicht entfernen |
 | E220 | External | Archive External: Feld `pin` fehlt |
+| E221 | External | Unterbau von FetchContent (anderer Generator) lässt sich nicht entfernen |
 | E301 | Test | Unbekanntes Test-Framework |
 | E302 | Test | source_from Executable existiert nicht |
 | E303 | Test | Test-Source-Verzeichnis nicht gefunden |
@@ -1358,6 +1420,7 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | W302 | Caching | Version weicht ab, Offline-Modus nutzt den Cache |
 | W303 | Caching | Unvollständiger Klon im Cache — entfernt und neu geholt |
 | W304 | Externals | Archive External nicht verfügbar — Targets bauen ohne es |
+| W305 | Externals | Unterbau von FetchContent mit anderem Generator, anderer Plattform oder anderem Toolset — entfernt |
 | W401 | AppContainer | Kein include/ Verzeichnis |
 | W402 | AppContainer | PCH Header nicht gefunden |
 | W403 | AppContainer | Tests-Verzeichnis ohne Sources |
@@ -1401,6 +1464,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.9.0** | **2026-12-18** | **W305 (Unterbau von FetchContent mit anderem Generator entfernt) und E221 (er lässt sich nicht entfernen) hinzugefügt, CMakeCraft v0.16.2** |
 | **1.8.1** | **2026-12-16** | **CMakeCraft v0.16.1: E307 nicht mehr ausgelöst (`discover` braucht kein Skript eines Frameworks); Beschreibung als Stand v0.16.0, Lösung und Schnellreferenz angepasst** |
 | **1.8.0** | **2026-12-16** | **E307 (discover: Skript des Test-Frameworks nicht gefunden) hinzugefügt, CMakeCraft v0.16.0. E306 bleibt frei: die abgeschlossenen Konzepte nennen ihn für „keine Source-Dateien“** |
 | **1.7.0** | **2026-11-26** | **E107 (Doxyfile nicht gefunden) und W202 (Doxygen nicht gefunden) hinzugefügt, CMakeCraft v0.15.0** |

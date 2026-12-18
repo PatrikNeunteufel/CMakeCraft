@@ -3,8 +3,8 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.16.1
-# Date:         2026-12-16
+# Version:      0.16.2
+# Date:         2026-12-18
 #
 # Description:
 #   Single entry point of the CMakeCraft build system. Self-locating: all
@@ -29,6 +29,25 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.16.2 (2026-12-18): Visual Studio generator generic. The windows-vs-*
+#                        presets (CMakePresets.json) name no generator: CMake
+#                        takes the newest installed Visual Studio (VS 2026
+#                        needs CMake 4.2 or newer). architecture and toolset
+#                        use strategy "set": the ClangCL and ARM64 presets
+#                        now really pass -T/-A to the VS generator (with
+#                        "external" CMake ignored them and built x64 with
+#                        cl), and a non-VS generator (old CMake,
+#                        CMAKE_GENERATOR) stops with an error instead of
+#                        falling back silently. Consumers copy the change
+#                        into their own CMakePresets.json and configure an
+#                        existing VS build folder once with --fresh.
+#                        New W305 (Fetch.cmake 1.2.0): a FetchContent
+#                        sub-build of another generator, platform or toolset
+#                        is removed before FetchContent runs (E221 if that
+#                        fails), instead of CMake's "Does not match the
+#                        generator used previously" from inside FetchContent.
+#                        The top-level cache CMake checks before CMakeCraft
+#                        runs: there --fresh stays necessary.
 #   v0.16.1 (2026-12-16): discover: cases with ";" in the name keep labels
 #                        and timeout (v0.16.0 set them over TEST_LIST, which
 #                        splits such names; finding of Novaseed). catch2 and

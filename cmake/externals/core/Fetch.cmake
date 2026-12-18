@@ -2,8 +2,8 @@
 # =================================
 # FetchContent wrapper with .externals/ caching
 #
-# Version: 1.1.0
-# Date:    2026-08-08
+# Version: 1.2.0
+# Date:    2026-12-18
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -19,6 +19,13 @@
 #   - _get_external_source_dir(EXT_NAME OUT_VAR)
 #
 # Changelog:
+#   v1.2.0 (2026-12-18): A FetchContent sub-build configured with another
+#                        generator, platform or toolset is removed before
+#                        FetchContent runs (W305); E221 if it cannot be
+#                        removed. Before, CMake failed inside
+#                        __FetchContent_populateSubbuild with "Does not match
+#                        the generator used previously" and no remedy
+#                        (CMakeCraft v0.16.2).
 #   v1.1.0 (2026-08-08): Aborted clones in .externals/ are detected and removed
 #                        instead of being mistaken for a cached version. Before,
 #                        a half-written .git made the cache check report
@@ -269,6 +276,10 @@ function(_make_external_available EXT_NAME)
         )
     endif()
     
+    # A sub-build left over from another generator makes FetchContent fail with
+    # a message that names neither the directory nor the way out (W305/E221).
+    _check_subbuild_generator("${EXT_NAME}" "${_ext_lower}")
+
     # Suppress excessive CMake output during configure
     set(FETCHCONTENT_QUIET ON)
     
@@ -500,6 +511,123 @@ function(_purge_cache_dir EXT_NAME CACHE_DIR)
             "  Remedy: close whatever is using the directory, delete it by hand, "
             "then configure again.")
         cmake_fatal("E219" "${_msg}")
+    endif()
+
+endfunction()
+
+# ==============================================================================
+# Helper: Does the FetchContent sub-build match the current generator?
+# ==============================================================================
+#[[
+    _check_subbuild_generator(EXT_NAME EXT_LOWER)
+
+    Removes the sub-build of an external (W305) if it was configured with
+    another generator, platform or toolset than the current run. Stops with
+    E221 only if the directory cannot be removed.
+
+    FetchContent (policy CMP0168 not NEW) configures a small project of its own
+    in <FETCHCONTENT_BASE_DIR>/<name>-subbuild and passes -G, -A and -T of the
+    current run. That project keeps its own CMakeCache.txt. "--fresh" clears
+    only the top-level cache, so after a change of Visual Studio version, or
+    of the preset's architecture strategy, CMake stops inside
+    __FetchContent_populateSubbuild with "Does not match the generator (or
+    platform) used previously" - naming the sub-build, not the remedy.
+
+    The top-level cache cannot be checked here: CMake compares it before it
+    reads any CMakeLists.txt.
+
+    Parameters:
+        EXT_NAME  - Mandatory: Name of the external (for the message)
+        EXT_LOWER - Mandatory: Lower-case name as used by FetchContent
+
+    Warnings / Errors:
+        W305 - sub-build of another generator, platform or toolset removed
+        E221 - such a sub-build could not be removed
+
+    Example:
+        _check_subbuild_generator("glfw" "glfw")
+]]
+function(_check_subbuild_generator EXT_NAME EXT_LOWER)
+
+    # With CMP0168 NEW FetchContent populates directly: no sub-build is used,
+    # and an old one lying around does no harm. The policy exists from CMake
+    # 3.30 on; asking an older CMake for it is an error.
+    if(POLICY CMP0168)
+        cmake_policy(GET CMP0168 _cmp0168)
+        if("${_cmp0168}" STREQUAL "NEW")
+            return()
+        endif()
+    endif()
+
+    if(NOT "${FETCHCONTENT_BASE_DIR}" STREQUAL "")
+        set(_base "${FETCHCONTENT_BASE_DIR}")
+    else()
+        set(_base "${CMAKE_BINARY_DIR}/_deps")
+    endif()
+    set(_subbuild "${_base}/${EXT_LOWER}-subbuild")
+
+    if(NOT EXISTS "${_subbuild}/CMakeCache.txt")
+        return()
+    endif()
+
+    # A missing entry counts as empty - CMake compares it the same way.
+    set(_old_generator "")
+    set(_old_platform "")
+    set(_old_toolset "")
+    file(STRINGS "${_subbuild}/CMakeCache.txt" _lines
+         REGEX "^CMAKE_GENERATOR(_PLATFORM|_TOOLSET)?:INTERNAL=")
+    foreach(_line IN LISTS _lines)
+        if(_line MATCHES "^CMAKE_GENERATOR:INTERNAL=(.*)$")
+            set(_old_generator "${CMAKE_MATCH_1}")
+        elseif(_line MATCHES "^CMAKE_GENERATOR_PLATFORM:INTERNAL=(.*)$")
+            set(_old_platform "${CMAKE_MATCH_1}")
+        elseif(_line MATCHES "^CMAKE_GENERATOR_TOOLSET:INTERNAL=(.*)$")
+            set(_old_toolset "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+
+    set(_diff "")
+    if(NOT "${_old_generator}" STREQUAL "${CMAKE_GENERATOR}")
+        string(APPEND _diff "    generator: '${_old_generator}' -> '${CMAKE_GENERATOR}'\n")
+    endif()
+    if(NOT "${_old_platform}" STREQUAL "${CMAKE_GENERATOR_PLATFORM}")
+        string(APPEND _diff "    platform:  '${_old_platform}' -> '${CMAKE_GENERATOR_PLATFORM}'\n")
+    endif()
+    if(NOT "${_old_toolset}" STREQUAL "${CMAKE_GENERATOR_TOOLSET}")
+        string(APPEND _diff "    toolset:   '${_old_toolset}' -> '${CMAKE_GENERATOR_TOOLSET}'\n")
+    endif()
+
+    if("${_diff}" STREQUAL "")
+        dbg(${DBG_RARE} "[${EXT_NAME}] Sub-build matches the generator: ${_subbuild}" ID EXTERNALS)
+        return()
+    endif()
+
+    # The sub-build is derived state only: FetchContent sets it up again on
+    # every run, and the sources live elsewhere (.externals/). Same handling as
+    # an incomplete clone (W303): remove it, say so, go on.
+    string(CONCAT _warn
+        "External '${EXT_NAME}': FetchContent sub-build of another generator, "
+        "platform or toolset - removing it, FetchContent sets it up again:\n"
+        "    ${_subbuild}\n"
+        "${_diff}"
+        "  The build folder comes from another Visual Studio version or another "
+        "preset setting; '--fresh' clears only the top-level cache.")
+    cmake_warn("W305" "${_warn}")
+
+    file(REMOVE_RECURSE "${_subbuild}")
+
+    if(EXISTS "${_subbuild}")
+        # cmake_fatal joins its parts, but one assembled message keeps the layout.
+        string(CONCAT _msg
+            "External '${EXT_NAME}': Could not remove the FetchContent sub-build\n"
+            "    ${_subbuild}\n"
+            "  It was configured with another generator, platform or toolset and has "
+            "to go before the external can be configured.\n"
+            "  Usual cause: a program still holds a file in it (Visual Studio, editor, "
+            "file manager, virus scanner).\n"
+            "  Remedy: close whatever is using the directory, delete it by hand, then "
+            "configure again. The sources in .externals/ stay.")
+        cmake_fatal("E221" "${_msg}")
     endif()
 
 endfunction()

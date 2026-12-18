@@ -1,7 +1,7 @@
 # Getting Started – User Guide
 
-> **Version:** 1.0.4  
-> **Date:** 2026-12-16  
+> **Version:** 1.0.5  
+> **Date:** 2026-12-18  
 > **Type:** Guide  
 > **Status:** Stable  
 > **Target Audience:** C++ developers (beginners and advanced)  
@@ -66,7 +66,7 @@ Everything – executables, libraries, tests, externals – is defined in `Solut
 - [ ] **CMake 3.26+** installed
 - [ ] **C++ compiler:** MSVC 2022, GCC 11+, or Clang 14+
 - [ ] **Git** installed
-- [ ] **IDE** (recommended): Visual Studio 2022, CLion, or VS Code with the CMake extension
+- [ ] **IDE** (recommended): Visual Studio 2022 or newer, CLion, or VS Code with the CMake extension
 - [ ] **Ninja** (recommended for faster builds)
 
 ### Check the Installation
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — take it over unchanged.
-- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.16.1")`.
+- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.16.2")`.
 - `CMakeLists.txt` — only adjust the name in `project(<Name> LANGUAGES NONE)`. The line is
   required (since v0.13.0, otherwise E005); CMakeCraft sets name and version from Solution.json.
 
@@ -935,6 +935,7 @@ cmake --build out/build/... --target help
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.5 | 2026-12-18 | CMakeCraft v0.16.2: pin example v0.16.2; IDE Visual Studio 2022 or newer |
 | 1.0.4 | 2026-12-16 | CMakeCraft v0.16.1: pin example v0.16.1 |
 | 1.0.3 | 2026-12-16 | CMakeCraft v0.16.0: pin example v0.16.0 |
 | 1.0.2 | 2026-11-26 | Pin example v0.15.0 |
