@@ -2,8 +2,8 @@
   "version": 6,
   "vendor": {
     "cmake-architecture-v2": {
-      "version": "0.2.1",
-      "date": "2026-12-25",
+      "version": "0.2.2",
+      "date": "2026-12-26",
       "description": "Team-weite Presets für CMake Architecture V2"
     }
   },
@@ -229,7 +229,13 @@
     {
       "name": "win-ninja-clang",
       "hidden": true,
+      "description": "clang/clang++ with Ninja. The vendor block is read by Visual Studio only: without it IntelliSense takes clang++ for C++17 (seen with VS 18.13); the mode is for x64.",
       "inherits": [ "windows-ninja-base", "ninja-single" ],
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "intelliSenseMode": "windows-clang-x64"
+        }
+      },
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++"

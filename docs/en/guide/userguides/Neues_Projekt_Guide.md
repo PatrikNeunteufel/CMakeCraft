@@ -1,7 +1,7 @@
 # New Project with CMakeCraft — Operating Instructions
 
-> **Version:** 1.5.1  
-> **Date:** 2026-12-25  
+> **Version:** 1.5.2  
+> **Date:** 2026-12-26  
 > **Type:** Guide  
 > **Status:** Draft  
 > **Target Audience:** Developers who set up a new, standalone project repo based on CMakeCraft  
@@ -102,7 +102,7 @@ Enter the desired CMakeCraft version (Git tag) in `cmakecraft.pin` — this is t
 **only** place where the build system version is stated:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.16.3")
+set(CMAKECRAFT_VERSION "v0.16.4")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -280,7 +280,8 @@ Change CMakeCraft → test against the project → commit + tag → bump the pin
    `CMakeCraft.cmake`) names a change to `CMakePresets.json`, apply it by hand — for
    example v0.16.2 and v0.16.3: in `windows-vs-base` the line
    `"generator": "Visual Studio 18 2026"`, in the `architecture` and `toolset` blocks of the VS
-   presets `"strategy": "set"`.
+   presets `"strategy": "set"`; v0.16.4: in `win-ninja-clang` the `vendor` block
+   (IntelliSense, [CMakePresets.md](../references/CMakePresets.md) §8.2).
 
    **Another Visual Studio version:** the generator is named only in `windows-vs-base`, all
    `windows-vs-*` presets inherit it. Change that one line and configure every VS build folder
@@ -348,6 +349,7 @@ copies/USB — clones from USB sticks have lost files before.
 | Build system behaves differently than expected | forgotten `CMAKECRAFT_LOCAL_DIR` override in the cache | Check the configure output (`[Bootstrap] … LOKAL-OVERRIDE`); clear the variable |
 | `Generator Ninja` (or `NMake Makefiles`) `does not support platform specification, but platform x64 was specified` | The `"generator"` line is missing in `windows-vs-base` (presets from v0.16.2). Visual Studio then takes Ninja when opening the folder and discards the cache of the build folder; on the command line a CMake that does not know the installed version falls back to NMake | Add `"generator": "Visual Studio 18 2026"` to `windows-vs-base` (§5.1 step 5) |
 | `Could not create named generator Visual Studio 18 2026` | The CMake is older than 4.2 and does not know VS 2026 | Use a newer CMake (the one in the VS installation is enough); with another VS version see §5.1 step 5 |
+| Visual Studio underlines C++20 (`consteval`, `std::numbers`), but the build with clang++ succeeds | IntelliSense reads the code as C++17 (seen with VS 18.13); the `vendor` block is missing in `win-ninja-clang` (presets before v0.16.4) | Copy the block (§5.1 step 5) |
 | `Does not match the generator used previously` | Build folder of another VS version or platform (VS presets before v0.16.2 set none) | Configure once with `--fresh` — CMake checks the top-level cache before CMakeCraft runs. FetchContent sub-builds (`_deps/*-subbuild`) of an old generator are removed by CMakeCraft itself (W305; E221 if the deletion fails) |
 | CLI: `Could not read presets` / VS only shows x64 debug default configurations | The preset file violates the schema. Caution: **preset JSONs do NOT tolerate comments** — `/* */` breaks the CLI, `"$comment"` would need schema v10 (CMake ≥ 3.31), but Visual Studio only supports v2–v9 and silently falls back to default configurations with v10 | Document presets via `displayName`/`description`, keep schema version 6. The comment convention `"_comment"` applies only to **non-preset JSONs** (e.g. Solution.json). After the repair: reload the folder in VS |
 
@@ -370,6 +372,7 @@ More: [Getting_Started.md](Getting_Started.md) sections 12–13 · debug output 
 
 ## Changelog
 
+- **1.5.2** (2026-12-26): Pin example v0.16.4; §5.1 step 5 — `vendor` block in `win-ninja-clang`; troubleshooting IntelliSense
 - **1.5.1** (2026-12-25): Pin example v0.16.3; prerequisite VS 2026 (§2); §5.1 step 5 — generator named in `windows-vs-base`, changing the VS version; troubleshooting to match
 - **1.5.0** (2026-12-18): Pin example v0.16.2; prerequisite VS 2022 or newer (§2); §5.1 step 5 — carry over presets by hand when changing the pin; two troubleshooting rows on the generator of the VS presets
 - **1.4.5** (2026-12-16): Pin example v0.16.1 (CMakeCraft v0.16.1: `discover` with names containing `;`, without a framework script)

@@ -1,7 +1,7 @@
 # Erste Schritte – Benutzerhandbuch
 
-> **Version:** 1.0.6  
-> **Datum:** 2026-12-25  
+> **Version:** 1.0.7  
+> **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler (Einsteiger und Fortgeschrittene)  
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — unverändert übernehmen.
-- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.16.3")`.
+- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.16.4")`.
 - `CMakeLists.txt` — nur den Namen in `project(<Name> LANGUAGES NONE)` anpassen. Die Zeile ist
   Pflicht (seit v0.13.0, sonst E005); Name und Version setzt CMakeCraft aus der Solution.json.
 
@@ -935,6 +935,7 @@ cmake --build out/build/... --target help
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.0.7 | 2026-12-26 | CMakeCraft v0.16.4: Pin-Beispiel v0.16.4 |
 | 1.0.6 | 2026-12-25 | CMakeCraft v0.16.3: Pin-Beispiel v0.16.3 |
 | 1.0.5 | 2026-12-18 | CMakeCraft v0.16.2: Pin-Beispiel v0.16.2; IDE Visual Studio 2022 oder neuer |
 | 1.0.4 | 2026-12-16 | CMakeCraft v0.16.1: Pin-Beispiel v0.16.1 |

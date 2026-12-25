@@ -1,7 +1,7 @@
 # CMakePresets — Referenz
 
-> **Version:** 1.1.3  
-> **Datum:** 2026-12-25  
+> **Version:** 1.1.4  
+> **Datum:** 2026-12-26  
 > **Typ:** Reference  
 > **Status:** Stabil  
 > **Zielgruppe:** Alle Entwickler  
@@ -49,8 +49,8 @@ Diese Referenz dokumentiert alle verfügbaren Team-Presets in `CMakePresets.json
     "version": 6,
     "vendor": {
         "cmake-architecture-v2": {
-            "version": "0.2.1",
-            "date": "2026-12-25",
+            "version": "0.2.2",
+            "date": "2026-12-26",
             "description": "Team-weite Presets für CMake Architecture V2"
         }
     }
@@ -285,6 +285,21 @@ Diese Presets werden nur zur Vererbung verwendet (`hidden: true`).
 Der Generator in `windows-vs-base` darf nicht fehlen: Visual Studio (Ordner öffnen) nimmt sonst Ninja und
 bricht ab. Wechsel der VS-Fassung: [Neues_Projekt_Guide.md](../userguides/Neues_Projekt_Guide.md) §5.1 Schritt 5.
 
+**`win-ninja-clang`** (Ninja, `clang`/`clang++`) trägt dazu einen `vendor`-Block für Visual Studio:
+
+```json
+"vendor": {
+  "microsoft.com/VisualStudioSettings/CMake/1.0": {
+    "intelliSenseMode": "windows-clang-x64"
+  }
+}
+```
+
+Ohne ihn liest IntelliSense den Code als C++17, obwohl `-std=c++20` im Befehl steht (gesehen mit
+VS 18.13 und clang 23), und meldet Fehler, die der Compiler nicht hat. Der Bau ist nicht betroffen, CMake
+wertet den Block nicht aus. Alle Presets, die von `win-ninja-clang` erben, übernehmen ihn. Der Modus gilt
+für x64; auf einem ARM64-Rechner `windows-clang-arm64` eintragen.
+
 ### 8.3 Architektur-Basen
 
 | Preset | Architektur |
@@ -383,6 +398,7 @@ cmake --list-presets=test
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.4** | **2026-12-26** | **§8.2: `vendor`-Block mit `intelliSenseMode` in `win-ninja-clang` (CMakeCraft v0.16.4)** |
 | **1.1.3** | **2026-12-25** | **§8.2: Generator `Visual Studio 18 2026` in `windows-vs-base` (CMakeCraft v0.16.3); Vendor-Metadaten nachgezogen** |
 | **1.1.2** | **2026-11-09** | **An den Code angeglichen: Presets `craft-selftest` (§3.2) und `ctest-vs-x64-Release` (§5.1, Schritt von `wf-vs-x64-release-inno`) ergänzt; Anzahlen und Vendor-Metadaten wie in `CMakePresets.json`** |
 | 1.1.1 | 2026-10-24 | `/bigobj` unter MSVC (CMakeCraft v0.13.1) |

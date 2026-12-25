@@ -47,6 +47,10 @@ von einem anderen Generator oder aus der Zeit vor v0.16.2 wird einmal
 mit `cmake --preset <preset> --fresh` konfiguriert. Unterbauten von FetchContent
 (`_deps/*-subbuild`) mit altem Generator entfernt CMakeCraft dabei selbst (W305).
 
+Seit v0.16.4 traegt `win-ninja-clang` einen `vendor`-Block mit
+`"intelliSenseMode": "windows-clang-x64"`. Er betrifft nur die Anzeige in Visual
+Studio: Ohne ihn liest IntelliSense den Code der clang++-Presets als C++17.
+
 ## Am Build-System selbst arbeiten
 
 Wenn du CMakeCraft parallel zum Projekt aenderst, willst du nicht bei jeder

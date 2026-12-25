@@ -3,8 +3,8 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.16.3
-# Date:         2026-12-25
+# Version:      0.16.4
+# Date:         2026-12-26
 #
 # Description:
 #   Single entry point of the CMakeCraft build system. Self-locating: all
@@ -29,6 +29,15 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.16.4 (2026-12-26): IntelliSense of the clang++ presets. win-ninja-clang
+#                        (CMakePresets.json) carries the Visual Studio vendor
+#                        block with intelliSenseMode "windows-clang-x64".
+#                        Without it Visual Studio (seen with 18.13) reads
+#                        clang++ code as C++17 and reports errors the compiler
+#                        does not have (finding of Novaseed). The build is not
+#                        affected. Consumers copy the block into their own
+#                        CMakePresets.json. Presets and documentation only, no
+#                        module changed.
 #   v0.16.3 (2026-12-25): VS presets work in the Visual Studio IDE again.
 #                        windows-vs-base (CMakePresets.json) names the
 #                        generator "Visual Studio 18 2026", in this one place.
