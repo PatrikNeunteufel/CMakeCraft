@@ -3,8 +3,8 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.16.2
-# Date:         2026-12-18
+# Version:      0.16.3
+# Date:         2026-12-25
 #
 # Description:
 #   Single entry point of the CMakeCraft build system. Self-locating: all
@@ -29,6 +29,16 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.16.3 (2026-12-25): VS presets work in the Visual Studio IDE again.
+#                        windows-vs-base (CMakePresets.json) names the
+#                        generator "Visual Studio 18 2026", in this one place.
+#                        Without a generator the IDE (Open Folder) does not
+#                        search like CMake but takes Ninja, which fails with
+#                        -A x64 (finding of Novaseed). The VS presets now
+#                        need CMake 4.2 or newer; for another VS version
+#                        change the line or pass -G. Consumers copy the line
+#                        into their own CMakePresets.json. Presets and
+#                        documentation only, no module changed.
 #   v0.16.2 (2026-12-18): Visual Studio generator generic. The windows-vs-*
 #                        presets (CMakePresets.json) name no generator: CMake
 #                        takes the newest installed Visual Studio (VS 2026

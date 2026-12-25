@@ -24,7 +24,7 @@ vor, und CMakeCraft wird beim Konfigurieren automatisch geholt.
 | **CMake** | ≥ 3.25 | wegen der Preset-Version 6 |
 | **Git** | beliebig | wird **während** der Konfiguration aufgerufen, um Git-Externals zu holen |
 | **C++-Compiler mit C++20** | MSVC (VS 2022 oder neuer), Clang 15+, GCC 12+ | Windows ist die Hauptplattform |
-| **Visual Studio** | 2022 oder neuer | nur für die `windows-vs-*`-Presets; sie nehmen die neueste installierte Fassung. Für VS 2026 braucht es CMake ≥ 4.2 (das CMake, das VS 2026 mitbringt, genügt) |
+| **Visual Studio** | 2026 | nur für die `windows-vs-*`-Presets; sie nennen VS 2026 und brauchen CMake ≥ 4.2 (das CMake, das VS 2026 mitbringt, genügt). Mit VS 2022: siehe §6, „Could not create named generator“ |
 | **Ninja** | beliebig | für die Ninja-Presets, u. a. den Selbsttest |
 
 Für den Selbsttest ist das alles. Optional — nur für einzelne Demo-Targets:
@@ -76,7 +76,7 @@ mehrere Executables, ein App-Container mit Unit-, Integrations- und
 Performance-Tests. Sie zu bauen ist der zweite Nachweis, dass das Build-System
 funktioniert — der erste ist der Selbsttest.
 
-**Windows — Visual Studio (neueste installierte Fassung), x64, Debug:**
+**Windows — Visual Studio 2026, x64, Debug:**
 
 ```bash
 cmake --preset windows-vs-x64-debug_dynamic
@@ -228,18 +228,27 @@ Setze `QT_ROOT` auf das Verzeichnis **mit** `bin/` und `lib/` darin, nicht auf
 das Qt-Wurzelverzeichnis darüber. Prüfen lässt es sich am Configure-Log: der
 Qt6-Handler gibt aus, wo er sucht und was er findet.
 
-### `Generator NMake Makefiles` (oder `Ninja`) `does not support platform specification`
+### `Generator Ninja` (oder `NMake Makefiles`) `does not support platform specification`
 
-Ein `windows-vs-*`-Preset hat keinen Visual-Studio-Generator bekommen. Die
-Presets nennen bewusst keinen Generator, damit CMake die neueste installierte
-Visual-Studio-Fassung nimmt. Zwei Ursachen:
+Einem `windows-vs-*`-Preset fehlt die Zeile `"generator"` in `windows-vs-base`
+— so standen die Presets in v0.16.2. Visual Studio nimmt dann beim Öffnen des
+Ordners Ninja und verwirft den Cache des Build-Ordners; CMake sucht auf der
+Kommandozeile selbst und fällt auf NMake zurück, wenn es die installierte Fassung
+nicht kennt. Abhilfe: die Zeile `"generator": "Visual Studio 18 2026"` eintragen
+(seit v0.16.3 vorhanden).
 
-- Das CMake kennt die installierte Fassung nicht und fällt auf NMake zurück —
-  VS 2026 kennt CMake erst ab 4.2. Abhilfe: ein neueres CMake, etwa das aus
-  `…\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\` der
-  VS-Installation.
-- Die Umgebungsvariable `CMAKE_GENERATOR` ist gesetzt. Für die VS-Presets
-  leeren, oder ein Ninja-Preset nehmen.
+### `Could not create named generator Visual Studio 18 2026`
+
+Das CMake ist älter als 4.2 und kennt VS 2026 nicht. Abhilfe: ein neueres CMake,
+etwa das aus `…\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\` der
+VS-Installation.
+
+Mit einer anderen Visual-Studio-Fassung:
+
+- **ein Lauf:** `cmake --preset <preset> --fresh -G "Visual Studio 17 2022"` — `-G`
+  geht dem Preset vor.
+- **dauerhaft:** die Zeile `"generator"` in `windows-vs-base` ändern. Sie steht
+  nur dort; alle `windows-vs-*`-Presets erben sie.
 
 ### `Does not match the generator used previously`
 

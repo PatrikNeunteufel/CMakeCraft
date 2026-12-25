@@ -2,8 +2,8 @@
   "version": 6,
   "vendor": {
     "cmake-architecture-v2": {
-      "version": "0.2.0",
-      "date": "2026-12-18",
+      "version": "0.2.1",
+      "date": "2026-12-25",
       "description": "Team-weite Presets für CMake Architecture V2"
     }
   },
@@ -40,7 +40,8 @@
     {
       "name": "windows-vs-base",
       "hidden": true,
-      "description": "No generator named: CMake takes the newest installed Visual Studio (needs a CMake that knows it, VS 2026 from CMake 4.2). Architecture and toolset use strategy set, so a non-VS generator (old CMake, CMAKE_GENERATOR) stops with an error.",
+      "description": "The only place that names the Visual Studio generator; all VS presets inherit it. It must be named: without it the Visual Studio IDE takes Ninja and fails. VS 2026 needs CMake 4.2 or newer. For another VS version change this line, or pass -G on the command line for a single run.",
+      "generator": "Visual Studio 18 2026",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {

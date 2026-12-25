@@ -1,7 +1,7 @@
 # CMakePresets — Reference
 
-> **Version:** 1.1.2  
-> **Date:** 2026-11-09  
+> **Version:** 1.1.3  
+> **Date:** 2026-12-25  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -49,8 +49,8 @@ This reference documents all available team presets in `CMakePresets.json` for t
     "version": 6,
     "vendor": {
         "cmake-architecture-v2": {
-            "version": "0.1.0",
-            "date": "2025-12-03",
+            "version": "0.2.1",
+            "date": "2026-12-25",
             "description": "Team-weite Presets für CMake Architecture V2"
         }
     }
@@ -276,10 +276,13 @@ These presets are only used for inheritance (`hidden: true`).
 
 | Preset | Description |
 |--------|-------------|
-| `windows-vs-base` | VS generator, C++20, variables |
+| `windows-vs-base` | Generator `Visual Studio 18 2026` (named only here, CMake ≥ 4.2), C++20, variables |
 | `windows-ninja-base` | Ninja, compile_commands.json |
 | `linux-base` | Ninja, C++20 |
 | `macos-base` | C++20, PIC |
+
+The generator in `windows-vs-base` must not be missing: Visual Studio (Open Folder) otherwise takes Ninja and
+fails. Changing the VS version: [Neues_Projekt_Guide.md](../userguides/Neues_Projekt_Guide.md) §5.1 step 5.
 
 ### 8.3 Architecture Bases
 
@@ -379,6 +382,7 @@ cmake --list-presets=test
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.3** | **2026-12-25** | **§8.2: generator `Visual Studio 18 2026` in `windows-vs-base` (CMakeCraft v0.16.3); vendor metadata updated** |
 | **1.1.2** | **2026-11-09** | **Aligned with the code: presets `craft-selftest` (§3.2) and `ctest-vs-x64-Release` (§5.1, a step of `wf-vs-x64-release-inno`) added; counts and vendor metadata as in `CMakePresets.json`** |
 | 1.1.1 | 2026-10-24 | `/bigobj` under MSVC (CMakeCraft v0.13.1) |
 | 1.1.0 | 2026-10-24 | Configuration `Testing` described (optimized, asserts, debug info; CMakeCraft v0.13.0) |

@@ -1,7 +1,7 @@
 # CMake User Presets – Benutzerhandbuch
 
-> **Version:** 1.0.2  
-> **Datum:** 2026-12-18  
+> **Version:** 1.0.3  
+> **Datum:** 2026-12-25  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler  
@@ -125,6 +125,7 @@ cmake --build out/build/my-debug
 **Visual Studio (2022 oder neuer):**
 - Öffne Projekt-Ordner
 - Wähle Preset aus Dropdown (Toolbar)
+- Jedes Preset braucht einen `generator`, eigen oder geerbt: Fehlt er, nimmt Visual Studio Ninja, auch wenn CMake auf der Kommandozeile eine VS-Fassung fände. Die `windows-vs-*`-Presets erben ihn aus `windows-vs-base`
 
 **CLion:**
 - Settings → Build → CMake
@@ -807,6 +808,7 @@ cmake -LAH out/build/my-debug
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.0.3 | 2026-12-25 | §3.3: Visual Studio nimmt ohne `generator` Ninja; die VS-Presets nennen ihn seit CMakeCraft v0.16.3 wieder |
 | 1.0.2 | 2026-12-18 | §3.3: Visual Studio 2022 oder neuer (die VS-Presets nennen seit CMakeCraft v0.16.2 keinen Generator mehr) |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: §11.2 — `inherits` als String ist gültig (CMake-Doku `cmake-presets(7)`); Ursache ist die Reihenfolge der Eltern; Checkliste §12 entsprechend; Basis-Presets auf vorhandene Namen umgestellt (`windows-ninja-debug-msvc`, `windows-ninja-release-msvc`, `linux-gcc-debug`) |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |

@@ -38,9 +38,12 @@ Der Pin hebt nur die Module. `CMakePresets.json` ist eine Kopie im Projekt und
 bleibt, wie sie ist. Nennt der Changelog der neuen Version (Kopf von
 `CMakeCraft.cmake`) eine Aenderung an den Presets, sie von Hand uebernehmen.
 
-Seit v0.16.2 nennen die `windows-vs-*`-Presets keinen Generator mehr (CMake nimmt
-die neueste installierte Visual-Studio-Fassung) und setzen `architecture` und
-`toolset` mit `"strategy": "set"`. Ein Build-Ordner aus der Zeit davor wird einmal
+Seit v0.16.3 nennt `windows-vs-base` den Generator `"Visual Studio 18 2026"`, und
+alle `windows-vs-*`-Presets erben ihn (CMake ab 4.2). Die Zeile muss da sein: Ohne
+sie nimmt Visual Studio beim Oeffnen des Ordners Ninja und bricht ab (Presets aus
+v0.16.2). Fuer eine andere VS-Fassung diese eine Zeile aendern. Seit v0.16.2 setzen
+die Presets `architecture` und `toolset` mit `"strategy": "set"`. Ein Build-Ordner
+von einem anderen Generator oder aus der Zeit vor v0.16.2 wird einmal
 mit `cmake --preset <preset> --fresh` konfiguriert. Unterbauten von FetchContent
 (`_deps/*-subbuild`) mit altem Generator entfernt CMakeCraft dabei selbst (W305).
 
