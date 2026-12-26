@@ -1,48 +1,48 @@
-name: 🐞 Fehlerbericht
-description: Das Build-System verhält sich anders als dokumentiert
+name: 🐞 Bug report
+description: The build system behaves differently than documented
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Danke fürs Melden! Wenn dein **eigenes Projekt** nicht baut und du nicht
-        sicher bist, ob CMakeCraft schuld ist, nimm bitte stattdessen die Vorlage
-        „Build-Problem in einem Zielprojekt" — dort werden die richtigen Angaben
-        abgefragt.
+        Thanks for reporting! If your **own project** does not build and you are
+        not sure whether CMakeCraft is to blame, please use the form
+        "Build problem in a target project" instead — it asks for the right
+        details.
 
   - type: textarea
-    id: was-passiert
+    id: what-happens
     attributes:
-      label: Was passiert?
-      description: Kurz und konkret.
+      label: What happens?
+      description: Short and specific.
       placeholder: >
-        Ein Executable mit "externals": ["glfw"] bekommt die Include-Pfade nicht
-        gesetzt, obwohl glfw laut Log erfolgreich geholt und registriert wurde.
+        An executable with "externals": ["glfw"] does not get the include paths,
+        although the log says that glfw was fetched and registered.
     validations:
       required: true
 
   - type: textarea
-    id: erwartet
+    id: expected
     attributes:
-      label: Was hättest du erwartet?
+      label: What did you expect?
     validations:
       required: true
 
   - type: textarea
     id: solution
     attributes:
-      label: Die auslösende Solution.json
+      label: The Solution.json that triggers it
       description: >
-        Am hilfreichsten ist der **kleinste** Ausschnitt, der den Fehler noch
-        zeigt — gern eine eigens dafür zusammengekürzte Solution.
+        Most helpful is the **smallest** excerpt that still shows the error — a
+        Solution cut down for this purpose is welcome.
       render: json
     validations:
       required: true
 
   - type: textarea
-    id: schritte
+    id: steps
     attributes:
-      label: Schritte zum Nachvollziehen
+      label: Steps to reproduce
       value: |
         1. `cmake --preset …`
         2.
@@ -53,18 +53,18 @@ body:
   - type: input
     id: version
     attributes:
-      label: CMakeCraft-Stand
+      label: CMakeCraft version
       description: >
-        Tag aus `cmakecraft.pin` (z. B. `v0.8.0`) oder Commit-Kurzhash
-        (`git rev-parse --short HEAD`), wenn du direkt im Repo arbeitest.
+        Tag from `cmakecraft.pin` (e.g. `v0.8.0`), or the short commit hash
+        (`git rev-parse --short HEAD`) if you work in the repo directly.
       placeholder: v0.8.0
     validations:
       required: true
 
   - type: dropdown
-    id: betriebssystem
+    id: operating-system
     attributes:
-      label: Betriebssystem
+      label: Operating system
       options:
         - Windows
         - Linux
@@ -73,35 +73,35 @@ body:
       required: true
 
   - type: input
-    id: umgebung
+    id: environment
     attributes:
-      label: CMake-Version, Generator, Compiler
-      description: Ausgabe von `cmake --version` plus verwendetes Preset.
-      placeholder: CMake 3.28.1 · Ninja · Clang 17 · Preset windows-ninja-debug-clang
+      label: CMake version, generator, compiler
+      description: Output of `cmake --version` plus the preset used.
+      placeholder: CMake 3.28.1 · Ninja · Clang 17 · preset windows-ninja-debug-clang
     validations:
       required: true
 
   - type: textarea
     id: log
     attributes:
-      label: Configure-Ausgabe
+      label: Configure output
       description: >
-        Der Ausschnitt rund um den Fehler. Mit `-DDEBUG_DEFAULT_LEVEL=5` wird die
-        Ausgabe deutlich gesprächiger — das hilft besonders bei Externals und
-        Target-Erzeugung.
+        The part around the error. `-DDEBUG_DEFAULT_LEVEL=5` makes the output
+        much more verbose — that helps especially with externals and target
+        creation.
       render: text
     validations:
       required: true
 
   - type: input
-    id: fehlercode
+    id: error-code
     attributes:
-      label: Fehlercode
-      description: Falls einer ausgegeben wurde (E…, W…). Sonst leer lassen.
+      label: Error code
+      description: If one was printed (E…, W…). Otherwise leave empty.
       placeholder: E214
 
   - type: textarea
-    id: sonstiges
+    id: other
     attributes:
-      label: Sonstiges
-      description: Alles, was hilft — Verzeichnisbaum, betroffene Source.cmake, Umgehung, die du gefunden hast.
+      label: Anything else
+      description: Whatever helps — directory tree, the Source.cmake concerned, a workaround you found.

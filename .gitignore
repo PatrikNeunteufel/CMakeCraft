@@ -374,46 +374,45 @@ FodyWeavers.xsd
 # no old folder
 old/
 *.archive/
-# Achtung: KEINE Regel "/Archive" hier - Git ignoriert auf Windows die
-# Gross-/Kleinschreibung und wuerde damit den getrackten Ordner archive/
-# (stillgelegte Makefile-Doku) mit erfassen.
+# Note: NO rule "/Archive" here - on Windows git ignores upper and lower case,
+# so the rule would also match the tracked folder archive/ (retired Makefile
+# documentation).
 
-# zur Build-Zeit gefetchte Git-Externals (inkl. CMakeCraft-Cache der Konsumenten)
+# Git externals fetched at build time (including the CMakeCraft cache of consumers)
 /.externals/
 
-# Claude-Systemdaten
+# Claude system data
 /CLAUDE.md
 /.claude/
-# Haltepunkt von session-pause (lokaler Sitzungszettel, Fallback ohne Handover)
+# Stopping point of session-pause (local session note, fallback without a handover)
 /HALTEPUNKT.md
 
-# Lokale Benutzer-Presets (Qt-Pfade, vcpkg-Toolchain) - die Vorlage
-# CMakeUserPresets.example.json ist getrackt, die Kopie nicht.
+# Local user presets (Qt paths, vcpkg toolchain) - the template
+# CMakeUserPresets.example.json is tracked, the copy is not.
 /CMakeUserPresets.json
 
-# --- BASS: KOMPLETT ausgeschlossen (Lizenz) ---------------------------------
-# BASS gehoert un4seen developments Ltd.; die Lizenz schliesst Weiterverbreitung
-# und Unterlizenzierung aus. Das betrifft NICHT NUR die Binaries, sondern das
-# GESAMTE SDK: Header, Beispiele, Doku (.chm), Delphi-/VB-Units.
+# --- BASS: excluded COMPLETELY (license) -------------------------------------
+# BASS belongs to un4seen developments Ltd.; the license rules out
+# redistribution and sublicensing. This applies NOT ONLY to the binaries but to
+# the WHOLE SDK: headers, examples, documentation (.chm), Delphi/VB units.
 #
-# Frueher standen hier nur Verzeichnisregeln (x64/, x86/, bin/ - siehe oben im
-# VS-Block). Die haben die 32-Bit-DLL in win/, die Linux-Libs in
-# linux/libs/<arch>/ und die macOS-Dylibs in osx/ NICHT erfasst - 889 Dateien
-# lagen dadurch im Repo. Darum jetzt: alles unter externals/bass/ ausser der
-# Anleitung.
+# There used to be directory rules only (x64/, x86/, bin/ - see the VS block
+# above). They did NOT match the 32-bit DLL in win/, the Linux libs in
+# linux/libs/<arch>/ and the macOS dylibs in osx/ - 889 files ended up in the
+# repo. Hence now: everything below externals/bass/ except the instructions.
 #
-# Beschaffung: externals/bass/SETUP.md
+# How to obtain it: externals/bass/SETUP.md
 /externals/bass/*
 !/externals/bass/SETUP.md
 
-# --- Kompilate: endungsbasiert, nicht verzeichnisbasiert ---------------------
-# In einem Build-System-Repo gehoert keine einzige vorkompilierte Bibliothek.
-# Verzeichnisregeln (x64/, bin/, lib/) greifen immer nur dort, wo jemand die
-# uebliche Struktur benutzt hat - die Endung greift ueberall.
+# --- Compiled files: by extension, not by directory --------------------------
+# A build system repo must not contain a single precompiled library. Directory
+# rules (x64/, bin/, lib/) only work where somebody used the usual structure -
+# the extension works everywhere.
 #
-# Betrifft u. a. die Lua-Kompilate unter externals/lua54/ (die Header bleiben
-# getrackt). Soll doch einmal eine Binaerdatei mit ins Repo, braucht sie hier
-# eine ausdrueckliche Ausnahme (!pfad/datei) - und einen Eintrag in
+# This includes the compiled Lua files below externals/lua54/ (the headers stay
+# tracked). If a binary file has to go into the repo after all, it needs an
+# explicit exception here (!path/file) - and an entry in
 # THIRD_PARTY_NOTICES.md.
 *.dll
 *.so
@@ -427,7 +426,7 @@ old/
 *.obj
 *.o
 
-# Build-System-Quellcode und Doku sind NIE Build-Output (VS-Regeln wie **/packages/* greifen sonst!)
+# Build system source code and documentation are NEVER build output (otherwise VS rules such as **/packages/* apply!)
 !cmake/**
 !docs/**
 cmake/**/*.bak

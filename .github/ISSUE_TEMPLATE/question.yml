@@ -1,0 +1,37 @@
+name: ❓ Question
+description: Something is unclear — about the setup, the Solution schema or the architecture
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are welcome. Four places that often have the answer already:
+
+        - **How do I set up a project?** →
+          [Neues_Projekt_Guide.md](../../docs/en/guide/userguides/Neues_Projekt_Guide.md)
+        - **Which fields are there in `Solution.json`?** →
+          [Solution_Schema.md](../../docs/en/guide/references/Solution_Schema.md)
+          and the [cheatsheet](../../docs/en/guide/cheatsheets/Solution_Cheatsheet.md)
+        - **What does this error code mean?** →
+          [ErrorCodes.md](../../docs/en/guide/references/ErrorCodes.md)
+        - **How do I use an external library?** →
+          [Externals.md](../../docs/en/guide/userguides/Externals.md)
+
+        If your project **does not build**, please use the form
+        "Build problem in a target project".
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: What is it about specifically?
+      description: >
+        What do you want to achieve? For questions about the schema, the excerpt
+        of your Solution.json helps; for questions about the setup, the operating
+        system, CMake version and CMakeCraft version from `cmakecraft.pin`.

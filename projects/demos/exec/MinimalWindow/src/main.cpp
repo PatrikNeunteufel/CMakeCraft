@@ -9,7 +9,7 @@
 #include <iostream>
 #include <cstdio>
 
-#include "BasicLogger.h"   // Neuer Logger-Header
+#include "BasicLogger.h"   // New logger header
 
 // Menu command IDs
 enum : UINT {
@@ -74,14 +74,14 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 void CreateLoggingConsole()
 {
     AllocConsole();
-    SetConsoleOutputCP(CP_UTF8); // UTF-8-Ausgabe in der Konsole
+    SetConsoleOutputCP(CP_UTF8); // UTF-8 output in the console
 
     FILE* fp;
     freopen_s(&fp, "CONOUT$", "w", stdout);
     freopen_s(&fp, "CONOUT$", "w", stderr);
     freopen_s(&fp, "CONIN$", "r", stdin);
 
-    // Ab hier ist stdout/stderr mit der neuen Konsole verbunden
+    // From here on stdout/stderr are connected to the new console
     BasicLogger::logInfo("Console initialized (UTF-8)");
 }
 
@@ -113,12 +113,12 @@ HMENU CreateMainMenu()
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
 {
-    // Konsole für Ausgabe erstellen
+    // Create a console for output
     CreateLoggingConsole();
 
-    // BasicLogger konfigurieren
+    // Configure BasicLogger
     BasicLogger::setLogLevel(BasicLogger::Level::Debug);
-    // Optional: Logfile aktivieren, falls gewünscht
+    // Optional: turn on a log file if wanted
     // BasicLogger::setLogFile("MinimalWindow.log");
 
     BasicLogger::logInfo("WinMain started...");
@@ -147,7 +147,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
     HWND hwnd = CreateWindowExW(
         0,
         CLASS_NAME,
-        L"MinimalWindow mit BasicLogger-Konsole",
+        L"MinimalWindow with BasicLogger Console",
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 800, 500,
         nullptr,
@@ -184,6 +184,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow)
     BasicLogger::logInfo("Application will now exit. Press Enter to close this console...");
     std::cin.get();
 
-    // Kein FreeConsole(), damit bis zum Exit alles sichtbar bleibt
+    // No FreeConsole(), so everything stays visible until exit
     return static_cast<int>(msg.wParam);
 }

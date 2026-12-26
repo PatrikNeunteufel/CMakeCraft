@@ -1,55 +1,55 @@
 # Pull Request
 
-## Was ändert sich und warum?
+## What changes, and why?
 
-<!-- Kurz und konkret. Beispiel: "Ein Local External mit Backslashes im path
-     wurde still als nicht vorhanden behandelt — E214 statt eines Hinweises auf
-     die Pfadschreibweise." -->
+<!-- Short and specific. Example: "A local external with backslashes in path
+     was silently treated as missing — E214 instead of a hint at the way the
+     path is written." -->
 
-## Zugehöriges Issue
+## Related issue
 
-<!-- Closes #123 — bitte ausfüllen, falls vorhanden. Für Änderungen am
-     Solution.json-Schema ist ein vorheriges Issue Pflicht. -->
+<!-- Closes #123 — please fill in if there is one. Changes to the Solution.json
+     schema require an issue beforehand. -->
 
-## Art der Änderung
+## Kind of change
 
-- [ ] Fehlerbehebung im Build-System
-- [ ] Neue Funktion
-- [ ] Änderung am `Solution.json`-Schema
-- [ ] Dokumentation
-- [ ] Aufräumen ohne Verhaltensänderung
+- [ ] Bug fix in the build system
+- [ ] New feature
+- [ ] Change to the `Solution.json` schema
+- [ ] Documentation
+- [ ] Cleanup without a change in behaviour
 
-## Checkliste
+## Checklist
 
-- [ ] `cmake --preset craft-selftest` läuft ohne Fehler durch
-- [ ] Die Demo-Solution konfiguriert **und** baut mit mindestens einem Preset
-      (welchem: …)
-- [ ] Neues Verhalten hat einen Phasentest
-- [ ] Neue/geänderte Fehlercodes stehen in `cmake/core/Errors.cmake` **und** in
+- [ ] `cmake --preset craft-selftest` runs without errors
+- [ ] The demo solution configures **and** builds with at least one preset
+      (which one: …)
+- [ ] New behaviour has a phase test
+- [ ] New/changed error codes are in `cmake/core/Errors.cmake` **and** in
       `docs/de/guide/references/ErrorCodes.md`
-- [ ] Betroffene Modul-Doku unter `docs/de/guide/module/` ist nachgezogen
-- [ ] Build-System-Module referenzieren `${CMAKECRAFT_DIR}`, nicht
+- [ ] The module documentation concerned below `docs/de/guide/module/` is up to date
+- [ ] Build system modules refer to `${CMAKECRAFT_DIR}`, not to
       `${CMAKE_SOURCE_DIR}/cmake/…`
-- [ ] Keine absoluten Pfade, keine lokalen Eigenheiten
-- [ ] Keine Binärdateien, kein fremdes Material — bei übernommenem Fremdcode:
-      Herkunft im Dateikopf **und** Eintrag in `THIRD_PARTY_NOTICES.md`
+- [ ] No absolute paths, no local peculiarities
+- [ ] No binary files, no third-party material — for third-party code taken over:
+      origin in the file header **and** an entry in `THIRD_PARTY_NOTICES.md`
 
-## Bei Änderungen am `Solution.json`-Schema
+## For changes to the `Solution.json` schema
 
-- [ ] Neue Felder sind optional und haben einen sinnvollen Standardwert
-- [ ] Bestehende Felder wurden nicht umbenannt oder in ihrer Bedeutung verschoben
-- [ ] `docs/de/guide/references/Solution_Schema.md` ist nachgezogen
-- [ ] `docs/de/guide/cheatsheets/Solution_Cheatsheet.md` ist nachgezogen
-- [ ] `templates/Solution.json` zeigt das neue Feld, falls es allgemein nützlich ist
+- [ ] New fields are optional and have a sensible default
+- [ ] Existing fields were not renamed and did not change their meaning
+- [ ] `docs/de/guide/references/Solution_Schema.md` is up to date
+- [ ] `docs/de/guide/cheatsheets/Solution_Cheatsheet.md` is up to date
+- [ ] `templates/Solution.json` shows the new field if it is of general use
 
-<!-- Bestehende Projekte ziehen ihren cmakecraft.pin irgendwann hoch. Was
-     passiert dann mit einer Solution.json, die dein neues Feld nicht kennt? -->
+<!-- Existing projects raise their cmakecraft.pin at some point. What happens
+     then with a Solution.json that does not know your new field? -->
 
-## Womit hast du es geprüft?
+## What did you test it with?
 
-<!-- Betriebssystem, Compiler, Generator, verwendete Presets. Und falls du eine
-     eigene Solution.json zum Testen gebaut hast: gern hier hineinkopieren. -->
+<!-- Operating system, compiler, generator, presets used. And if you built a
+     Solution.json of your own for testing: feel free to paste it here. -->
 
-## Worauf soll ich beim Review besonders schauen?
+## What should I look at in particular during the review?
 
-<!-- Optional, aber hilfreich. -->
+<!-- Optional, but helpful. -->

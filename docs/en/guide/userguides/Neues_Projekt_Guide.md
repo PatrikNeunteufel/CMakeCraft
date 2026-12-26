@@ -1,7 +1,7 @@
 # New Project with CMakeCraft — Operating Instructions
 
-> **Version:** 1.5.7  
-> **Date:** 2026-12-26  
+> **Version:** 1.5.8  
+> **Date:** 2026-12-27  
 > **Type:** Guide  
 > **Status:** Draft  
 > **Target Audience:** Developers who set up a new, standalone project repo based on CMakeCraft  
@@ -61,7 +61,7 @@ important rule of this guide:
 ### Step 1: Project Folder and Git Repo
 
 ```bash
-mkdir MeinProjekt && cd MeinProjekt
+mkdir MyProject && cd MyProject
 git init
 ```
 
@@ -86,7 +86,7 @@ The complete top-level `CMakeLists.txt` of a consumer:
 
 ```cmake
 cmake_minimum_required(VERSION 3.26)
-project(MeinProjekt LANGUAGES NONE)   # name/version come from Solution.json
+project(MyProject LANGUAGES NONE)   # name/version come from Solution.json
 include("${CMAKE_CURRENT_LIST_DIR}/CMakeCraftBootstrap.cmake")
 ```
 
@@ -137,7 +137,7 @@ Solution.json is the core — **what is not in it does not exist**. Minimal:
 ```jsonc
 {
   "schemaVersion": "1.0",
-  "solution": { "name": "MeinProjekt", "version": "0.1.0" },
+  "solution": { "name": "MyProject", "version": "0.1.0" },
   "settings": {
     "standards": { "cxx_standard": 20 },
     "sources": { "mode": "explicit" }
@@ -343,10 +343,10 @@ copies/USB — clones from USB sticks have lost files before.
 | Qt not found | `QT_ROOT` not set | `CMakeUserPresets.json` (§3.4) |
 | New file is not built | not entered in `Source.cmake` | Add `list(APPEND …)` (§3.6) |
 | Linker: `undefined symbol … staticMetaObject / qt_metacall / signals` | AUTOMOC did not run — `cmake/externals/system/packages/Qt6.cmake` is missing from the obtained CMakeCraft version (historically: the VS rule `**/packages/*` had swallowed it) | Raise the pin to a version that contains the file (§5.1 step 4); then configure with `--fresh` |
-| `[Bootstrap] … konnte aus keiner Quelle geholt werden` | no network + no cache + no local fallback | Restore the network, point `CMAKECRAFT_FALLBACK_PATHS` to a local checkout, or `-DCMAKECRAFT_LOCAL_DIR=<pfad>` |
+| `[Bootstrap] … could not be fetched from any source` | no network + no cache + no local fallback | Restore the network, point `CMAKECRAFT_FALLBACK_PATHS` to a local checkout, or `-DCMAKECRAFT_LOCAL_DIR=<path>` |
 | `[E005] /path/to/MyProject/CMakeLists.txt has no project() line. Add 'project(<Name> LANGUAGES NONE)' directly after cmake_minimum_required() - name and version still come from Solution.json. Then configure with --fresh.` | The required line `project(<Name> LANGUAGES NONE)` is missing from the thin version (required since v0.13.0) | Add the line after `cmake_minimum_required()` (§3 step 2), then configure with `--fresh` |
 | Build system behaves "old" despite a new pin | `.externals/cmakecraft/<version>/` is a cache per version; the same tag is never fetched again | Never move tags! New state = new tag. If necessary, delete `.externals/cmakecraft/` |
-| Build system behaves differently than expected | forgotten `CMAKECRAFT_LOCAL_DIR` override in the cache | Check the configure output (`[Bootstrap] … LOKAL-OVERRIDE`); clear the variable |
+| Build system behaves differently than expected | forgotten `CMAKECRAFT_LOCAL_DIR` override in the cache | Check the configure output (`[Bootstrap] … LOCAL OVERRIDE`); clear the variable |
 | `Generator Ninja` (or `NMake Makefiles`) `does not support platform specification, but platform x64 was specified` | The `"generator"` line is missing in `windows-vs-base` (presets from v0.16.2). Visual Studio then takes Ninja when opening the folder and discards the cache of the build folder; on the command line a CMake that does not know the installed version falls back to NMake | Add `"generator": "Visual Studio 18 2026"` to `windows-vs-base` (§5.1 step 5) |
 | `Could not create named generator Visual Studio 18 2026` | The CMake is older than 4.2 and does not know VS 2026 | Use a newer CMake (the one in the VS installation is enough); with another VS version see §5.1 step 5 |
 | Visual Studio underlines C++20 (`consteval`, `std::numbers`), but the build with clang++ succeeds | IntelliSense reads the code as C++17 (seen with VS 18.13); the `vendor` block is missing in `win-ninja-clang` (presets before v0.16.4) | Copy the block (§5.1 step 5) |
@@ -372,6 +372,7 @@ More: [Getting_Started.md](Getting_Started.md) sections 12–13 · debug output 
 
 ## Changelog
 
+- **1.5.8** (2026-12-27): Bootstrap messages in English as in the template (`templates/consumer/`); older copies report in German
 - **1.5.7** (2026-12-26): Pin example v0.21.0
 - **1.5.6** (2026-12-26): Pin example v0.20.0
 - **1.5.5** (2026-12-26): Pin example v0.19.0

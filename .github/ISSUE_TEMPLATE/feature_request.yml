@@ -1,73 +1,73 @@
-name: 💡 Funktionswunsch
-description: Eine Idee für CMakeCraft
+name: 💡 Feature request
+description: An idea for CMakeCraft
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Betrifft dein Vorschlag das **`Solution.json`-Schema**, ist dieses Issue
-        der vorgeschriebene erste Schritt — Schema-Änderungen wirken sich auf
-        jedes Projekt aus, das CMakeCraft nutzt.
+        If your proposal concerns the **`Solution.json` schema**, this issue is
+        the mandatory first step — schema changes affect every project that uses
+        CMakeCraft.
 
   - type: textarea
     id: problem
     attributes:
-      label: Welches Problem löst es?
+      label: Which problem does it solve?
       description: >
-        Fang beim Problem an, nicht bei der Lösung — das führt oft zu einem
-        besseren Vorschlag als der ursprünglich gedachte.
+        Start with the problem, not with the solution — that often leads to a
+        better proposal than the one first thought of.
       placeholder: >
-        Für jedes Test-Target muss die Framework-Angabe wiederholt werden, obwohl
-        in einem Projekt praktisch immer dasselbe Framework verwendet wird.
+        The framework has to be repeated for every test target, although a
+        project practically always uses the same framework.
     validations:
       required: true
 
   - type: textarea
-    id: vorschlag
+    id: proposal
     attributes:
-      label: Wie stellst du es dir vor?
-      description: Bei Schema-Vorschlägen gern als JSON-Ausschnitt.
+      label: What do you have in mind?
+      description: For schema proposals, a JSON excerpt is welcome.
     validations:
       required: true
 
   - type: dropdown
-    id: bereich
+    id: area
     attributes:
-      label: Welcher Bereich?
+      label: Which area?
       options:
-        - Solution.json — Schema und Felder
-        - Targets (Libraries, Executables, App-Container)
-        - Externals — lokal, git-fetched, System
+        - Solution.json — schema and fields
+        - Targets (libraries, executables, app containers)
+        - Externals — local, git-fetched, system
         - Hooks (PreFetch / PostFetch)
-        - Tests und CTest-Anbindung
+        - Tests and CTest integration
         - Presets
-        - Fehlermeldungen und Diagnose
-        - Bezug/Bootstrap (cmakecraft.pin, Versionierung)
-        - Dokumentation und Vorlagen
-        - anderes / weiß nicht
+        - Error messages and diagnostics
+        - Obtaining/bootstrap (cmakecraft.pin, versioning)
+        - Documentation and templates
+        - something else / I do not know
     validations:
       required: true
 
   - type: checkboxes
-    id: kompatibilitaet
+    id: compatibility
     attributes:
-      label: Verträglichkeit mit bestehenden Projekten
+      label: Compatibility with existing projects
       options:
-        - label: Mein Vorschlag ist rückwärtskompatibel — bestehende Solution.json-Dateien funktionieren unverändert weiter
-        - label: Mein Vorschlag würde bestehende Projekte brechen (bitte unten erklären, warum es sich trotzdem lohnt)
+        - label: My proposal is backward compatible — existing Solution.json files keep working unchanged
+        - label: My proposal would break existing projects (please explain below why it is worth it anyway)
 
   - type: textarea
-    id: alternativen
+    id: alternatives
     attributes:
-      label: Alternativen, die du erwogen hast
+      label: Alternatives you have considered
       description: >
-        Auch: Lässt sich das heute schon lösen — mit einem Hook, einem eigenen
-        Include, einer anderen Projektstruktur? Optional.
+        Also: can it be solved today already — with a hook, an include of your
+        own, a different project structure? Optional.
 
   - type: checkboxes
-    id: mitarbeit
+    id: contribution
     attributes:
-      label: Mitarbeit
+      label: Contribution
       options:
-        - label: Ich würde das selbst umsetzen wollen
+        - label: I would like to implement this myself
           required: false

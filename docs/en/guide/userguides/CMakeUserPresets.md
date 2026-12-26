@@ -212,7 +212,7 @@ cmake --build out/build/my-debug
     "configurePresets": [
         {
             "name": "my-config",
-            "displayName": "Meine Konfiguration",
+            "displayName": "My Configuration",
             "description": "Debug mit meinen Einstellungen",
             "inherits": "windows-ninja-debug-msvc",
             "generator": "Ninja",

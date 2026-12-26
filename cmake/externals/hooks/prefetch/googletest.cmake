@@ -50,14 +50,14 @@ set(BUILD_GMOCK ON CACHE BOOL "" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 
 # ==============================================================================
-# Windows CRT Fix (WICHTIG!)
+# Windows CRT Fix (IMPORTANT!)
 # ==============================================================================
 #
-# Ohne diese Option gibt es auf Windows Linker-Fehler wie:
+# Without this option there are linker errors on Windows such as:
 #   "LNK2038: mismatch detected for 'RuntimeLibrary'"
 #
-# Grund: GoogleTest kompiliert standardmäßig mit statischer CRT (/MT),
-# aber die meisten Projekte verwenden dynamische CRT (/MD).
+# Reason: GoogleTest compiles with the static CRT (/MT) by default, but most
+# projects use the dynamic CRT (/MD).
 #
 
 if(WIN32)

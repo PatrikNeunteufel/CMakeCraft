@@ -165,11 +165,11 @@ function(_collect_test TEST_JSON CTX)
     _json_get_array_as_list("${TEST_JSON}" "compile_options" _compile_options)
     ctx_set(${CTX} COMPILE_OPTIONS "${_compile_options}")
     
-    # SOURCE_FROM (Executable-Sources übernehmen)
+    # SOURCE_FROM (take over the sources of an executable)
     _json_get_string_or_default("${TEST_JSON}" "source_from" "" _source_from)
     ctx_set(${CTX} SOURCE_FROM "${_source_from}")
     
-    # EXCLUDE_SOURCES (mit source_from)
+    # EXCLUDE_SOURCES (with source_from)
     _json_get_array_as_list("${TEST_JSON}" "exclude_sources" _exclude_sources)
     ctx_set(${CTX} EXCLUDE_SOURCES "${_exclude_sources}")
     

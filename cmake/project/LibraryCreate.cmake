@@ -120,7 +120,6 @@ function(_create_library_target CTX)
                 "${CMAKE_SOURCE_DIR}/${_public_headers}"
             )
             dbg(${DBG_RARE} "    Include: ${_public_headers}" ID LIBRARIES)
-            # Nach Zeile 76 in LibraryCreate.cmake:
             dbg(${DBG_RARE} "  INTERFACE include: ${CMAKE_SOURCE_DIR}/${_public_headers}" ID LIBRARIES)
             set_target_properties(${_name} PROPERTIES
                 CRAFT_PUBLIC_HEADERS_DIR "${CMAKE_SOURCE_DIR}/${_public_headers}"

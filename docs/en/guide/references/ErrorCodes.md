@@ -211,7 +211,7 @@ set up under the old rules: `CMAKE_MSVC_RUNTIME_LIBRARY` has no effect, and the 
 **Fix:**
 ```cmake
 cmake_minimum_required(VERSION 3.26)
-project(MeinProjekt LANGUAGES NONE)   # name/version come from Solution.json
+project(MyProject LANGUAGES NONE)   # name/version come from Solution.json
 include("${CMAKE_CURRENT_LIST_DIR}/CMakeCraftBootstrap.cmake")
 ```
 Then configure once with `--fresh` — otherwise the cache still holds the old flags.

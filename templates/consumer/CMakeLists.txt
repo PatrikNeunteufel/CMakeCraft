@@ -1,25 +1,25 @@
 # ==============================================================================
-# CMakeLists.txt – <MeinProjekt> (Konsument von CMakeCraft)
+# CMakeLists.txt – <MyProject> (consumer of CMakeCraft)
 # ==============================================================================
 #
-# Das Build-System (CMakeCraft) liegt NICHT im Repo: Es wird beim Configure in
-# der gepinnten Version (cmakecraft.pin) nach .externals/ geholt. Was gebaut
-# wird, definiert ausschliesslich Solution.json.
+# The build system (CMakeCraft) is NOT in this repo: configuring fetches it to
+# .externals/ in the pinned version (cmakecraft.pin). What is built is defined
+# by Solution.json alone.
 #
-#   Version wechseln:            cmakecraft.pin editieren
-#   Build-System entwickeln:     -DCMAKECRAFT_LOCAL_DIR=../CMakeCraft
-#   Doku:                        docs/de/guide/userguides/Neues_Projekt_Guide.md
+#   Change the version:          edit cmakecraft.pin
+#   Develop the build system:    -DCMAKECRAFT_LOCAL_DIR=../CMakeCraft
+#   Documentation:               docs/en/guide/userguides/Neues_Projekt_Guide.md
 #
-# Mehr als diese Zeilen braucht die Top-Level-CMakeLists.txt eines Konsumenten
-# nicht. Targets, Tests und Externals entstehen aus Solution.json, ebenso Name
-# und Version des Projekts. Die Zeile project(... LANGUAGES NONE) ist trotzdem
-# Pflicht (seit CMakeCraft v0.13.0, sonst E005): Ohne sie setzt CMake ein
-# eigenes project() VOR cmake_minimum_required() und richtet die Compiler nach
-# alten Regeln ein (u. a. falsche CRT in der Konfiguration Testing).
+# The top-level CMakeLists.txt of a consumer needs no more than these lines.
+# Targets, tests and externals come from Solution.json, and so do the name and
+# version of the project. The line project(... LANGUAGES NONE) is mandatory all
+# the same (since CMakeCraft v0.13.0, otherwise E005): without it CMake inserts
+# a project() of its own BEFORE cmake_minimum_required() and sets up the
+# compilers by old rules (e.g. the wrong CRT in the Testing configuration).
 #
 # ==============================================================================
 
 cmake_minimum_required(VERSION 3.26)
-project(MeinProjekt LANGUAGES NONE)   # Name/Version kommen aus Solution.json
+project(MyProject LANGUAGES NONE)   # name/version come from Solution.json
 
 include("${CMAKE_CURRENT_LIST_DIR}/CMakeCraftBootstrap.cmake")

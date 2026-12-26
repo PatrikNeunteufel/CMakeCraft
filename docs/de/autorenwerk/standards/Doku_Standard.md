@@ -1,10 +1,10 @@
 # Dokumentations-Standard — Sprachen, Versionierung, Paritäts-Hook
 
-> **Version:** 1.0.1
-> **Datum:** 2026-11-09
-> **Typ:** Standard
-> **Status:** Aktiv
-> **Sprache:** Deutsch
+> **Version:** 1.0.2  
+> **Datum:** 2026-12-27  
+> **Typ:** Standard  
+> **Status:** Aktiv  
+> **Sprache:** Deutsch  
 > **English:** [Doku_Standard.md](../../../en/autorenwerk/standards/Doku_Standard.md)
 
 ---
@@ -53,13 +53,13 @@ prüft bei jedem Commit die im Commit enthaltenen `docs/`-Dateien:
 
 | Situation | Meldung |
 |---|---|
-| de-Datei committet, en-Version weicht ab | `HINWEIS: Uebersetzung veraltet: docs/en/… (Version <v_en>) != de-Master (Version <v_de>)` |
-| de-Datei committet, en-Fassung existiert nicht | `HINWEIS: keine en-Uebersetzung vorhanden fuer: docs/de/…` |
-| en-Datei committet, weicht vom de-Master ab | `HINWEIS: docs/en/… (Version <v_en>) weicht vom de-Master ab (Version <v_de>)` |
-| en-Datei ohne de-Gegenstück | `HINWEIS: Uebersetzung ohne de-Master (de ist SSOT!): docs/en/…` |
+| de-Datei committet, en-Version weicht ab | `NOTE: translation outdated: docs/en/… (version <v_en>) != de master (version <v_de>)` |
+| de-Datei committet, en-Fassung existiert nicht | `NOTE: no en translation for: docs/de/…` |
+| en-Datei committet, weicht vom de-Master ab | `NOTE: docs/en/… (version <v_en>) differs from the de master (version <v_de>)` |
+| en-Datei ohne de-Gegenstück | `NOTE: translation without a de master (de is the SSOT!): docs/en/…` |
 
-Fehlt die Versionszeile in der en-Fassung, steht `fehlt` an Stelle von `<v_en>`. Gab es mindestens einen
-Hinweis, schliesst der Hook mit `(Doku-Versions-Check: nur Hinweise, Commit laeuft weiter)`.
+Fehlt die Versionszeile in der en-Fassung, steht `missing` an Stelle von `<v_en>`. Gab es mindestens einen
+Hinweis, schliesst der Hook mit `(docs version check: notes only, the commit continues)`.
 
 **Der Hook blockiert nie** (exit 0) — er ist ein Erinnerungszettel, kein Türsteher.
 
@@ -95,5 +95,6 @@ sind per `.gitattributes` auf **LF** gepinnt — CRLF würde `sh` unter Windows 
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | Hinweise des Paritäts-Hooks (§3) englisch, wie der Hook sie jetzt ausgibt |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: Hinweise des Paritäts-Hooks (§3) wörtlich wie in `.githooks/pre-commit` (Schreibung `fuer`, Versionsangaben, Schlusszeile); Versionsregeln §2 nach den Entscheiden K1/K2/V2 a: Changelog maßgeblich, Dokument-Version unabhängig von CMakeCraft, keine CMakeCraft-Version im Kopf, gemeinsame Major-Nummer ab CMakeCraft v2.0.0 |
 | 1.0.0 | 2026-07-18 | Erste Fassung |

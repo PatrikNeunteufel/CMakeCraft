@@ -115,4 +115,4 @@ Es gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md).
 ## Fragen?
 
 [Issue eröffnen](https://github.com/PatrikNeunteufel/CMakeCraft/issues) — dafür
-gibt es eine eigene Vorlage „Frage".
+gibt es eine eigene Vorlage „Question".

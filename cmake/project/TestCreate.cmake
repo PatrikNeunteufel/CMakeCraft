@@ -107,7 +107,7 @@ function(_create_test_target CTX)
     set(_modules "")
     set(_include_dirs "")
     
-    # Option A: source_from (Sources von Executable übernehmen)
+    # Option A: source_from (take over the sources of an executable)
     if(_source_from)
         # Find executable path from Solution
         get_property(_executables_json GLOBAL PROPERTY SOLUTION_EXECUTABLES_JSON)

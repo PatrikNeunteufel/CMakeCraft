@@ -1,10 +1,10 @@
 # Documentation Standard — Languages, Versioning, Parity Hook
 
-> **Version:** 1.0.1
-> **Date:** 2026-11-09
-> **Type:** Standard
-> **Status:** Active
-> **Language:** English
+> **Version:** 1.0.2  
+> **Date:** 2026-12-27  
+> **Type:** Standard  
+> **Status:** Active  
+> **Language:** English  
 > **German:** [Doku_Standard.md](../../../de/autorenwerk/standards/Doku_Standard.md)
 
 ---
@@ -53,13 +53,13 @@ checks the `docs/` files contained in each commit:
 
 | Situation | Message |
 |---|---|
-| de file committed, en version differs | `HINWEIS: Uebersetzung veraltet: docs/en/… (Version <v_en>) != de-Master (Version <v_de>)` |
-| de file committed, en version does not exist | `HINWEIS: keine en-Uebersetzung vorhanden fuer: docs/de/…` |
-| en file committed, differs from the de master | `HINWEIS: docs/en/… (Version <v_en>) weicht vom de-Master ab (Version <v_de>)` |
-| en file without a de counterpart | `HINWEIS: Uebersetzung ohne de-Master (de ist SSOT!): docs/en/…` |
+| de file committed, en version differs | `NOTE: translation outdated: docs/en/… (version <v_en>) != de master (version <v_de>)` |
+| de file committed, en version does not exist | `NOTE: no en translation for: docs/de/…` |
+| en file committed, differs from the de master | `NOTE: docs/en/… (version <v_en>) differs from the de master (version <v_de>)` |
+| en file without a de counterpart | `NOTE: translation without a de master (de is the SSOT!): docs/en/…` |
 
-If the en version has no version line, `fehlt` appears in place of `<v_en>`. If there was at least one
-notice, the hook ends with `(Doku-Versions-Check: nur Hinweise, Commit laeuft weiter)`.
+If the en version has no version line, `missing` appears in place of `<v_en>`. If there was at least one
+notice, the hook ends with `(docs version check: notes only, the commit continues)`.
 
 **The hook never blocks** (exit 0) — it is a reminder note, not a gatekeeper.
 
@@ -95,5 +95,6 @@ are pinned to **LF** via `.gitattributes` — CRLF would break `sh` on Windows.
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.0.2 | 2026-12-27 | Notes of the parity hook (§3) in English, as the hook prints them now |
 | 1.0.1 | 2026-11-09 | Aligned with the code: parity hook notices (§3) verbatim as in `.githooks/pre-commit` (spelling `fuer`, version details, closing line); version rules §2 after decisions K1/K2/V2 a: changelog authoritative, document version independent of CMakeCraft, no CMakeCraft version in the header, shared major number from CMakeCraft v2.0.0 |
 | 1.0.0 | 2026-07-18 | First version |

@@ -4,7 +4,7 @@
     "cmake-architecture-v2": {
       "version": "0.2.2",
       "date": "2026-12-26",
-      "description": "Team-weite Presets für CMake Architecture V2"
+      "description": "Team-wide presets for CMake Architecture V2"
     }
   },
   "configurePresets": [
@@ -250,7 +250,7 @@
     {
       "name": "craft-selftest",
       "displayName": "CMakeCraft • Selftest • Ninja Clang Debug",
-      "description": "Build-System-Phasentests (RUN_BUILD_SYSTEM_TESTS=ON). In Konsumenten-Projekten nur als Smoke-Check nach einem Wechsel des Pins (cmakecraft.pin) noetig.",
+      "description": "Phase tests of the build system (RUN_BUILD_SYSTEM_TESTS=ON). In consumer projects only needed as a smoke check after changing the pin (cmakecraft.pin).",
       "inherits": [ "win-ninja-clang" ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -696,7 +696,7 @@
     {
       "name": "ctest-vs-x64-Release",
       "displayName": "CTest • VS x64 • Release",
-      "description": "Runs CTest for VS x64 Release (fuer Release-Workflows).",
+      "description": "Runs CTest for VS x64 Release (for release workflows).",
       "configurePreset": "windows-vs-x64-release_dynamic",
       "configuration": "Release",
       "output": { "outputOnFailure": true }

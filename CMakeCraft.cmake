@@ -327,9 +327,9 @@ dbg(${DBG_COMMON} "Project: ${PROJECT_NAME} v${PROJECT_VERSION}" ID CMAKE_MAIN)
 craft_setup_testing_configuration()
 
 # ==============================================================================
-# Testing (ctest) — MUSS vor allen add_test()-Aufrufen aktiv sein.
-# App-Container-Tests werden bereits in Apps.cmake registriert; stand
-# enable_testing() erst in Tests.cmake, wurden sie stillschweigend verworfen.
+# Testing (ctest) — MUST be active before any add_test() call.
+# App container tests are registered in Apps.cmake already; with
+# enable_testing() only in Tests.cmake they were silently dropped.
 # ==============================================================================
 
 if(BUILD_TESTS)

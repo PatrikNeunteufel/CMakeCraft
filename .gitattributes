@@ -62,5 +62,5 @@
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
 
-# Git-Hooks muessen LF behalten (sh unter Windows scheitert an CRLF)
+# Git hooks must keep LF (sh on Windows fails on CRLF)
 .githooks/* text eol=lf

@@ -1,7 +1,7 @@
 # Neues Projekt mit CMakeCraft — Bedienungsanleitung
 
-> **Version:** 1.5.7  
-> **Datum:** 2026-12-26  
+> **Version:** 1.5.8  
+> **Datum:** 2026-12-27  
 > **Typ:** Guide  
 > **Status:** Entwurf  
 > **Zielgruppe:** Entwickler, die ein neues, eigenständiges Projekt-Repo auf Basis von CMakeCraft aufsetzen  
@@ -342,10 +342,10 @@ Kopien/USB — Klone von USB-Sticks haben schon Dateien verloren.
 | Qt nicht gefunden | `QT_ROOT` nicht gesetzt | `CMakeUserPresets.json` (§3.4) |
 | Neue Datei wird nicht gebaut | nicht in `Source.cmake` eingetragen | `list(APPEND …)` ergänzen (§3.6) |
 | Linker: `undefined symbol … staticMetaObject / qt_metacall / Signale` | AUTOMOC lief nicht — `cmake/externals/system/packages/Qt6.cmake` fehlt in der bezogenen CMakeCraft-Fassung (historisch: VS-Regel `**/packages/*` hatte sie verschluckt) | Pin auf eine Version heben, die die Datei enthält (§5.1 Schritt 4); danach mit `--fresh` konfigurieren |
-| `[Bootstrap] … konnte aus keiner Quelle geholt werden` | kein Netz + kein Cache + kein lokaler Fallback | Netz herstellen, `CMAKECRAFT_FALLBACK_PATHS` auf lokalen Checkout zeigen lassen, oder `-DCMAKECRAFT_LOCAL_DIR=<pfad>` |
+| `[Bootstrap] … could not be fetched from any source` | kein Netz + kein Cache + kein lokaler Fallback | Netz herstellen, `CMAKECRAFT_FALLBACK_PATHS` auf lokalen Checkout zeigen lassen, oder `-DCMAKECRAFT_LOCAL_DIR=<pfad>` |
 | `[E005] /path/to/MyProject/CMakeLists.txt has no project() line. Add 'project(<Name> LANGUAGES NONE)' directly after cmake_minimum_required() - name and version still come from Solution.json. Then configure with --fresh.` | Pflichtzeile `project(<Name> LANGUAGES NONE)` fehlt in der Dünnfassung (Pflicht seit v0.13.0) | Zeile nach `cmake_minimum_required()` ergänzen (§3 Schritt 2), dann mit `--fresh` konfigurieren |
 | Build-System verhält sich „alt" trotz neuem Pin | `.externals/cmakecraft/<version>/` ist ein Cache pro Version; gleicher Tag wird nie neu geholt | Tags nie umhängen! Neuer Stand = neuer Tag. Notfalls `.externals/cmakecraft/` löschen |
-| Build-System verhält sich anders als erwartet | vergessener `CMAKECRAFT_LOCAL_DIR`-Override im Cache | Configure-Ausgabe prüfen (`[Bootstrap] … LOKAL-OVERRIDE`); Variable leeren |
+| Build-System verhält sich anders als erwartet | vergessener `CMAKECRAFT_LOCAL_DIR`-Override im Cache | Configure-Ausgabe prüfen (`[Bootstrap] … LOCAL OVERRIDE`); Variable leeren |
 | `Generator Ninja` (oder `NMake Makefiles`) `does not support platform specification, but platform x64 was specified` | In `windows-vs-base` fehlt die Zeile `"generator"` (Presets aus v0.16.2). Visual Studio nimmt beim Öffnen des Ordners dann Ninja und verwirft den Cache des Build-Ordners; auf der Kommandozeile fällt ein CMake, das die installierte Fassung nicht kennt, auf NMake zurück | `"generator": "Visual Studio 18 2026"` in `windows-vs-base` eintragen (§5.1 Schritt 5) |
 | `Could not create named generator Visual Studio 18 2026` | Das CMake ist älter als 4.2 und kennt VS 2026 nicht | Neueres CMake nehmen (das aus der VS-Installation genügt); mit einer anderen VS-Fassung §5.1 Schritt 5 |
 | Visual Studio unterstreicht C++20 (`consteval`, `std::numbers`), der Bau mit clang++ läuft aber durch | IntelliSense liest den Code als C++17 (gesehen mit VS 18.13); in `win-ninja-clang` fehlt der `vendor`-Block (Presets vor v0.16.4) | Block übernehmen (§5.1 Schritt 5) |
@@ -371,6 +371,7 @@ Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgab
 
 ## Changelog
 
+- **1.5.8** (2026-12-27): Meldungen des Bootstraps englisch, wie in der Vorlage (`templates/consumer/`); ältere Kopien melden deutsch
 - **1.5.7** (2026-12-26): Pin-Beispiel v0.21.0
 - **1.5.6** (2026-12-26): Pin-Beispiel v0.20.0
 - **1.5.5** (2026-12-26): Pin-Beispiel v0.19.0

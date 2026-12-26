@@ -1,23 +1,23 @@
 # ==============================================================================
-# CMakeCraftBootstrap.cmake — holt das Build-System in der gepinnten Version
+# CMakeCraftBootstrap.cmake — fetches the build system in the pinned version
 # ==============================================================================
 #
-# Diese Datei gehoert in den Root deines Projekts, neben cmakecraft.pin und
-# CMakeLists.txt. Sie wird unveraendert uebernommen — anzupassen ist nur
+# This file belongs in the root of your project, next to cmakecraft.pin and
+# CMakeLists.txt. Take it over unchanged — the only file to adapt is
 # cmakecraft.pin.
 #
-# Bezieht CMakeCraft gemaess cmakecraft.pin und laedt dessen Entry-Point.
-# Diese Datei ist bewusst klein und stabil — sie ist der einzige committete
-# Build-System-Code im Projekt. Aenderungen am Build-System passieren im
-# CMakeCraft-Repo (SSOT), hier wird nur die Version gewechselt (cmakecraft.pin).
+# Obtains CMakeCraft as stated in cmakecraft.pin and loads its entry point.
+# This file is small and stable on purpose — it is the only build system code
+# committed in the project. Changes to the build system are made in the
+# CMakeCraft repo (SSOT); here only the version changes (cmakecraft.pin).
 #
-# Bezugsreihenfolge:
-#   1. -DCMAKECRAFT_LOCAL_DIR=<pfad>  — Entwickler-Override: nutzt einen
-#      CMakeCraft-Checkout DIREKT (Arbeitskopie, kein Klon). Fuer die
-#      Build-System-Entwicklung gegen ein Projekt.
-#   2. Cache: .externals/cmakecraft/<version>/ (bereits geholt -> offlinefaehig)
-#   3. git clone --branch <version> von CMAKECRAFT_GIT_URL
-#   4. git clone von CMAKECRAFT_FALLBACK_PATHS (lokale Repos, z. B. ../CMakeCraft)
+# Order of sources:
+#   1. -DCMAKECRAFT_LOCAL_DIR=<path>  — developer override: uses a CMakeCraft
+#      checkout DIRECTLY (working copy, no clone). For developing the build
+#      system against a project.
+#   2. Cache: .externals/cmakecraft/<version>/ (already fetched -> works offline)
+#   3. git clone --branch <version> from CMAKECRAFT_GIT_URL
+#   4. git clone from CMAKECRAFT_FALLBACK_PATHS (local repos, e.g. ../CMakeCraft)
 #
 # ==============================================================================
 
@@ -26,10 +26,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmakecraft.pin")
 set(_craft_project_root "${CMAKE_CURRENT_LIST_DIR}")
 
 # ------------------------------------------------------------------------------
-# 1) Entwickler-Override
+# 1) Developer override
 # ------------------------------------------------------------------------------
 set(CMAKECRAFT_LOCAL_DIR "" CACHE PATH
-    "Direkter CMakeCraft-Checkout (Override fuer Build-System-Entwicklung; leer = Pin verwenden)")
+    "Direct CMakeCraft checkout (override for build system development; empty = use the pin)")
 
 if(CMAKECRAFT_LOCAL_DIR)
     if(NOT IS_ABSOLUTE "${CMAKECRAFT_LOCAL_DIR}")
@@ -38,9 +38,9 @@ if(CMAKECRAFT_LOCAL_DIR)
     endif()
     if(NOT EXISTS "${CMAKECRAFT_LOCAL_DIR}/CMakeCraft.cmake")
         message(FATAL_ERROR
-            "[Bootstrap] CMAKECRAFT_LOCAL_DIR gesetzt, aber kein CMakeCraft.cmake in: ${CMAKECRAFT_LOCAL_DIR}")
+            "[Bootstrap] CMAKECRAFT_LOCAL_DIR is set, but there is no CMakeCraft.cmake in: ${CMAKECRAFT_LOCAL_DIR}")
     endif()
-    message(STATUS "[Bootstrap] CMakeCraft (LOKAL-OVERRIDE): ${CMAKECRAFT_LOCAL_DIR}")
+    message(STATUS "[Bootstrap] CMakeCraft (LOCAL OVERRIDE): ${CMAKECRAFT_LOCAL_DIR}")
     include("${CMAKECRAFT_LOCAL_DIR}/CMakeCraft.cmake")
     return()
 endif()
@@ -54,10 +54,10 @@ if(NOT EXISTS "${_craft_dir}/CMakeCraft.cmake")
 
     find_package(Git QUIET)
     if(NOT GIT_EXECUTABLE)
-        message(FATAL_ERROR "[Bootstrap] git nicht gefunden — wird zum Holen von CMakeCraft benoetigt.")
+        message(FATAL_ERROR "[Bootstrap] git not found — it is needed to fetch CMakeCraft.")
     endif()
 
-    # 3) Primaerquelle, dann 4) Fallbacks
+    # 3) Primary source, then 4) fallbacks
     set(_craft_sources "${CMAKECRAFT_GIT_URL}")
     foreach(_p IN LISTS CMAKECRAFT_FALLBACK_PATHS)
         if(NOT IS_ABSOLUTE "${_p}")
@@ -68,20 +68,20 @@ if(NOT EXISTS "${_craft_dir}/CMakeCraft.cmake")
 
     set(_craft_ok FALSE)
     foreach(_src IN LISTS _craft_sources)
-        message(STATUS "[Bootstrap] Hole CMakeCraft ${CMAKECRAFT_VERSION} von: ${_src}")
+        message(STATUS "[Bootstrap] Fetching CMakeCraft ${CMAKECRAFT_VERSION} from: ${_src}")
 
-        # Reste eines abgebrochenen Klons muessen weg - git clone weigert sich
-        # sonst mit "destination path already exists". Scheitert das Loeschen,
-        # hier abbrechen: die Meldung von git nennt die Ursache nicht.
+        # Remains of an aborted clone must go - otherwise git clone refuses with
+        # "destination path already exists". If deleting fails, stop here: the
+        # message of git does not name the cause.
         file(REMOVE_RECURSE "${_craft_dir}")
         if(EXISTS "${_craft_dir}")
             message(FATAL_ERROR
-                "[Bootstrap] Das Cache-Verzeichnis liess sich nicht entfernen:\n"
+                "[Bootstrap] The cache directory could not be removed:\n"
                 "    ${_craft_dir}\n"
-                "  Es ist der Rest eines abgebrochenen Klons und muss weg, bevor neu geholt werden kann.\n"
-                "  Uebliche Ursachen: ein Programm haelt eine Datei darin offen (Editor, Explorer,\n"
-                "  Terminal mit cd dorthin, Virenscanner), oder der Pfad ist zu lang.\n"
-                "  Abhilfe: das Programm schliessen, das Verzeichnis von Hand loeschen, neu konfigurieren.")
+                "  It is left over from an aborted clone and must go before fetching again.\n"
+                "  Usual causes: a program keeps a file in it open (editor, Explorer, a terminal\n"
+                "  in that directory, virus scanner), or the path is too long.\n"
+                "  Remedy: close the program, delete the directory by hand, configure again.")
         endif()
 
         execute_process(
@@ -93,27 +93,27 @@ if(NOT EXISTS "${_craft_dir}/CMakeCraft.cmake")
             set(_craft_ok TRUE)
             break()
         endif()
-        # Die Meldung von git mit ausgeben: ohne sie laesst sich ein Fehlschlag,
-        # den ein Fallback danach ueberdeckt, nicht mehr klaeren.
+        # Print the message of git too: without it, a failure that a fallback
+        # then covers up can no longer be explained.
         string(STRIP "${_craft_err}" _craft_err_text)
-        message(STATUS "[Bootstrap]   ... fehlgeschlagen (${_craft_rc}): ${_craft_err_text}")
+        message(STATUS "[Bootstrap]   ... failed (${_craft_rc}): ${_craft_err_text}")
     endforeach()
 
     if(NOT _craft_ok)
         file(REMOVE_RECURSE "${_craft_dir}")
         message(FATAL_ERROR
-            "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} konnte aus keiner Quelle geholt werden.\n"
-            "  Quellen: ${_craft_sources}\n"
-            "  Abhilfe:\n"
-            "   - Netzverbindung herstellen (GitHub), oder\n"
-            "   - lokalen CMakeCraft-Checkout bereitstellen (cmakecraft.pin: CMAKECRAFT_FALLBACK_PATHS), oder\n"
-            "   - -DCMAKECRAFT_LOCAL_DIR=<pfad-zum-checkout> setzen.\n"
-            "  Letzter Fehler:\n${_craft_err}")
+            "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} could not be fetched from any source.\n"
+            "  Sources: ${_craft_sources}\n"
+            "  Remedy:\n"
+            "   - restore the network connection (GitHub), or\n"
+            "   - provide a local CMakeCraft checkout (cmakecraft.pin: CMAKECRAFT_FALLBACK_PATHS), or\n"
+            "   - set -DCMAKECRAFT_LOCAL_DIR=<path-to-checkout>.\n"
+            "  Last error:\n${_craft_err}")
     endif()
 
-    message(STATUS "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} bereit: ${_craft_dir}")
+    message(STATUS "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} ready: ${_craft_dir}")
 else()
-    message(STATUS "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} aus Cache: ${_craft_dir}")
+    message(STATUS "[Bootstrap] CMakeCraft ${CMAKECRAFT_VERSION} from cache: ${_craft_dir}")
 endif()
 
 include("${_craft_dir}/CMakeCraft.cmake")
