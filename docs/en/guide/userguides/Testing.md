@@ -1,7 +1,7 @@
 # Testing – User Guide
 
-> **Version:** 1.1.1  
-> **Date:** 2026-12-16  
+> **Version:** 1.1.2  
+> **Date:** 2026-12-26  
 > **Type:** Guide  
 > **Status:** Stable  
 > **Target Audience:** C++ developers  
@@ -326,7 +326,7 @@ projects/tests/{type}/{name}/src
 | `type` | string | `"unit"` | Test type |
 | `framework` | string | `"doctest"` | Test framework |
 | `path` | string | Convention | Source directory |
-| `target` | string | - | Tested target |
+| `target` | string | - | Target under test; without effect, linking goes through `dependencies` |
 | `dependencies` | string[] | `[]` | Internal libraries |
 | `externals` | string[] | `[]` | External libraries |
 | `timeout` | int | 60 | Timeout (seconds) |
@@ -792,6 +792,7 @@ cmake --build ... --target help | grep -i test
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.2** | **2026-12-26** | **§7.3: `target` has no effect, linking goes through `dependencies`** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §9.7 — doctest no longer needs anything in the external; names with `;`, `,`, `[`** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: field `discover` (§7.3, new §9.7)** |
 | 1.0.1 | 2026-11-09 | Aligned with the code: preset `windows-ninja-debug` does not exist, replaced by `windows-ninja-debug-msvc` (`CMakePresets.json`) |

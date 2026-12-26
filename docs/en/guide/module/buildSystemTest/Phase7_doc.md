@@ -1,7 +1,7 @@
 # phase7.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2025-12-26  
+> **Version:** 1.1.0  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Path:** `cmake/buildSystemTest/phase7.cmake`  
 > **Status:** Stable  
@@ -118,6 +118,20 @@ Checks framework library targets (if `BUILD_TESTS=ON`):
 | `gmock_main` | GoogleMock |
 | `Catch2WithMain` | Catch2 |
 
+### 2.8 Error Codes (since v0.17.0)
+
+Configures a small consumer below `<build>/phase7/`, independent of `BUILD_TESTS`. First a valid solution must succeed;
+then every case has exactly one error, and the output may name only its code.
+
+| Error | `tests[]` | App test |
+|-------|-----------|----------|
+| No framework | — (default `doctest`) | E301 |
+| Unknown framework | E302 | E302 |
+| `name` missing | — (E001, not checked here) | E303 |
+| `type` missing | — (default `unit`) | E304 |
+| Source path missing | E305 | E305 |
+| Executable from `source_from` missing | E308 | — |
+
 ---
 
 ## 3. Success Flag
@@ -142,6 +156,7 @@ set(PHASE7_TEST_PASSED TRUE CACHE BOOL "Phase 7 Test passed" FORCE)
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.0** | **2026-12-26** | **CMakeCraft v0.17.0 (`phase7.cmake` 1.1.0): test 8 (§2.8) checks the codes E301–E305 and E308** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |
 | 0.5.0 | 2025-12-15 | Blueprint v0.5.0 format |
 | 0.1.0 | 2025-12-12 | Initial |

@@ -3,8 +3,8 @@
 # Registers every test case of a test executable as its own CTest test
 # ("discover": true on a test entry)
 #
-# Version: 1.1.0
-# Date:    2026-12-16
+# Version: 1.1.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -37,6 +37,9 @@
 #   Executable not built -> placeholder <Target>_NOT_BUILT, which fails.
 #   Executable lists no case -> placeholder <Target>_NO_TESTS, which fails.
 #   Both carry the labels of the entry, so "ctest -L <label>" reports them.
+#
+# Changes v1.1.1 (CMakeCraft v0.17.0):
+#   - Unknown framework is E302 (was E301), as in TestCreate and AppCreate
 #
 # Changes v1.1.0 (CMakeCraft v0.16.1):
 #   - Properties per case written with the case (catch2, doctest) or through
@@ -203,7 +206,7 @@ function(_craft_discover_tests TARGET FRAMEWORK TIMEOUT LABELS PARALLEL)
         _craft_discover_gtest("${TARGET}" "${_prefix}" "${_working_dir}"
             "${_list_var}" "${_props}" "${LABELS}")
     else()
-        cmake_fatal("E301" "Test '${TARGET}': discover=true with unknown framework '${FRAMEWORK}'")
+        cmake_fatal("E302" "Test '${TARGET}': discover=true with unknown framework '${FRAMEWORK}'")
     endif()
 
     dbg(${DBG_RARE} "    CTest: cases of ${TARGET} discovered at test time (${FRAMEWORK})" ID TESTS)

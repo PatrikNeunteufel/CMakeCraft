@@ -3,7 +3,7 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.16.4
+# Version:      0.17.0
 # Date:         2026-12-26
 #
 # Description:
@@ -29,6 +29,14 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.17.0 (2026-12-26): One error code per cause for tests. Before, E301,
+#                        E302 and E303 meant one thing for tests[] and another
+#                        for app tests. The app numbers now apply to both.
+#                        For tests[]: unknown framework E301 -> E302, source
+#                        path missing E303 -> E305, source_from executable not
+#                        found E302 -> E308 (new). App tests keep their codes.
+#                        Phase 7 checks every code. Nothing to change in
+#                        Solution.json.
 #   v0.16.4 (2026-12-26): IntelliSense of the clang++ presets. win-ninja-clang
 #                        (CMakePresets.json) carries the Visual Studio vendor
 #                        block with intelliSenseMode "windows-clang-x64".

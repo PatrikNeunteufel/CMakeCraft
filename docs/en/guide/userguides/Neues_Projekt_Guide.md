@@ -1,6 +1,6 @@
 # New Project with CMakeCraft — Operating Instructions
 
-> **Version:** 1.5.2  
+> **Version:** 1.5.3  
 > **Date:** 2026-12-26  
 > **Type:** Guide  
 > **Status:** Draft  
@@ -102,7 +102,7 @@ Enter the desired CMakeCraft version (Git tag) in `cmakecraft.pin` — this is t
 **only** place where the build system version is stated:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.16.4")
+set(CMAKECRAFT_VERSION "v0.17.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -372,6 +372,7 @@ More: [Getting_Started.md](Getting_Started.md) sections 12–13 · debug output 
 
 ## Changelog
 
+- **1.5.3** (2026-12-26): Pin example v0.17.0
 - **1.5.2** (2026-12-26): Pin example v0.16.4; §5.1 step 5 — `vendor` block in `win-ninja-clang`; troubleshooting IntelliSense
 - **1.5.1** (2026-12-25): Pin example v0.16.3; prerequisite VS 2026 (§2); §5.1 step 5 — generator named in `windows-vs-base`, changing the VS version; troubleshooting to match
 - **1.5.0** (2026-12-18): Pin example v0.16.2; prerequisite VS 2022 or newer (§2); §5.1 step 5 — carry over presets by hand when changing the pin; two troubleshooting rows on the generator of the VS presets

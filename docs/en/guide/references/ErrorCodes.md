@@ -1,7 +1,7 @@
 # ErrorCodes — Reference
 
-> **Version:** 1.9.0  
-> **Date:** 2026-12-18  
+> **Version:** 1.10.0  
+> **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -599,59 +599,60 @@ The sources in `.externals/` stay.
 
 ### 3.4 E3xx — Test Errors
 
-#### E301 — Unknown test framework
+#### E301 — App test target without framework
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⛔ FATAL |
-| **Since** | v0.1.4 |
+| **Since** | — |
 
 **Message:**
 ```
-[E301] Test 'MyTests': Unknown framework 'boost'. Valid: doctest;googletest;catch2
 [E301] App 'MyApp': No framework specified for test 'UnitTests'. Set tests.framework or targets[].framework
 ```
 
-**Fix:** Valid frameworks: `doctest`, `googletest`, `catch2`
+The code does not occur for `tests[]`: `doctest` is the default there. Up to v0.16.4, E301 reported an unknown framework
+for `tests[]` (now E302).
+
+**Fix:** Set `tests.framework` for all test targets of the app or `framework` on the single target.
 
 ---
 
-#### E302 — source_from executable does not exist
+#### E302 — Unknown test framework
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⛔ FATAL |
-| **Since** | v0.1.4 |
+| **Since** | — |
 
 **Message:**
 ```
-[E302] source_from: Executable 'MyApp' not found
+[E302] Test 'MyTests': Unknown framework 'boost'. Valid: doctest;googletest;catch2
+[E302] App 'MyApp': Unknown framework 'boost' for test 'UnitTests'. Valid: doctest;googletest;catch2
 ```
 
-For apps, the same code reports an unknown framework of a test target:
-`[E302] App 'MyApp': Unknown framework 'boost' for test 'UnitTests'. Valid: doctest;googletest;catch2`
-(`AppCreate.cmake:630`).
+Up to v0.16.4, E302 reported a missing executable from `source_from` for `tests[]` (now E308).
 
-**Fix:** Check the executable name in `source_from`.
+**Fix:** Valid frameworks: `doctest`, `googletest`, `catch2`. GoogleTest is named `googletest`, not `gtest`.
 
 ---
 
-#### E303 — Test source directory not found
+#### E303 — App test target without name
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⛔ FATAL |
-| **Since** | v0.1.4 |
+| **Since** | — |
 
 **Message:**
 ```
-[E303] Test 'MyTests': Source path does not exist: <path>
+[E303] App 'MyApp': Test target [0] missing required 'name' field
 ```
 
-For apps, the same code reports a test target without `name`:
-`[E303] App 'MyApp': Test target [0] missing required 'name' field` (`AppCollect.cmake:351`).
+An entry in `tests[]` without `name` reports E001. Up to v0.16.4, E303 reported a missing source path for `tests[]`
+(now E305).
 
-**Fix:** Check the path in Solution.json or create the directory.
+**Fix:** Set `name` in the entry of `apps[].tests.targets[]`.
 
 ---
 
@@ -671,7 +672,7 @@ For apps, the same code reports a test target without `name`:
 
 ---
 
-#### E305 — Path of an app test target does not exist
+#### E305 — Test source path does not exist
 
 | Aspect | Value |
 |--------|-------|
@@ -680,10 +681,12 @@ For apps, the same code reports a test target without `name`:
 
 **Message:**
 ```
+[E305] Test 'MyTests': Source path does not exist: <path>
 [E305] App 'MyApp': Test 'UnitTests' path does not exist: <path>
 ```
 
-**Fix:** Create the folder or correct `path` (default: `tests/{type}/{name}`).
+**Fix:** Create the folder or correct `path`. Default for `tests[]`: `projects/tests/{type}/{name}/src`, for apps:
+`tests/{type}/{name}` in the folder of the app.
 
 ---
 
@@ -711,6 +714,22 @@ configuring aborted; the message named every folder searched.
 
 **Fix:** Switch to CMakeCraft v0.16.1 or later (`cmakecraft.pin`). See
 [Solution_Schema.md](Solution_Schema.md) §8.8.
+
+---
+
+#### E308 — source_from: executable not found
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.17.0 (was E302) |
+
+**Message:**
+```
+[E308] source_from: Executable 'MyApp' not found
+```
+
+**Fix:** Check the name in `source_from`; the executable must be listed in `executables[]`.
 
 ---
 
@@ -1375,12 +1394,13 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | E219 | External | Cache directory cannot be removed |
 | E220 | External | Archive external: field `pin` missing |
 | E221 | External | FetchContent sub-build (another generator) cannot be removed |
-| E301 | Test | Unknown test framework |
-| E302 | Test | source_from executable does not exist |
-| E303 | Test | Test source directory not found |
+| E301 | Test | App test target without framework |
+| E302 | Test | Unknown test framework |
+| E303 | Test | App test target without name |
 | E304 | Test | App test target without type |
-| E305 | Test | Path of an app test target does not exist |
+| E305 | Test | Test source path does not exist |
 | E307 | Test | `discover`: script of the test framework not found (v0.16.0 only; no longer raised since v0.16.1) |
+| E308 | Test | `source_from`: executable not found |
 | E400 | AppContainer | App definition without name (collect phase) |
 | E401 | AppContainer | name is a required field |
 | E402 | AppContainer | App path does not exist |
@@ -1459,6 +1479,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.10.0** | **2026-12-26** | **CMakeCraft v0.17.0: E301–E305 have one meaning each, the same for `tests[]` and app tests; for `tests[]` unknown framework changes E301 → E302, missing source path E303 → E305, `source_from` E302 → E308 (new)** |
 | **1.9.0** | **2026-12-18** | **W305 (FetchContent sub-build of another generator removed) and E221 (it cannot be removed) added, CMakeCraft v0.16.2** |
 | **1.8.1** | **2026-12-16** | **CMakeCraft v0.16.1: E307 no longer raised (`discover` needs no framework script); description as of v0.16.0, fix and quick reference adjusted** |
 | **1.8.0** | **2026-12-16** | **E307 (discover: script of the test framework not found) added, CMakeCraft v0.16.0. E306 stays unused: the completed concepts name it for "no source files"** |

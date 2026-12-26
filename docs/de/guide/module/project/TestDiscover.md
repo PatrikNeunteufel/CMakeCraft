@@ -1,7 +1,7 @@
 # TestDiscover.cmake — Modul-Dokumentation
 
-> **Version:** 1.1.0  
-> **Datum:** 2026-12-16  
+> **Version:** 1.1.1  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [TestDiscover.md](../../../../en/guide/module/project/TestDiscover.md)  
 > **Modul:** [`cmake/project/TestDiscover.cmake`](../../../../../cmake/project/TestDiscover.cmake)  
-> **Modul-Version:** 1.1.0  
+> **Modul-Version:** 1.1.1  
 > **Phase:** 13 (Testfälle einzeln, aufgerufen aus Phase 7 und 8)
 
 ---
@@ -82,7 +82,7 @@ Kein eigener Pipeline-Schritt: [TestCreate.cmake](TestCreate.md) (Phase 7) und [
 
 | Modul | Verwendung |
 |-------|------------|
-| Errors.cmake | `cmake_fatal` (E301) |
+| Errors.cmake | `cmake_fatal` (E302) |
 | Debug.cmake | `dbg` (ID `TESTS`, Level `DBG_RARE`) |
 | [TestDiscoverList.cmake](TestDiscoverList.md) | Auflisten der Fälle von catch2 und doctest; liest ctest beim Start |
 | GoogleTest (CMake-Modul) | `gtest_discover_tests()` für `googletest` |
@@ -112,7 +112,7 @@ Ablauf (`TestDiscover.cmake:184-210`):
 2. Einwertige Eigenschaften jedes Falls: `TIMEOUT <TIMEOUT>`, bei `PARALLEL` = `FALSE` `RUN_SERIAL TRUE`, bei
    catch2 `SKIP_RETURN_CODE 4` (Catch2 v3 endet mit 4, wenn jeder gewählte Fall übersprungen wurde).
 3. catch2 und doctest → `_craft_discover_listed()` (§3.2); googletest → `_craft_discover_gtest()` (§3.3); sonst
-   E301 (in der Praxis vorher abgefangen: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
+   E302 (in der Praxis vorher abgefangen: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
 
 ### 3.2 _craft_discover_listed()
 
@@ -186,7 +186,7 @@ App-Tests steht der App-Name zuerst in den Labels. Schema: [Solution_Schema.md](
 
 | Code | Auslöser |
 |------|----------|
-| E301 | Unbekanntes Framework (wird vorher von TestCreate bzw. AppCreate abgefangen) |
+| E302 | Unbekanntes Framework (wird vorher von TestCreate bzw. AppCreate abgefangen) |
 | E307 | Nur v0.16.0 (Skript des Frameworks nicht gefunden); seit v0.16.1 nicht mehr ausgelöst |
 
 Die Platzhalter `<Target>_NOT_BUILT` und `<Target>_NO_TESTS` sind keine Fehlercodes: sie lassen den ctest-Lauf
@@ -209,5 +209,6 @@ den Fehler beim Start von ctest.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.1** | **2026-12-26** | **CMakeCraft v0.17.0: unbekanntes Framework meldet E302 (vorher E301)** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.1: neu beschrieben — catch2 und doctest listet CMakeCraft selbst (TestDiscoverList.cmake, `_craft_discover_listed`), googletest über `PROPERTIES` (`_craft_discover_gtest`); Namen mit `;`, `,`, `[`; kein Skript eines Frameworks, E307 nicht mehr ausgelöst; `_craft_external_root`, `_craft_find_discover_script` und `_craft_discover_doctest` entfallen** |
 | **1.0.0** | **2026-12-16** | **Initial (CMakeCraft v0.16.0)** |

@@ -3,8 +3,8 @@
 # ==============================================================================
 #
 # Test:         Phase 7
-# Version:      1.0.0
-# Date:         2025-12-12
+# Version:      1.1.0
+# Date:         2026-12-26
 # Part of:      CMake Architecture
 #
 # Description:
@@ -15,9 +15,12 @@
 #   - CTest registration
 #   - Labels and timeout
 #   - source_from functionality
+#   - Error codes E301-E305, E308 (v0.17.0): one cause per code, the same code
+#     for tests[] and app tests
 #
 # Note:
-#   This test only runs when BUILD_TESTS=ON
+#   Tests 4, 5 and 7 need BUILD_TESTS=ON; test 8 configures its own small
+#   consumer below <build>/phase7/ and always runs.
 #
 # ==============================================================================
 
@@ -199,6 +202,124 @@ if(BUILD_TESTS)
         dbg(${DBG_COMMON} "  Catch2WithMain target available" ID PHASE7_TEST)
     endif()
 endif()
+
+# ==============================================================================
+# Test 8: One error code per cause, tests[] and app tests alike (v0.17.0)
+# ==============================================================================
+# Nested configures of a small consumer, all in one build folder (compilers are
+# detected once). "ok" must succeed, so that every other case fails for its own
+# reason only:
+#   E301 - no framework            (app)
+#   E302 - unknown framework       (tests[] and app)
+#   E303 - app test without name
+#   E304 - app test without type
+#   E305 - source path missing     (tests[] and app)
+#   E308 - source_from executable missing (tests[])
+
+dbg(${DBG_COMMON} "Test 8: Error codes of tests[] and app tests..." ID PHASE7_TEST)
+
+set(_p7_dir "${CMAKE_BINARY_DIR}/phase7")
+file(REMOVE_RECURSE "${_p7_dir}")
+file(WRITE "${_p7_dir}/CMakeLists.txt"
+    "cmake_minimum_required(VERSION 3.26)\n"
+    "project(Phase7Nested LANGUAGES NONE)\n"
+    "include(\"${CMAKECRAFT_ROOT}/CMakeCraft.cmake\")\n")
+file(WRITE "${_p7_dir}/externals/doctest/doctest.h" "#pragma once\n")
+file(WRITE "${_p7_dir}/tests/T/t.cpp" "int main() { return 0; }\n")
+file(WRITE "${_p7_dir}/app/include/P7App/Answer.hpp" "#pragma once\nint p7_answer();\n")
+file(WRITE "${_p7_dir}/app/src/Answer.cpp" "int p7_answer() { return 42; }\n")
+file(WRITE "${_p7_dir}/app/main/main.cpp" "int main() { return 0; }\n")
+file(WRITE "${_p7_dir}/app/tests/unit/U/u.cpp" "int main() { return 0; }\n")
+
+set(_p7_gen_args -G "${CMAKE_GENERATOR}")
+if(CMAKE_GENERATOR_PLATFORM)
+    list(APPEND _p7_gen_args -A "${CMAKE_GENERATOR_PLATFORM}")
+endif()
+if(CMAKE_GENERATOR_TOOLSET)
+    list(APPEND _p7_gen_args -T "${CMAKE_GENERATOR_TOOLSET}")
+endif()
+if(CMAKE_MAKE_PROGRAM)
+    list(APPEND _p7_gen_args "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
+endif()
+list(APPEND _p7_gen_args
+    "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+    "-DBUILD_TESTS=ON")
+
+# Configures the consumer with one entry in tests[] (TEST_JSON) and the tests
+# object of the app (APP_TESTS_JSON). CODE is the only E3xx code the output may
+# hold; empty: configure must succeed. ARGN: texts the output must contain
+# (compared with whitespace collapsed, CMake wraps long messages).
+function(_p7_expect NAME CODE TEST_JSON APP_TESTS_JSON)
+    file(WRITE "${_p7_dir}/Solution.json" "{
+    \"schemaVersion\": \"1.0\",
+    \"solution\": { \"name\": \"Phase7Nested\", \"version\": \"0.1.0\" },
+    \"settings\": { \"standards\": { \"cxx_standard\": 20 }, \"sources\": { \"mode\": \"glob\" } },
+    \"externals\": { \"doctest\": { \"path\": \"externals/doctest\" } },
+    \"apps\": [ { \"name\": \"P7App\", \"path\": \"app\",
+        \"core\": { \"dependencies\": [], \"externals\": [] },
+        \"runner\": { \"type\": \"CONSOLE\", \"externals\": [] },
+        \"tests\": ${APP_TESTS_JSON} } ],
+    \"tests\": [ ${TEST_JSON} ]
+}
+")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -S "${_p7_dir}" -B "${_p7_dir}/build" ${_p7_gen_args}
+        RESULT_VARIABLE _r OUTPUT_VARIABLE _o ERROR_VARIABLE _o)
+    string(REGEX MATCHALL "E3[0-9][0-9]" _codes "${_o}")
+    list(REMOVE_DUPLICATES _codes)
+    if("${CODE}" STREQUAL "" AND NOT _r EQUAL 0)
+        cmake_fatal("ASSERT" "Test 8 ${NAME}: configure must succeed:\n${_o}")
+    elseif(NOT "${CODE}" STREQUAL "" AND _r EQUAL 0)
+        cmake_fatal("ASSERT" "Test 8 ${NAME}: configure must fail with ${CODE}:\n${_o}")
+    endif()
+    if(NOT "${_codes}" STREQUAL "${CODE}")
+        cmake_fatal("ASSERT" "Test 8 ${NAME}: expected code '${CODE}', got '${_codes}':\n${_o}")
+    endif()
+    string(REGEX REPLACE "[ \r\n]+" " " _flat "${_o}")
+    foreach(_needle IN LISTS ARGN)
+        string(FIND "${_flat}" "${_needle}" _pos)
+        if(_pos EQUAL -1)
+            cmake_fatal("ASSERT" "Test 8 ${NAME}: output lacks '${_needle}':\n${_o}")
+        endif()
+    endforeach()
+    dbg(${DBG_RARE} "  ${NAME}: ${CODE}" ID PHASE7_TEST)
+endfunction()
+
+set(_p7_test_ok [=[{ "name": "T", "path": "tests/T" }]=])
+set(_p7_app_ok [=[{ "framework": "doctest", "targets": [ { "name": "U", "type": "unit" } ] }]=])
+
+_p7_expect("ok" "" "${_p7_test_ok}" "${_p7_app_ok}")
+
+# tests[]
+_p7_expect("tests[] unknown framework" "E302"
+    [=[{ "name": "T", "path": "tests/T", "framework": "gtest" }]=] "${_p7_app_ok}"
+    "Test 'T': Unknown framework 'gtest'")
+_p7_expect("tests[] path missing" "E305"
+    [=[{ "name": "T", "path": "tests/Missing" }]=] "${_p7_app_ok}"
+    "Test 'T': Source path does not exist: tests/Missing")
+_p7_expect("tests[] source_from missing" "E308"
+    [=[{ "name": "T", "path": "tests/T", "source_from": "NoExe" }]=] "${_p7_app_ok}"
+    "source_from: Executable 'NoExe' not found")
+
+# apps[].tests.targets[]
+_p7_expect("app without framework" "E301" "${_p7_test_ok}"
+    [=[{ "targets": [ { "name": "U", "type": "unit" } ] }]=]
+    "No framework specified for test 'U'")
+_p7_expect("app unknown framework" "E302" "${_p7_test_ok}"
+    [=[{ "framework": "gtest", "targets": [ { "name": "U", "type": "unit" } ] }]=]
+    "Unknown framework 'gtest' for test 'U'")
+_p7_expect("app test without name" "E303" "${_p7_test_ok}"
+    [=[{ "framework": "doctest", "targets": [ { "type": "unit" } ] }]=]
+    "missing required 'name' field")
+_p7_expect("app test without type" "E304" "${_p7_test_ok}"
+    [=[{ "framework": "doctest", "targets": [ { "name": "U" } ] }]=]
+    "missing required 'type' field")
+_p7_expect("app path missing" "E305" "${_p7_test_ok}"
+    [=[{ "framework": "doctest", "targets": [ { "name": "Missing", "type": "unit" } ] }]=]
+    "Test 'Missing' path does not exist")
+
+dbg(${DBG_COMMON} "  E301-E305 and E308: one cause each, same code for tests[] and apps" ID PHASE7_TEST)
 
 # ==============================================================================
 # Summary

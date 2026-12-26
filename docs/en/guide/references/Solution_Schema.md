@@ -1,8 +1,8 @@
 # Solution Schema — Reference
 
-> **Version:** 1.1.1  
+> **Version:** 1.1.2  
 > **Solution Schema Version:** 1.0  
-> **Date:** 2026-12-16  
+> **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -632,7 +632,7 @@ configuration error (**E105**), not silently skipped. A source package of the li
 | `type` | string | `"unit"` | Test type |
 | `framework` | string | `"doctest"` | Test framework |
 | `path` | string | convention | Source directory |
-| `target` | string | – | Target under test (for coverage) |
+| `target` | string | – | Target under test; read but without effect. Linking goes through `dependencies` |
 | `dependencies` | string[] | `[]` | Internal libraries |
 | `externals` | string[] | `[]` | External libraries |
 | `external_options` | object | `{}` | Per-external options |
@@ -1270,10 +1270,13 @@ The optional block creates a build target for the API reference. Doxygen runs wi
 
 | Code | Description |
 |------|-------------|
-| E301 | Unknown test framework |
-| E302 | source_from executable does not exist |
-| E303 | Test source directory not found |
+| E001 | Test without `name` |
+| E302 | Unknown test framework |
+| E305 | Test path does not exist |
 | E307 | `discover`: framework script not found — v0.16.0 only, no longer raised since v0.16.1 |
+| E308 | `source_from`: executable not found (since v0.17.0, was E302) |
+
+Up to v0.16.4, `tests[]` reported an unknown framework as E301 and a missing path as E303.
 
 ### 13.3 App Container Errors (apps[])
 
@@ -1333,6 +1336,7 @@ The optional block creates a build target for the API reference. Doxygen runs wi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.2** | **2026-12-26** | **CMakeCraft v0.17.0: §13.2 with the codes E302, E305, E308 (the same as for app tests, §13.4); §8.3 `target` has no effect** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §8.8 — names with `;`, `,`, `[` keep labels and `timeout`; the external no longer needs a framework script (CMakeCraft lists catch2 and doctest itself); E307 in §13.2/§13.4 as no longer raised** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: field `discover` for tests[] (§8.3, new §8.8) and apps[].tests.targets[] (§9.8) — every test case its own CTest test, E307. Corrected: §13.4 named E306 (no source files), which the code does not raise; an app test target without sources reports W403 (`cmake/project/AppCreate.cmake:710`)** |
 | **1.0.8** | **2026-11-26** | **CMakeCraft v0.15.0: block `documentation` (§10) — target `docs` with the project's Doxyfile (`doxyfile`, `target`), E107, W202. Sections 10–14 become 11–15; older entries below refer to the old numbering** |

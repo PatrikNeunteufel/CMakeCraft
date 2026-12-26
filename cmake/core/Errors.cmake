@@ -2,8 +2,8 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.4
-# Date:    2026-12-18
+# Version: 1.1.5
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -35,6 +35,10 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.5 (CMakeCraft v0.17.0):
+#   - Catalog: E301-E305 have one meaning each, the same for tests[] and app
+#     tests; new E308 (source_from executable not found)
 #
 # Changes v1.1.4 (CMakeCraft v0.16.2):
 #   - Catalog: W305 (FetchContent sub-build of another generator removed),
@@ -132,13 +136,14 @@ include_guard(GLOBAL)
                    or toolset cannot be removed
 
         E3xx - Tests (standalone tests and app tests)
-            E301 - No / unknown test framework
-            E302 - Unknown test framework / source_from executable missing
-            E303 - Test source directory not found
+            E301 - App test target without framework
+            E302 - Unknown test framework
+            E303 - App test target without name
             E304 - App test target without type
-            E305 - Path of an app test target does not exist
+            E305 - Test source path does not exist
             E307 - discover: script of the test framework not found
                    (v0.16.0 only; no longer raised since v0.16.1)
+            E308 - source_from: executable not found
 
         E4xx - Apps
             E400 - App definition without name (collect phase)

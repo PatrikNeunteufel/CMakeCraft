@@ -1,7 +1,7 @@
 # TestCreate.cmake — Module Documentation
 
-> **Version:** 1.1.1  
-> **Date:** 2026-12-16  
+> **Version:** 1.1.3  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [TestCreate.md](../../../../de/guide/module/project/TestCreate.md)  
 > **Module:** [`cmake/project/TestCreate.cmake`](../../../../../cmake/project/TestCreate.cmake)  
-> **Module Version:** 1.1.0
+> **Module Version:** 1.1.1
 
 ---
 
@@ -40,9 +40,9 @@ Analogous to ExecutableCreate — but with test-specific logic (framework, CTest
 | Area | Description |
 |------|-------------|
 | Target creation | add_executable() for the test |
-| Framework | doctest, catch2, gtest integration |
+| Framework | doctest, catch2, googletest integration |
 | CTest | add_test(), labels, timeout; with `discover` one CTest test per test case |
-| Dependencies | Target, libraries, externals |
+| Dependencies | Libraries, externals |
 
 ---
 
@@ -50,14 +50,15 @@ Analogous to ExecutableCreate — but with test-specific logic (framework, CTest
 
 | Module | Version | Usage |
 |--------|---------|-------|
-| Context.cmake | 0.5.0 | `ctx_get` |
-| Errors.cmake | 0.5.0 | `cmake_fatal`, `cmake_warn` |
-| Debug.cmake | 0.5.0 | `dbg` |
-| Warnings.cmake | 0.5.0 | `apply_warnings` |
-| CompilerOptions.cmake | 0.5.0 | `apply_compiler_options` |
-| OutputDirs.cmake | 0.5.0 | `setup_output_dirs` |
-| Orchestrator.cmake | 0.5.0 | `apply_external_to_target` |
-| TestDiscover.cmake | 1.0.0 | `_craft_discover_tests` (with `discover`) |
+| Context.cmake | 1.0.0 | `ctx_get` |
+| Errors.cmake | 1.1.5 | `cmake_fatal`, `cmake_warn` |
+| Debug.cmake | 1.0.0 | `dbg` |
+| Warnings.cmake | 1.0.0 | `apply_warnings` |
+| CompilerOptions.cmake | 1.3.0 | `apply_compiler_options` |
+| OutputDirs.cmake | 1.0.0 | `setup_output_dirs` |
+| SourceCollect.cmake | 1.0.0 | `collect_sources` |
+| Orchestrator.cmake | 1.0.0 | `apply_external_to_target` |
+| TestDiscover.cmake | 1.1.1 | `_craft_discover_tests` (with `discover`) |
 
 ---
 
@@ -82,15 +83,39 @@ _create_test_target(<CTX>)
 | Key | Usage |
 |-----|-------|
 | NAME | Test name |
+| DISPLAY_NAME | Display name in the IDE |
 | PATH | Source directory |
-| FRAMEWORK | doctest, catch2, gtest |
-| TARGET | Target under test |
-| DEPENDENCIES | Internal libraries |
+| TYPE | Test type, becomes the definition `TEST_TYPE_<TYPE>` |
+| FRAMEWORK | doctest, catch2, googletest |
+| SOURCE_FROM | Executable whose sources the test takes over |
+| EXCLUDE_SOURCES | Sources to leave out (with SOURCE_FROM) |
+| DEPENDENCIES | Internal libraries, including the target under test |
 | EXTERNALS | External dependencies |
+| EXTERNAL_OPTIONS | Options per external (JSON) |
+| DEFINES | Preprocessor definitions |
+| COMPILE_OPTIONS | Additional compiler options |
+| SKIP | `TRUE`: create no target |
 | TIMEOUT | CTest timeout |
 | LABELS | CTest labels |
 | PARALLEL | Parallel flag |
 | DISCOVER | `TRUE`: every test case its own CTest test (§6.4) |
+
+TestCollect.cmake does store `TARGET` in the context, but this module does not read it: the field `target` links nothing.
+The target under test belongs in `dependencies`.
+
+### 3.2 _check_platform_filter()
+
+Checks whether the current platform is in the list. An empty list applies to all platforms.
+[Tests.cmake](Tests.md) calls the function before `_create_test_target()`.
+
+```cmake
+_check_platform_filter(<PLATFORMS> <OUT_VAR>)
+```
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `PLATFORMS` | List | ✓ | `windows`, `linux`, `macos`; may be empty |
+| `OUT_VAR` | String | ✓ | Result variable: `TRUE` or `FALSE` |
 
 ---
 
@@ -103,22 +128,25 @@ _create_test_target(CTX)
     │
     ├── 1. Read context data
     │
-    ├── 2. Validate source directory
+    ├── 2. SKIP: return without a target
     │
-    ├── 3. Create test executable
+    ├── 3. Collect sources
+    │   ├── SOURCE_FROM: sources of the executable without EXCLUDE_SOURCES (E308)
+    │   └── own source directory (E305 if it is missing and SOURCE_FROM is empty)
+    │
+    ├── 4. Create test executable
     │   └── add_executable(${name} ${sources})
     │
-    ├── 4. Link framework external
-    │   └── apply_external_to_target(name, framework)
+    ├── 5. Check the framework (E302) and prepend it to the externals if it is missing there
     │
-    ├── 5. Link target under test
-    │   └── target_link_libraries(name PRIVATE target)
+    ├── 6. Link dependencies (E101)
+    │   └── target_link_libraries(name PRIVATE dependency)
     │
-    ├── 6. Link dependencies
+    ├── 7. Apply externals, including the framework (E010)
+    │   └── apply_external_to_target(name, external, options)
     │
-    ├── 7. Link other externals
-    │
-    ├── 8. Apply standard modules
+    ├── 8. Apply definitions, compiler options and standard modules
+    │   ├── DEFINES, TEST_TYPE_<TYPE>, COMPILE_OPTIONS
     │   ├── apply_warnings()
     │   ├── apply_compiler_options()
     │   └── setup_output_dirs()
@@ -145,7 +173,8 @@ _create_test_target(CTX)
 }
 ```
 
-doctest must be defined as an external.
+The framework must be defined in the `externals` block of the solution (otherwise E010). It may be missing from the
+`externals` of the test, the module adds it. This applies to all three frameworks.
 
 ### 5.2 Catch2
 
@@ -159,7 +188,7 @@ doctest must be defined as an external.
 
 ```json
 {
-    "framework": "gtest"
+    "framework": "googletest"
 }
 ```
 
@@ -173,6 +202,7 @@ doctest must be defined as an external.
 add_test(
     NAME ${_name}
     COMMAND ${_name}
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
 )
 ```
 
@@ -218,9 +248,11 @@ v0.16.1).
 
 | Code | Condition | Solution |
 |------|-----------|----------|
-| E001 | Source path does not exist | Check/create the path |
-| E010 | Framework external not defined | Add the external |
-| E101 | Dependency does not exist | Check the target order |
+| E010 | External not defined in the `externals` block, including the framework | Add the external |
+| E101 | Dependency does not exist | Check the name and the target order |
+| E302 | Unknown framework | Use `doctest`, `googletest` or `catch2` |
+| E305 | Source path does not exist (without `source_from`) | Check/create the path |
+| E308 | Executable from `source_from` not found | Check the name in `source_from` |
 
 ### 7.2 Warnings
 
@@ -243,6 +275,8 @@ v0.16.1).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.3** | **2026-12-26** | **CMakeCraft v0.17.0: E302 for the unknown framework (was E301), E305 for the missing source path (was E303), E308 for `source_from` (was E302) — §4.1, §7.1** |
+| **1.1.2** | **2026-12-26** | **Aligned with the code: `googletest` instead of `gtest`; §7.1 E303 instead of E001 for the missing source path, E301 and E302 added; TARGET is not read (§3.1); context keys and flow (§4.1) complete; `_check_platform_filter()` (§3.2), `WORKING_DIRECTORY` (§6.1), dependency SourceCollect.cmake, module versions (§2)** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §6.4 without E307 — no framework script needed** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: context key DISCOVER, call of `_craft_discover_tests()` (§4.1, new §6.4), dependency TestDiscover.cmake** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |

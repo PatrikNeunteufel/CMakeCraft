@@ -1,7 +1,7 @@
 # TestDiscover.cmake — Module Documentation
 
-> **Version:** 1.1.0  
-> **Date:** 2026-12-16  
+> **Version:** 1.1.1  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
 > **Based on:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [TestDiscover.md](../../../../de/guide/module/project/TestDiscover.md)  
 > **Module:** [`cmake/project/TestDiscover.cmake`](../../../../../cmake/project/TestDiscover.cmake)  
-> **Module Version:** 1.1.0  
+> **Module Version:** 1.1.1  
 > **Phase:** 13 (test cases one by one, called from phases 7 and 8)
 
 ---
@@ -82,7 +82,7 @@ No pipeline step of its own: [TestCreate.cmake](TestCreate.md) (phase 7) and [Ap
 
 | Module | Usage |
 |--------|-------|
-| Errors.cmake | `cmake_fatal` (E301) |
+| Errors.cmake | `cmake_fatal` (E302) |
 | Debug.cmake | `dbg` (ID `TESTS`, level `DBG_RARE`) |
 | [TestDiscoverList.cmake](TestDiscoverList.md) | listing the cases of catch2 and doctest; read by ctest when it starts |
 | GoogleTest (CMake module) | `gtest_discover_tests()` for `googletest` |
@@ -112,7 +112,7 @@ Flow (`TestDiscover.cmake:184-210`):
 2. Single-value properties of every case: `TIMEOUT <TIMEOUT>`, for `PARALLEL` = `FALSE` `RUN_SERIAL TRUE`, for
    catch2 `SKIP_RETURN_CODE 4` (Catch2 v3 exits with 4 when every selected case was skipped).
 3. catch2 and doctest → `_craft_discover_listed()` (§3.2); googletest → `_craft_discover_gtest()` (§3.3); otherwise
-   E301 (caught earlier in practice: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
+   E302 (caught earlier in practice: `TestCreate.cmake:250`, `AppCreate.cmake:634`).
 
 ### 3.2 _craft_discover_listed()
 
@@ -186,7 +186,7 @@ app name comes first in the labels. Schema: [Solution_Schema.md](../../reference
 
 | Code | Trigger |
 |------|---------|
-| E301 | Unknown framework (caught earlier by TestCreate or AppCreate) |
+| E302 | Unknown framework (caught earlier by TestCreate or AppCreate) |
 | E307 | v0.16.0 only (framework script not found); no longer raised since v0.16.1 |
 
 The placeholders `<Target>_NOT_BUILT` and `<Target>_NO_TESTS` are not error codes: they make the ctest run fail, not
@@ -209,5 +209,6 @@ when ctest starts.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.1** | **2026-12-26** | **CMakeCraft v0.17.0: an unknown framework reports E302 (was E301)** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.1: described anew — catch2 and doctest listed by CMakeCraft itself (TestDiscoverList.cmake, `_craft_discover_listed`), googletest via `PROPERTIES` (`_craft_discover_gtest`); names with `;`, `,`, `[`; no framework script, E307 no longer raised; `_craft_external_root`, `_craft_find_discover_script` and `_craft_discover_doctest` dropped** |
 | **1.0.0** | **2026-12-16** | **Initial (CMakeCraft v0.16.0)** |

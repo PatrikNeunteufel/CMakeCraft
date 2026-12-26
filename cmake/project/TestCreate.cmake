@@ -2,8 +2,8 @@
 # ===============================
 # Creates test targets from prepared Context
 #
-# Version: 1.1.0
-# Date:    2026-12-16
+# Version: 1.1.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -126,7 +126,7 @@ function(_create_test_target CTX)
         endif()
         
         if(NOT _exec_found)
-            cmake_fatal("E302" "source_from: Executable '${_source_from}' not found")
+            cmake_fatal("E308" "source_from: Executable '${_source_from}' not found")
         endif()
         
         set(_exec_src_dir "${CMAKE_SOURCE_DIR}/${_exec_path}")
@@ -219,7 +219,7 @@ function(_create_test_target CTX)
             dbg(${DBG_RARE} "    PCH include dir: ${_test_src_dir}/pch" ID TESTS)
         endif()
     elseif(NOT _source_from)
-        cmake_fatal("E303" "Test '${_name}': Source path does not exist: ${_path}")
+        cmake_fatal("E305" "Test '${_name}': Source path does not exist: ${_path}")
     endif()
     
     if(NOT _sources)
@@ -247,7 +247,7 @@ function(_create_test_target CTX)
     # Validate framework
     set(_valid_frameworks "doctest" "googletest" "catch2")
     if(NOT "${_framework}" IN_LIST _valid_frameworks)
-        cmake_fatal("E301" "Test '${_name}': Unknown framework '${_framework}'. Valid: ${_valid_frameworks}")
+        cmake_fatal("E302" "Test '${_name}': Unknown framework '${_framework}'. Valid: ${_valid_frameworks}")
     endif()
     
     # Ensure framework is in externals list

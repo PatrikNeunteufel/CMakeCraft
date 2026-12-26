@@ -1,7 +1,7 @@
 # ErrorCodes — Referenz
 
-> **Version:** 1.9.0  
-> **Datum:** 2026-12-18  
+> **Version:** 1.10.0  
+> **Datum:** 2026-12-26  
 > **Typ:** Reference  
 > **Status:** Stabil  
 > **Zielgruppe:** Alle Entwickler  
@@ -600,59 +600,60 @@ Die Quellen in `.externals/` bleiben.
 
 ### 3.4 E3xx — Test Errors
 
-#### E301 — Unbekanntes Test-Framework
+#### E301 — App-Test-Target ohne Framework
 
 | Aspekt | Wert |
 |--------|------|
 | **Schweregrad** | ⛔ FATAL |
-| **Seit** | v0.1.4 |
+| **Seit** | — |
 
 **Meldung:**
 ```
-[E301] Test 'MyTests': Unknown framework 'boost'. Valid: doctest;googletest;catch2
 [E301] App 'MyApp': No framework specified for test 'UnitTests'. Set tests.framework or targets[].framework
 ```
 
-**Lösung:** Gültige Frameworks: `doctest`, `googletest`, `catch2`
+Bei `tests[]` kommt der Code nicht vor: Dort ist `doctest` die Vorgabe. Bis v0.16.4 meldete E301 bei `tests[]` ein
+unbekanntes Framework (heute E302).
+
+**Lösung:** `tests.framework` für alle Test-Targets der App oder `framework` am einzelnen Target angeben.
 
 ---
 
-#### E302 — source_from Executable existiert nicht
+#### E302 — Unbekanntes Test-Framework
 
 | Aspekt | Wert |
 |--------|------|
 | **Schweregrad** | ⛔ FATAL |
-| **Seit** | v0.1.4 |
+| **Seit** | — |
 
 **Meldung:**
 ```
-[E302] source_from: Executable 'MyApp' not found
+[E302] Test 'MyTests': Unknown framework 'boost'. Valid: doctest;googletest;catch2
+[E302] App 'MyApp': Unknown framework 'boost' for test 'UnitTests'. Valid: doctest;googletest;catch2
 ```
 
-Bei Apps meldet derselbe Code ein unbekanntes Framework eines Test-Targets:
-`[E302] App 'MyApp': Unknown framework 'boost' for test 'UnitTests'. Valid: doctest;googletest;catch2`
-(`AppCreate.cmake:630`).
+Bis v0.16.4 meldete E302 bei `tests[]` eine fehlende Executable aus `source_from` (heute E308).
 
-**Lösung:** Executable-Name in `source_from` prüfen.
+**Lösung:** Gültige Frameworks: `doctest`, `googletest`, `catch2`. GoogleTest heißt `googletest`, nicht `gtest`.
 
 ---
 
-#### E303 — Test-Source-Verzeichnis nicht gefunden
+#### E303 — App-Test-Target ohne name
 
 | Aspekt | Wert |
 |--------|------|
 | **Schweregrad** | ⛔ FATAL |
-| **Seit** | v0.1.4 |
+| **Seit** | — |
 
 **Meldung:**
 ```
-[E303] Test 'MyTests': Source path does not exist: <Pfad>
+[E303] App 'MyApp': Test target [0] missing required 'name' field
 ```
 
-Bei Apps meldet derselbe Code ein Test-Target ohne `name`:
-`[E303] App 'MyApp': Test target [0] missing required 'name' field` (`AppCollect.cmake:351`).
+Ein Eintrag in `tests[]` ohne `name` meldet E001. Bis v0.16.4 meldete E303 bei `tests[]` einen fehlenden Source-Pfad
+(heute E305).
 
-**Lösung:** Pfad in Solution.json prüfen oder Verzeichnis erstellen.
+**Lösung:** `name` im Eintrag von `apps[].tests.targets[]` angeben.
 
 ---
 
@@ -672,7 +673,7 @@ Bei Apps meldet derselbe Code ein Test-Target ohne `name`:
 
 ---
 
-#### E305 — Pfad eines App-Test-Targets existiert nicht
+#### E305 — Test-Source-Pfad existiert nicht
 
 | Aspekt | Wert |
 |--------|------|
@@ -681,10 +682,12 @@ Bei Apps meldet derselbe Code ein Test-Target ohne `name`:
 
 **Meldung:**
 ```
+[E305] Test 'MyTests': Source path does not exist: <Pfad>
 [E305] App 'MyApp': Test 'UnitTests' path does not exist: <Pfad>
 ```
 
-**Lösung:** Ordner anlegen oder `path` berichtigen (Vorgabe: `tests/{type}/{name}`).
+**Lösung:** Ordner anlegen oder `path` berichtigen. Vorgabe bei `tests[]`: `projects/tests/{type}/{name}/src`, bei Apps:
+`tests/{type}/{name}` im Ordner der App.
 
 ---
 
@@ -712,6 +715,22 @@ brach das Konfigurieren ab; die Meldung nannte jeden durchsuchten Ordner.
 
 **Lösung:** Auf CMakeCraft v0.16.1 oder neuer wechseln (`cmakecraft.pin`). Siehe
 [Solution_Schema.md](Solution_Schema.md) §8.8.
+
+---
+
+#### E308 — source_from: Executable nicht gefunden
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.17.0 (vorher E302) |
+
+**Meldung:**
+```
+[E308] source_from: Executable 'MyApp' not found
+```
+
+**Lösung:** Name in `source_from` prüfen; die Executable muss in `executables[]` stehen.
 
 ---
 
@@ -1380,12 +1399,13 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | E219 | External | Cache-Verzeichnis lässt sich nicht entfernen |
 | E220 | External | Archive External: Feld `pin` fehlt |
 | E221 | External | Unterbau von FetchContent (anderer Generator) lässt sich nicht entfernen |
-| E301 | Test | Unbekanntes Test-Framework |
-| E302 | Test | source_from Executable existiert nicht |
-| E303 | Test | Test-Source-Verzeichnis nicht gefunden |
+| E301 | Test | App-Test-Target ohne Framework |
+| E302 | Test | Unbekanntes Test-Framework |
+| E303 | Test | App-Test-Target ohne name |
 | E304 | Test | App-Test-Target ohne type |
-| E305 | Test | Pfad eines App-Test-Targets existiert nicht |
+| E305 | Test | Test-Source-Pfad existiert nicht |
 | E307 | Test | `discover`: Skript des Test-Frameworks nicht gefunden (nur v0.16.0; seit v0.16.1 nicht mehr ausgelöst) |
+| E308 | Test | `source_from`: Executable nicht gefunden |
 | E400 | AppContainer | App-Definition ohne name (Sammelphase) |
 | E401 | AppContainer | name ist Pflichtfeld |
 | E402 | AppContainer | App-Pfad existiert nicht |
@@ -1464,6 +1484,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.10.0** | **2026-12-26** | **CMakeCraft v0.17.0: E301–E305 haben je eine Bedeutung, gleich für `tests[]` und App-Tests; bei `tests[]` wechseln unbekanntes Framework E301 → E302, fehlender Source-Pfad E303 → E305, `source_from` E302 → E308 (neu)** |
 | **1.9.0** | **2026-12-18** | **W305 (Unterbau von FetchContent mit anderem Generator entfernt) und E221 (er lässt sich nicht entfernen) hinzugefügt, CMakeCraft v0.16.2** |
 | **1.8.1** | **2026-12-16** | **CMakeCraft v0.16.1: E307 nicht mehr ausgelöst (`discover` braucht kein Skript eines Frameworks); Beschreibung als Stand v0.16.0, Lösung und Schnellreferenz angepasst** |
 | **1.8.0** | **2026-12-16** | **E307 (discover: Skript des Test-Frameworks nicht gefunden) hinzugefügt, CMakeCraft v0.16.0. E306 bleibt frei: die abgeschlossenen Konzepte nennen ihn für „keine Source-Dateien“** |

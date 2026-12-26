@@ -1,7 +1,7 @@
 # Testing – Benutzerhandbuch
 
-> **Version:** 1.1.1  
-> **Datum:** 2026-12-16  
+> **Version:** 1.1.2  
+> **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler  
@@ -326,7 +326,7 @@ projects/tests/{type}/{name}/src
 | `type` | string | `"unit"` | Test-Typ |
 | `framework` | string | `"doctest"` | Test-Framework |
 | `path` | string | Convention | Source-Verzeichnis |
-| `target` | string | - | Getestetes Target |
+| `target` | string | - | Getestetes Target; ohne Wirkung, gelinkt wird über `dependencies` |
 | `dependencies` | string[] | `[]` | Interne Libraries |
 | `externals` | string[] | `[]` | Externe Libraries |
 | `timeout` | int | 60 | Timeout (Sekunden) |
@@ -792,6 +792,7 @@ cmake --build ... --target help | grep -i test
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.2** | **2026-12-26** | **§7.3: `target` hat keine Wirkung, gelinkt wird über `dependencies`** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §9.7 — doctest braucht nichts mehr im External; Namen mit `;`, `,`, `[`** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: Feld `discover` (§7.3, neuer §9.7)** |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: Preset `windows-ninja-debug` gibt es nicht, ersetzt durch `windows-ninja-debug-msvc` (`CMakePresets.json`) |
