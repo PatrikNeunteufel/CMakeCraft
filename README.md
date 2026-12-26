@@ -1,99 +1,102 @@
 # CMakeCraft
 
-**Ein modulares CMake-Build-System, das seine Solution aus einer JSON-Datei baut.**
+> **German:** [README_de.md](README_de.md)
 
-Statt CMake-Code über ein Dutzend `CMakeLists.txt` zu verteilen, beschreibt ein
-Projekt in **einer** `Solution.json`, woraus es besteht — Bibliotheken,
-Programme, App-Container, Tests, Abhängigkeiten und externe Bibliotheken.
-CMakeCraft liest das und erzeugt daraus die Targets.
+**A modular CMake build system that builds its solution from a JSON file.**
 
-Die Top-Level-`CMakeLists.txt` eines Projekts schrumpft dabei auf zwei Zeilen:
+Instead of spreading CMake code across a dozen `CMakeLists.txt` files, a project
+describes in **one** `Solution.json` what it consists of — libraries,
+executables, app containers, tests, dependencies and external libraries.
+CMakeCraft reads that file and creates the targets from it.
+
+This shrinks a project's top-level `CMakeLists.txt` to three lines:
 
 ```cmake
 cmake_minimum_required(VERSION 3.26)
+project(MyProject LANGUAGES NONE)   # name/version come from Solution.json
 include("${CMAKE_CURRENT_LIST_DIR}/CMakeCraftBootstrap.cmake")
 ```
 
-> **Status:** in aktiver Entwicklung, Einzelentwickler-Projekt. Die API
-> (`Solution.json`-Schema) ist noch nicht eingefroren; Versionen sind als
-> Git-Tags markiert, damit Projekte auf einem festen Stand bleiben können.
+> **Status:** in active development, a single-developer project. The API
+> (the `Solution.json` schema) is not frozen yet; versions are marked as Git
+> tags so that projects can stay on a fixed state.
 
 ---
 
-## Wofür das gut ist
+## What It Is Good For
 
-Gewachsene Build-Systeme haben ein wiederkehrendes Muster: die Definition eines
-Targets liegt an drei Stellen, niemand weiß mehr, warum ein Include-Pfad gesetzt
-ist, und ein neues Programm anzulegen heißt, eine bestehende `CMakeLists.txt` zu
-kopieren und zu hoffen.
+Build systems that have grown over time share a recurring pattern: the
+definition of a target lives in three places, nobody remembers why an include
+path is set, and adding a new program means copying an existing `CMakeLists.txt`
+and hoping for the best.
 
-CMakeCraft dreht das um:
+CMakeCraft turns this around:
 
-- **Eine Quelle der Wahrheit.** Was nicht in `Solution.json` steht, existiert
-  nicht. Targets, Abhängigkeiten, Externals und Testläufe stehen an einer Stelle
-  und lassen sich am Stück lesen.
-- **Verständliche Fehler statt CMake-Rauschen.** Fehler haben nummerierte Codes
-  mit erklärendem Text — `E104 Source.cmake not found (mode=explicit)` statt
-  einer Fehlermeldung aus dem Generator-Innenleben.
-  Referenz: [ErrorCodes.md](docs/de/guide/references/ErrorCodes.md).
-- **Ein Weg für externe Bibliotheken**, egal woher sie kommen: lokal im
-  Projektordner, per `git clone` beim Konfigurieren, oder aus einer
-  Systeminstallation über `find_package`.
-- **Explizite Quelldatei-Listen.** Es wird bewusst nicht geglobbt: eine neue
-  Datei wird eingetragen. Dafür merkt der Build, wenn eine Datei verschwindet.
-- **Wiederverwendbar über Projekte hinweg.** Das Build-System liegt nicht im
-  Projekt, sondern wird versioniert bezogen (siehe unten).
+- **A single source of truth.** What is not in `Solution.json` does not exist.
+  Targets, dependencies, externals and test runs are in one place and can be
+  read in one go.
+- **Understandable errors instead of CMake noise.** Errors have numbered codes
+  with an explanatory text — `E104 Source.cmake not found (mode=explicit)`
+  instead of an error message from the depths of the generator.
+  Reference: [ErrorCodes.md](docs/en/guide/references/ErrorCodes.md).
+- **One way to handle external libraries**, wherever they come from: local in
+  the project folder, via `git clone` while configuring, from a system
+  installation via `find_package`, or as a prebuilt package.
+- **Explicit source file lists.** Globbing is deliberately not the default: a
+  new file is added to the list. In return, the build notices when a file
+  disappears.
+- **Reusable across projects.** The build system does not live in the project;
+  the project fetches a pinned version of it (see below).
 
-Hauptplattform ist Windows (MSVC, Clang-CL, Ninja); Linux (GCC/Clang) und macOS
-sind vorgesehen und in den Presets abgebildet, werden aber nicht regelmäßig
-durchgebaut.
+The main platform is Windows (MSVC, Clang-CL, Ninja); Linux (GCC/Clang) and
+macOS are intended and covered by the presets, but are not built regularly.
 
 ---
 
-## In ein Projekt einbinden
+## Adding It to a Project
 
-Drei Dateien in den Projekt-Root kopieren — Vorlagen liegen unter
+Copy three files into the project root — templates are in
 [`templates/consumer/`](templates/consumer/):
 
-| Datei | Zweck |
+| File | Purpose |
 |---|---|
-| `CMakeCraftBootstrap.cmake` | holt CMakeCraft in der gepinnten Version, unverändert übernehmen |
-| `cmakecraft.pin` | **die** Versionsangabe — ein Git-Tag plus Bezugsquellen |
-| `CMakeLists.txt` | die zwei Zeilen von oben |
+| `CMakeCraftBootstrap.cmake` | fetches CMakeCraft in the pinned version, use it unchanged |
+| `cmakecraft.pin` | **the** version declaration — a Git tag plus the sources to fetch from |
+| `CMakeLists.txt` | the three lines from above |
 
-`cmakecraft.pin` ist der einzige Ort, an dem die Build-System-Version steht:
+`cmakecraft.pin` is the only place that states the build system version:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.9.2")
+set(CMAKECRAFT_VERSION "v0.20.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
 
-Beim ersten Konfigurieren klont CMake diesen Tag nach
-`.externals/cmakecraft/v0.9.2/` und lädt von dort den Entry-Point
-`CMakeCraft.cmake`. Danach liegt alles im Cache und der Build ist offlinefähig.
-**Ein Versionswechsel ist eine geänderte Zeile im Pin** — kein Kopieren, kein
-Abgleichen, kein Submodule.
+On the first configure, CMake clones this tag to
+`.externals/cmakecraft/v0.20.0/` and loads the entry point `CMakeCraft.cmake`
+from there. After that everything is cached and the build works offline.
+**Changing the version means changing one line in the pin** — no copying, no
+syncing, no submodule.
 
-Wer am Build-System selbst arbeitet, umgeht Pin und Cache:
+If you work on the build system itself, bypass pin and cache:
 
 ```bash
 cmake --preset <preset> -DCMAKECRAFT_LOCAL_DIR=../CMakeCraft
 ```
 
-Dann kommt CMakeCraft direkt aus der Arbeitskopie.
+CMakeCraft then comes directly from the working copy.
 
-**Vollständige Anleitung für ein neues Projekt:**
-[docs/de/guide/userguides/Neues_Projekt_Guide.md](docs/de/guide/userguides/Neues_Projekt_Guide.md)
+**Complete guide for a new project:**
+[docs/en/guide/userguides/Neues_Projekt_Guide.md](docs/en/guide/userguides/Neues_Projekt_Guide.md)
 
 ---
 
-## So sieht eine Solution aus
+## What a Solution Looks Like
 
 ```jsonc
 {
   "schemaVersion": "1.0",
-  "solution": { "name": "MeinProjekt", "version": "0.1.0" },
+  "solution": { "name": "MyProject", "version": "0.1.0" },
   "settings": {
     "standards": { "cxx_standard": 20 },
     "sources":   { "mode": "explicit" }
@@ -111,28 +114,29 @@ Dann kommt CMakeCraft direkt aus der Arbeitskopie.
   ],
 
   "executables": [
-    { "name": "MeinTool", "path": "projects/exec/MeinTool/src",
+    { "name": "MyTool", "path": "projects/exec/MyTool/src",
       "dependencies": ["BasicLogger"], "externals": ["glfw"] }
   ]
 }
 ```
 
-Die drei Externals-Zeilen zeigen die drei Bezugswege: **lokal**, **git**,
-**System**. Dazu kommen App-Container (`apps`) — Kern-Bibliothek, Runner,
-Tests und Precompiled Header als eine Einheit — und eigenständige Test-Targets
-(`tests`) für doctest, GoogleTest und Catch2.
+The three externals lines show three ways to obtain a library: **local**,
+**git**, **system**. The fourth is a prebuilt package in a pinned version, see
+[Packages.md](docs/en/guide/references/Packages.md). On top of that there are
+app containers (`apps`) — core library, runner, tests and precompiled header as
+one unit — and standalone test targets (`tests`) for doctest, GoogleTest and
+Catch2.
 
-Alle Felder: [Solution_Schema.md](docs/de/guide/references/Solution_Schema.md) ·
-Kurzfassung: [Solution_Cheatsheet.md](docs/de/guide/cheatsheets/Solution_Cheatsheet.md)
+All fields: [Solution_Schema.md](docs/en/guide/references/Solution_Schema.md) ·
+Short version: [Solution_Cheatsheet.md](docs/en/guide/cheatsheets/Solution_Cheatsheet.md)
 
 ---
 
-## Dieses Repository ausprobieren
+## Trying Out This Repository
 
-CMakeCraft baut sich selbst — die eigene `CMakeLists.txt` ist genau die
-Dünnfassung, die auch ein Konsument schreibt, und die mitgelieferte
-`Solution.json` ist eine Demo-Solution mit Bibliothek, Programmen, App-Container
-und Tests.
+CMakeCraft builds itself — its own `CMakeLists.txt` is just as thin as the one a
+consumer writes, and the included `Solution.json` is a demo solution with
+libraries, executables, an app container and tests.
 
 ```bash
 git clone https://github.com/PatrikNeunteufel/CMakeCraft.git
@@ -142,77 +146,76 @@ git clone https://github.com/PatrikNeunteufel/CMakeCraft.git
 cmake --preset craft-selftest
 ```
 
-Das Preset konfiguriert mit `RUN_BUILD_SYSTEM_TESTS=ON` und lässt dabei die
-**Phasentests 1–9** mitlaufen: neun Prüfungen, die das Build-System an sich
-selbst durchmisst — JSON-Auswertung, Target-Erzeugung, Externals, App-Container,
-Tests. Läuft das Konfigurieren fehlerfrei durch, ist das Build-System gesund.
-Einzelne Phase: zusätzlich `-DTEST_PHASE=5`.
+The preset configures with `RUN_BUILD_SYSTEM_TESTS=ON` and runs **phase tests
+1–13** along the way: thirteen checks with which the build system examines
+itself — JSON evaluation, target creation, externals, app containers, tests,
+packages. If configuring completes without errors, the build system is healthy.
+For a single phase, add `-DTEST_PHASE=5`.
 
-> **Zwei Demo-Programme brauchen BASS.** `MinimalConsole` und `consolePlayer`
-> linken gegen die proprietäre Audio-Bibliothek BASS, die nicht mitgeliefert
-> werden darf. Das **Konfigurieren** und die Phasentests laufen ohne sie; erst
-> ein vollständiger `cmake --build` bricht ab. Wer die beiden bauen will:
-> [`externals/bass/SETUP.md`](externals/bass/SETUP.md). Wer sie nicht braucht,
-> setzt sie in `Solution.json` auf `"skip": true`.
+> **Two demo programs need BASS.** `MinimalConsole` and `consolePlayer` link
+> against the proprietary audio library BASS, which must not be redistributed
+> here. **Configuring** and the phase tests work without it; only a full
+> `cmake --build` fails. To build the two programs, see
+> [`externals/bass/SETUP.md`](externals/bass/SETUP.md) (in German). If you do
+> not need them, set them to `"skip": true` in `Solution.json`.
 
-Weitere Presets (Visual Studio, Ninja, MSVC/Clang, Linux) stehen in
-[`CMakePresets.json`](CMakePresets.json). Für lokale Pfade — Qt, vcpkg —
-`CMakeUserPresets.example.json` nach `CMakeUserPresets.json` kopieren.
-
----
-
-## Aufbau des Repositorys
-
-| Pfad | Inhalt |
-|---|---|
-| `CMakeCraft.cmake` | Entry-Point, selbst-lokalisierend — der einzige Einstieg |
-| `cmake/core/` | Fundament: Fehlercodes, Debug-Ausgabe, JSON-Auswertung, Validierung, Compiler-Optionen, Ausgabeverzeichnisse |
-| `cmake/project/` | `Solution.json` → Targets: Libraries, Executables, Apps, Tests |
-| `cmake/externals/` | Orchestrator plus die Handler `local/`, `fetched/`, `system/`; PreFetch-/PostFetch-Hooks; Include-Definitionen |
-| `cmake/buildSystemTest/` | die Phasentests 1–9 |
-| `templates/` | Kopiervorlagen: `consumer/` (Bootstrap), `App/` (App-Container), `Source_*.cmake`, `Solution.json` |
-| `projects/`, `Solution.json` | die Demo-Solution |
-| `externals/` | Local Externals der Demo-Solution (doctest, glad, Lua-Header) |
-| `docs/` | die Dokumentation |
-
-## Dokumentation
-
-Führungssprache ist **Deutsch**; `docs/en/` ist die Übersetzung und kann
-hinterherhinken.
-
-| Bereich | Für wen |
-|---|---|
-| [docs/de/guide/](docs/de/guide/) | Ich **nutze** das Build-System — Anleitungen, Referenzen, Cheatsheets, Modul-Doku |
-| [docs/de/konzepte/](docs/de/konzepte/) | Ich **ändere** das Build-System — Guidelines, Architektur-Konzepte |
-| [docs/de/autorenwerk/](docs/de/autorenwerk/) | Ich **schreibe** Code oder Doku — Blueprints und Coding-Standards, projektunabhängig |
-
-Einstiegspunkte: [Getting_Started.md](docs/de/guide/userguides/Getting_Started.md) ·
-[Neues_Projekt_Guide.md](docs/de/guide/userguides/Neues_Projekt_Guide.md) ·
-[Glossar.md](docs/de/guide/references/Glossar.md)
-
-## Mitmachen
-
-Fehlerberichte und Vorschläge sind willkommen — siehe
-[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Für alles, was über einen
-Tippfehler hinausgeht, bitte erst ein Issue: `Solution.json` ist eine
-öffentliche Schnittstelle, und Änderungen daran betreffen jedes Projekt, das
-CMakeCraft nutzt.
+More presets (Visual Studio, Ninja, MSVC/Clang, Linux) are in
+[`CMakePresets.json`](CMakePresets.json). For local paths — Qt, vcpkg — copy
+`CMakeUserPresets.example.json` to `CMakeUserPresets.json`.
 
 ---
 
-## Lizenz
+## Repository Layout
 
-CMakeCraft steht wahlweise unter **MIT** ([LICENSE-MIT](LICENSE-MIT)) oder
-**Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)) — such dir aus, was besser
-passt.
+| Path | Content |
+|---|---|
+| `CMakeCraft.cmake` | entry point, self-locating — the only way in |
+| `cmake/core/` | foundation: error codes, debug output, JSON evaluation, validation, compiler options, output directories |
+| `CMakeCraftPackage.cmake` | consumes prebuilt packages, also usable without CMakeCraft |
+| `cmake/project/` | `Solution.json` → targets: libraries, executables, apps, tests, packages, documentation target |
+| `cmake/externals/` | orchestrator plus the handlers `local/`, `fetched/`, `system/`; PreFetch/PostFetch hooks; include definitions |
+| `cmake/buildSystemTest/` | phase tests 1–13 |
+| `templates/` | templates to copy: `consumer/` (bootstrap), `App/` (app container), `Source_*.cmake`, `Solution.json` |
+| `projects/`, `Solution.json` | the demo solution |
+| `externals/` | local externals of the demo solution (doctest, glad, Lua headers, calcext; BASS as instructions only) |
+| `docs/` | the documentation |
 
-Ein Projekt, das CMakeCraft zum Bauen verwendet, wird dadurch **nicht** zu einem
-abgeleiteten Werk und muss keine dieser Lizenzen übernehmen. Ein Build-System
-erzeugt keinen Code, der in deine Binärdateien wandert.
+## Documentation
 
-Die mitgelieferte Demo-Solution enthält Fremdcode mit eigenen Bedingungen und
-verweist auf das proprietäre **BASS**, das nicht Teil dieses Repositorys ist.
-Vollständige Aufstellung: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**.
+The leading language is **German** (`docs/de/`); `docs/en/` is the translation
+and may lag behind.
 
-Sofern du nicht ausdrücklich etwas anderes erklärst, gilt jeder Beitrag, den du
-zur Aufnahme einreichst, als unter denselben beiden Lizenzen stehend.
+| Area | Who it is for |
+|---|---|
+| [docs/en/guide/](docs/en/guide/) | I **use** the build system — guides, references, cheat sheets, module docs |
+| [docs/en/konzepte/](docs/en/konzepte/) | I **change** the build system — guidelines, architecture concepts |
+| [docs/en/autorenwerk/](docs/en/autorenwerk/) | I **write** code or documentation — blueprints and coding standards, independent of any project |
+
+Starting points: [Getting_Started.md](docs/en/guide/userguides/Getting_Started.md) ·
+[Neues_Projekt_Guide.md](docs/en/guide/userguides/Neues_Projekt_Guide.md) (new project guide) ·
+[Glossar.md](docs/en/guide/references/Glossar.md) (glossary)
+
+## Contributing
+
+Bug reports and suggestions are welcome — see
+[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) (in German). For anything
+beyond a typo, please open an issue first: `Solution.json` is a public
+interface, and changes to it affect every project that uses CMakeCraft.
+
+---
+
+## License
+
+CMakeCraft is available under either **MIT** ([LICENSE-MIT](LICENSE-MIT)) or
+**Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)), at your option.
+
+A project that uses CMakeCraft to build does **not** become a derivative work
+and does not have to adopt either of these licenses. A build system does not
+generate code that ends up in your binaries.
+
+The included demo solution contains third-party code with its own terms and
+refers to the proprietary **BASS**, which is not part of this repository.
+Full list: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** (in German).
+
+Unless you explicitly state otherwise, any contribution you submit for inclusion
+is licensed under the same two licenses.
