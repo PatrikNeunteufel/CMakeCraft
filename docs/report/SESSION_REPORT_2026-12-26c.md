@@ -1,6 +1,6 @@
 # CMakeCraft_Session16_2026-12-26_fehlercodes-eindeutig
 
-> **Zeitraum:** 2026-12-26 · **Status:** abgeschlossen, Commits und Tags durch Patrik offen  
+> **Zeitraum:** 2026-12-26 · **Status:** abgeschlossen, Tag v0.20.0 gepusht (`f85df21`)  
 > **Tests am Ende:** voller Selbsttest `craft-selftest` Phasen 1–13 PASSED für v0.20.0  
 > **Basis:** `master` @ `271fa60` (v0.17.0) → v0.18.0, v0.19.0, v0.20.0
 >
@@ -63,7 +63,8 @@ Alle Vorlagen nach Option a:
   einem fehlenden Feld. Neue Listen, Objekte und Pfade deshalb in `_SOLUTION_TYPES_*` eintragen. Bei Listen und Objekten
   erzwingt das der Selbsttest, bei Pfaden (`STRING`) nicht.
 - **Drei Fassungen in einem Arbeitsbaum:** Ohne Zwischencommit mussten v0.18.0 und v0.19.0 als Patches in `out/`
-  gesichert werden. Vor der nächsten Fassung committen.
+  gesichert werden. Am Ende kam alles in einen Commit: v0.18.0 und v0.19.0 haben weder Commit noch Tag, ein Pin darauf
+  schlägt fehl; v0.20.0 enthält beide. Vor der nächsten Fassung committen.
 - **Hook-Bedarf:** Zeilenverweise in der Doku (`Datei.cmake:NN`) mussten in jeder der drei Fassungen nachgezogen werden,
   bisher mit Wegwerfskripten. Kandidat für ein Werkzeug, das Verweise nach einer Moduländerung prüft und nachzieht.
 
