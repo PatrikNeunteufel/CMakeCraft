@@ -1,7 +1,7 @@
 # Registry/Targets.cmake — External Target Registry
 
-> **Version:** 1.0.1  
-> **Datum:** 2026-11-09  
+> **Version:** 1.0.2  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5, Doc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Targets_cmake.md](../../../../../en/guide/module/externals/registry/Targets_cmake.md)  
 > **Modul:** [cmake/externals/Registry/Targets.cmake](../../../../../../cmake/externals/registry/Targets.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.0.1
 
 ---
 
@@ -165,6 +165,7 @@ _link_external_to_target(MyLibrary spdlog SCOPE PUBLIC)
 |------|--------|--------------|
 | E201 | Keine Targets | External hat keine registrierten Targets |
 | E203 | Target nicht gefunden | Primary Target existiert nicht |
+| W306 | Kein Target zum Linken | External hat beim Linken kein registriertes Target (noch nicht verarbeitet) |
 
 ---
 
@@ -180,6 +181,7 @@ _link_external_to_target(MyLibrary spdlog SCOPE PUBLIC)
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: §7 mit W306 (vorher W101, hier nicht genannt)** |
 | **1.0.1** | **2026-11-09** | **An den Code angeglichen: § 4 catch2-Hint wie in `hooks/prefetch/catch2.cmake` (`"Catch2;Catch2WithMain"`, Primär `Catch2WithMain`, Property-Name über `HOOK_EXTERNAL_NAME`)** |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |
 | 0.5.0 | 2025-12-15 | Dokumentation auf Blueprint v0.5.0 migriert |

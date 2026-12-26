@@ -1,6 +1,6 @@
 # Guidelines — CMake Build System
 
-> **Version:** 1.0.6  
+> **Version:** 1.0.8  
 > **Date:** 2026-12-26  
 > **Type:** Standard  
 > **Status:** Stable  
@@ -118,21 +118,21 @@ include_guard(GLOBAL)
 
 | Area | Prefix | Description |
 |---------|--------|--------------|
-| JSON/parsing | `E0xx` | E001-E005, E010, E012, E013 |
-| Target creation | `E1xx` | E101, E102, E104-E107 |
+| JSON/parsing | `E0xx` | E001-E007, E010, E012, E013 |
+| Target creation | `E1xx` | E101, E102, E104-E109 |
 | Externals | `E2xx` | E201-E203, E213-E216, E218-E221 |
 | Tests | `E3xx` | E301-E305, E308 |
-| AppContainer | `E4xx` | E400-E407 |
+| AppContainer | `E4xx` | E401-E407 |
 | System externals | `E5xx` | E502-E505 |
 | Deprecation | `W0xx` | — |
-| Configuration | `W1xx` | W101-W104, W109-W112 |
+| Configuration | `W1xx` | W101-W104, W109-W114 |
 | Tools/setup | `W2xx` | W201, W202 |
-| Externals | `W3xx` | W302-W305 |
-| AppContainer | `W4xx` | W401-W403 |
+| Externals | `W3xx` | W302-W306 |
+| AppContainer | `W4xx` | W401-W404 |
 | System externals | `W5xx` | W501 |
 | Self-test | `W6xx`-`W9xx` | W601, W602, W701, W801-W803, W901, W902, W999 — only in `cmake/buildSystemTest/` |
 
-The table lists the codes that the code raises with `cmake_fatal`/`cmake_warn` (`cmake/`, `CMakeCraft.cmake`; as of 2026-12-26). `cmake/core/Errors.cmake` additionally describes E103, E217, W001, W002, W105-W108 and W301, which are never raised, and marks them as such there (W001 only appears in `validate_solution_schema()`, which nothing calls). The system handler raises E504 and E505 since CMakeCraft v0.14.1 (`cmake/externals/system/Handler.cmake:91`, `:109`); E501 and W502 are dropped with it. The completed concepts also name E306, E501 and W502. E307 was raised only by CMakeCraft v0.16.0 (`discover`); since v0.16.1 it is no longer raised, the code stays reserved (`cmake/core/Errors.cmake`).
+The table lists the codes that the code raises with `cmake_fatal`/`cmake_warn` (`cmake/`, `CMakeCraft.cmake`; as of 2026-12-26). `cmake/core/Errors.cmake` additionally describes E103, E217, W001, W002, W105-W108 and W301, which are never raised, and marks them as such there (W001 only appears in `validate_solution_schema()`, which nothing calls). The system handler raises E504 and E505 since CMakeCraft v0.14.1 (`cmake/externals/system/Handler.cmake:91`, `:109`); E501 and W502 are dropped with it. The completed concepts also name E306, E501 and W502. E307 was raised only by CMakeCraft v0.16.0 (`discover`); since v0.16.1 it is no longer raised, the code stays reserved (`cmake/core/Errors.cmake`). The same goes for E400 since v0.18.0: an app without `name` always reports E401.
 
 ---
 
@@ -489,6 +489,8 @@ Check before code review:
 
 | Version | Date | Changes |
 |---------|-------|------------|
+| **1.0.8** | **2026-12-26** | **CMakeCraft v0.19.0: §3.3 with E006, E007, E108 and E109** |
+| **1.0.7** | **2026-12-26** | **CMakeCraft v0.18.0: §3.3 with W113, W114, W306 and W404, without E400; one meaning per code** |
 | **1.0.6** | **2026-12-26** | **CMakeCraft v0.17.0: §3.3 with E308 (`source_from`); E301–E305 with one meaning each for `tests[]` and app tests** |
 | **1.0.5** | **2026-12-18** | **CMakeCraft v0.16.2: §3.3 with E221 and W305 (`cmake/externals/core/Fetch.cmake`)** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: §3.3 without E307 (no longer raised, note below the table)** |

@@ -77,7 +77,7 @@ App/
 | `src/` | Implementation (.cpp) | ✅ |
 | `main/` | Entry point (main.cpp) | ❌ |
 | `pch/` | Precompiled header | — |
-| `tests/<type>/<Name>/` | One folder per test target with `Source.cmake`, `test_main.cpp` and the tests. Default for `apps[].tests.targets[].path` is `tests/{type}/{name}` (`AppCollect.cmake:373`) | — |
+| `tests/<type>/<Name>/` | One folder per test target with `Source.cmake`, `test_main.cpp` and the tests. Default for `apps[].tests.targets[].path` is `tests/{type}/{name}` (`AppCollect.cmake:380`) | — |
 
 ---
 
@@ -302,7 +302,7 @@ The build system sets automatically:
 
 | Define | Condition | Description |
 |--------|-----------|-------------|
-| `APP_WINDOWS_GUI` | Windows and `runner.type = "GUI"` or `"WINDOW"` | `main.cpp` uses `WinMain` (`AppCreate.cmake:385`) |
+| `APP_WINDOWS_GUI` | Windows and `runner.type = "GUI"` or `"WINDOW"` | `main.cpp` uses `WinMain` (`AppCreate.cmake:389`) |
 
 For `CONSOLE` the build system sets no define; `main.cpp` then uses `main`.
 

@@ -1,7 +1,7 @@
 # SourcePackage.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2026-11-07  
+> **Version:** 1.0.1  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
 > **Based on:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [SourcePackage.md](../../../../de/guide/module/project/SourcePackage.md)  
 > **Module:** [`cmake/project/SourcePackage.cmake`](../../../../../cmake/project/SourcePackage.cmake)  
-> **Module Version:** 1.0.0  
+> **Module Version:** 1.0.1  
 > **Phase:** 11 (Source Packages)
 
 ---
@@ -84,7 +84,7 @@ Creates the target `package_<name>` (not in `ALL`), plus `package/<name>/CMakeLi
 ```
 _create_source_package_target(PKG_JSON NAME)
     │
-    ├── 1. contents / config / version_file present? → E001
+    ├── 1. contents / config / version_file present? → E006
     ├── 2. library missing → W112, no target
     ├── 3. not STATIC → E106;  C++20 modules → E106
     │
@@ -122,7 +122,8 @@ _create_source_package_target(PKG_JSON NAME)
 
 | Code | Condition |
 |------|-----------|
-| E001 | `library` empty, or together with `contents`, `config` or `version_file` |
+| E001 | `library` empty |
+| E006 | `library` together with `contents`, `config` or `version_file` |
 | E106 | Library not STATIC; C++20 modules; file, include folder or PCH outside `path` and `public_headers` |
 | E106 | External not local; changes the target directly; brings a target that is not a header-only INTERFACE target; include folder outside its folder |
 | W112 | Library does not exist (skipped, other platform) — `package_<name>` is not created |
@@ -144,4 +145,5 @@ _create_source_package_target(PKG_JSON NAME)
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 for fields not allowed next to `library` (was E001)** |
 | **1.0.0** | **2026-11-07** | **Initial (CMakeCraft v0.14.0): source package of a STATIC library with generated plain CMakeLists.txt, carried-over local externals, E106** |

@@ -2,8 +2,8 @@
 # =======================================
 # External target registry - tracks targets and provides lookup
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.0.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -25,6 +25,9 @@
 #   - Handler.cmake
 #   - Orchestrator.cmake
 #   - PostFetch Hooks
+#
+# Changes v1.0.1 (CMakeCraft v0.18.0):
+#   - External without a target to link is W306 (was W101)
 
 include_guard(GLOBAL)
 
@@ -251,7 +254,7 @@ function(_link_external_to_target CONSUMER_TARGET EXT_NAME)
     _get_external_primary_target("${EXT_NAME}" _primary)
     
     if("${_primary}" STREQUAL "")
-        cmake_warn("W101" "External '${EXT_NAME}': No target to link")
+        cmake_warn("W306" "External '${EXT_NAME}': No target to link")
         return()
     endif()
     

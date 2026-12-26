@@ -2,8 +2,8 @@
 # ================================
 # Source file management for executables, libraries, and tests
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.0.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -31,6 +31,13 @@
 #   - INLINES:   .inl (inline impl)
 #   - IMPL:      .impl (PIMPL details)
 #   - MODULES:   .ixx, .cppm, .mpp (C++20, experimental)
+#
+# Changes v1.0.2 (CMakeCraft v0.19.0):
+#   - collect_files() without DIRECTORY or EXTENSIONS is E007 (was E001)
+#
+# Changes v1.0.1 (CMakeCraft v0.18.0):
+#   - An empty Source.cmake is W111 in mode explicit too (was W101)
+#   - settings.sources.mode is checked in Solution.cmake (E004)
 
 include_guard(GLOBAL)
 
@@ -70,12 +77,6 @@ function(_get_source_mode OUT_VAR)
         set(_mode "explicit")
     endif()
     
-    # Validate mode
-    if(NOT "${_mode}" MATCHES "^(explicit|glob|auto)$")
-        cmake_warn("W101" "Invalid source.mode '${_mode}', using 'explicit'")
-        set(_mode "explicit")
-    endif()
-    
     set(${OUT_VAR} "${_mode}" PARENT_SCOPE)
 endfunction()
 
@@ -102,7 +103,6 @@ endfunction()
         E104 - Source.cmake not found
     
     Warnings:
-        W101 - Source.cmake defines no files
         W109 - C++20 modules used (experimental)
     
     Example:
@@ -336,10 +336,10 @@ function(collect_files OUT_VAR)
     
     # Validation
     if(NOT ARG_DIRECTORY)
-        cmake_fatal("E001" "collect_files: DIRECTORY is mandatory")
+        cmake_fatal("E007" "collect_files: DIRECTORY is mandatory")
     endif()
     if(NOT ARG_EXTENSIONS)
-        cmake_fatal("E001" "collect_files: EXTENSIONS is mandatory")
+        cmake_fatal("E007" "collect_files: EXTENSIONS is mandatory")
     endif()
     
     # Collect files
@@ -388,9 +388,8 @@ endfunction()
         auto     - Source.cmake if present and non-empty, else GLOB
     
     Warnings:
-        W101 - Source.cmake defines no files (explicit mode only)
         W110 - GLOB fallback active
-        W111 - Source.cmake exists but is empty (auto mode, with path)
+        W111 - Source.cmake exists but defines no files (explicit, auto)
     
     Example:
         collect_sources(MyApp "${_path}" _src _hdr _ext _mod _inc)
@@ -414,7 +413,7 @@ function(collect_sources TARGET_NAME SOURCE_DIR OUT_SOURCES OUT_HEADERS OUT_EXTR
         )
         # Warn if Source.cmake defines no sources (only in explicit mode)
         if(NOT _sources)
-            cmake_warn("W101" "Source.cmake for '${TARGET_NAME}' defines no compilable files")
+            cmake_warn("W111" "Source.cmake for '${TARGET_NAME}' defines no compilable files")
         endif()
     elseif("${_mode}" STREQUAL "glob")
         # Always GLOB

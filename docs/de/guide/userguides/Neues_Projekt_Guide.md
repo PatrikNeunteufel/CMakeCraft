@@ -1,6 +1,6 @@
 # Neues Projekt mit CMakeCraft — Bedienungsanleitung
 
-> **Version:** 1.5.3  
+> **Version:** 1.5.6  
 > **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Entwurf  
@@ -102,7 +102,7 @@ In `cmakecraft.pin` die gewünschte CMakeCraft-Version (Git-Tag) eintragen — d
 **einzige** Ort, an dem die Build-System-Version steht:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.17.0")
+set(CMAKECRAFT_VERSION "v0.20.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -371,6 +371,9 @@ Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgab
 
 ## Changelog
 
+- **1.5.6** (2026-12-26): Pin-Beispiel v0.20.0
+- **1.5.5** (2026-12-26): Pin-Beispiel v0.19.0
+- **1.5.4** (2026-12-26): Pin-Beispiel v0.18.0
 - **1.5.3** (2026-12-26): Pin-Beispiel v0.17.0
 - **1.5.2** (2026-12-26): Pin-Beispiel v0.16.4; §5.1 Schritt 5 — `vendor`-Block in `win-ninja-clang`; Troubleshooting IntelliSense
 - **1.5.1** (2026-12-25): Pin-Beispiel v0.16.3; Voraussetzung VS 2026 (§2); §5.1 Schritt 5 — Generator fest in `windows-vs-base`, Wechsel der VS-Fassung; Troubleshooting dazu

@@ -1,7 +1,7 @@
 # Apps.cmake — Documentation
 
-> **Version:** 1.0.1  
-> **Date:** 2026-11-09  
+> **Version:** 1.0.2  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development  
 > **Target Audience:** Build system developers  
@@ -299,7 +299,7 @@ ctest --test-dir build -L AudioPlayer
 
 ### 8.2 Errors from Submodules
 
-Additional errors can be raised by `AppCollect` and `AppCreate` (E402-E407, W401-W403).
+Additional errors can be raised by `AppCollect` and `AppCreate` (E402-E407, W113, W114, W401-W404).
 
 ---
 
@@ -337,6 +337,7 @@ Additional errors can be raised by `AppCollect` and `AppCreate` (E402-E407, W401
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: §8.2 with W113, W114 and W404** |
 | **1.0.1** | **2026-11-09** | **Aligned with the code: test targets from `tests.targets[]` (name `{AppName}.{name}`) instead of `tests.unit`/`tests.integration`; inclusion via `${CMAKECRAFT_DIR}` in `CMakeCraft.cmake`** |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |
 | 0.5.0 | 2025-12-17 | Initial: Phase 8 app container orchestrator, skip/platform/BUILD_ONLY filters, target creation via AppCreate |

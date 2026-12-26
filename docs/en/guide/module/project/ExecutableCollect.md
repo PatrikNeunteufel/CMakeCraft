@@ -1,7 +1,7 @@
 # ExecutableCollect.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2025-12-26  
+> **Version:** 1.0.1  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [ExecutableCollect.md](../../../../de/guide/module/project/ExecutableCollect.md)  
 > **Module:** [`cmake/project/ExecutableCollect.cmake`](../../../../../cmake/project/ExecutableCollect.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.0.1
 
 ---
 
@@ -182,6 +182,7 @@ The `type` value is automatically converted to uppercase:
 | Code | Condition | Solution |
 |------|-----------|----------|
 | E001 | `name` field missing | Add a name |
+| E001 | `path` given but empty | Enter a path or leave the field out |
 
 ### 6.2 Implicit Defaults
 
@@ -202,6 +203,7 @@ Missing optional fields do not cause errors; they are filled with sensible defau
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.20.0: an empty `path` is E001** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |
 | 0.5.1 | 2025-12-18 | PCH_PATH added, implicit PCH activation documented |
 | 0.5.0 | 2025-12-15 | Migration to Blueprint v0.5.0: new header with target audience/language/English link/module link, numbered table of contents with anchors, chapter numbering |

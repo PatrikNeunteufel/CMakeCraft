@@ -1,7 +1,7 @@
 # Errors.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.2  
-> **Datum:** 2026-11-09  
+> **Version:** 1.0.5  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5, ErrorCodes v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Errors.md](../../../../en/guide/module/core/Errors.md)  
 > **Modul:** [`cmake/core/Errors.cmake`](../../../../../cmake/core/Errors.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.1.8
 
 ---
 
@@ -49,7 +49,7 @@ Alle Fehler verwenden standardisierte Codes (E0xx, W0xx, etc.) für konsistente,
 - Alle Module für Error-Handling
 - CompilerOptions.cmake (W201)
 - SourceCollect.cmake (E104, W110)
-- Validation.cmake (E001, E002)
+- Validation.cmake (E001, E012, E213, E215, E502)
 - Und viele weitere...
 
 ---
@@ -107,8 +107,7 @@ cmake_fatal(<CODE> <MESSAGE>...)
 **Mehrteilige Meldungen** (seit Modul 1.1.0, CMakeCraft v0.14.1): Alle Argumente nach `CODE`
 werden ohne Trenner zusammengefügt; so lässt sich eine lange Meldung als mehrere Zeilen in
 Anführungszeichen schreiben. Die Funktion liest dafür `ARGV1` … `ARGV<n-1>` statt `ARGN`, damit
-ein Teil mit Semikolon (etwa `path;git`) unverändert bleibt (`cmake/core/Errors.cmake:65–69`,
-`:145–152`). Bis Modul 0.1.5 kam nur der erste Teil an; betroffen waren E012, E502, E220, E503
+ein Teil mit Semikolon (etwa `path;git`) unverändert bleibt. Bis Modul 0.1.5 kam nur der erste Teil an; betroffen waren E012, E502, E220, E503
 und W501.
 
 **Rückgabe:** Keine (bricht Build ab)
@@ -146,7 +145,7 @@ cmake_warn(<CODE> <MESSAGE>...)
 | Parameter | Typ | Pflicht | Beschreibung |
 |-----------|-----|---------|--------------|
 | `CODE` | String | ✓ | Warnungscode (z.B. `W001`, `W201`) |
-| `MESSAGE...` | String(s) | ✓ | Warnungsbeschreibung; Teile wie bei `cmake_fatal()` zusammengefügt (`cmake/core/Errors.cmake:212–219`) |
+| `MESSAGE...` | String(s) | ✓ | Warnungsbeschreibung; Teile wie bei `cmake_fatal()` zusammengefügt |
 
 **Rückgabe:** Keine (gibt Warnung aus)
 
@@ -324,11 +323,10 @@ endfunction()
 ### 6.4 Katalog seit Modul 1.1.0
 
 Der Kopfkommentar der Funktionen nennt zusätzlich die Bereiche E3xx (Tests), E4xx (Apps),
-E5xx (System Externals), W4xx (Apps) und W5xx (System Externals) (`cmake/core/Errors.cmake:117–138`,
-`:199–205`). E504 und E505 löst der System-Handler seit CMakeCraft v0.14.1 aus; E501 und W502
+E5xx (System Externals), W4xx (Apps) und W5xx (System Externals). E504 und E505 löst der System-Handler seit CMakeCraft v0.14.1 aus; E501 und W502
 entfallen. Codes, die nirgends ausgelöst werden, sind dort als „currently not raised“
-gekennzeichnet: E103, E217, W001, W002, W105–W108, W301 (`Errors.cmake:97`, `:110`, `:168–171`,
-`:179–183`, `:193`).
+gekennzeichnet: E103, E217, W001, W002, W105–W108, W301. Seit Modul 1.1.6 (CMakeCraft v0.18.0) hat dort jeder W1xx- und
+W4xx-Code eine Bedeutung, seit 1.1.7 (v0.19.0) auch E001 und E002; E400 ist als nicht mehr ausgelöst vermerkt.
 
 ---
 
@@ -392,6 +390,9 @@ endfunction()
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.5** | **2026-12-26** | **CMakeCraft v0.20.0: Katalog — E004 nennt auch den falschen Typ** |
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: §6.4 — Katalog mit E006, E007, E108 und E109, E001 und E002 mit je einer Bedeutung; Codes von Validation.cmake berichtigt** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.4 — Katalog mit W113, W114, W306, W404, E004 erweitert, E400 nicht mehr ausgelöst; Zeilennummern des Katalogs entfernt, sie verschieben sich mit jedem Eintrag; Modul-Version nachgeführt** |
 | **1.0.2** | **2026-11-09** | **`cmake_fatal`/`cmake_warn` mit mehreren Meldungsteilen (`<MESSAGE>...`, Modul 1.1.0, CMakeCraft v0.14.1); §6.4 Katalog: E3xx–E5xx, W4xx, W5xx, E504/E505 ausgelöst, E501/W502 entfallen, nie ausgelöste Codes gekennzeichnet** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: E220, W112, W304 dokumentiert (Modul v0.1.4)** |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |

@@ -2,8 +2,8 @@
 # ===================================
 # External type dispatcher - detects type and routes to appropriate handler
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.0.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -36,6 +36,9 @@
 #   - LibraryCreate.cmake
 #   - TestCreate.cmake
 #   - AppCreate.cmake
+#
+# Changes v1.0.1 (CMakeCraft v0.18.0):
+#   - Fetched external not ready is W306 (was W101)
 
 include_guard(GLOBAL)
 
@@ -279,7 +282,7 @@ function(apply_external_to_target TARGET_NAME EXT_NAME EXT_OPTIONS)
         # Check if external is ready
         _is_external_ready("${EXT_NAME}" _is_ready)
         if(NOT _is_ready)
-            cmake_warn("W101" "External '${EXT_NAME}' not ready when applying to ${TARGET_NAME}")
+            cmake_warn("W306" "External '${EXT_NAME}' not ready when applying to ${TARGET_NAME}")
         endif()
         
         # Link using registry

@@ -2,8 +2,8 @@
 # =============================
 # Package pipeline - creates one target package_<name> per entry of "packages"
 #
-# Version: 1.1.0
-# Date:    2026-11-07
+# Version: 1.1.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -26,6 +26,15 @@
 #
 # Used by:
 #   - CMakeCraft.cmake (after libraries, executables and apps exist)
+#
+# Changes v1.1.2 (CMakeCraft v0.20.0):
+#   - An empty source of a contents entry is E001. Before, an empty "from"
+#     packed the whole project folder
+#
+# Changes v1.1.1 (CMakeCraft v0.19.0):
+#   - One code per cause (all were E001): folder of "from" or version_file does
+#     not exist E108, not exactly one source in a contents entry E006, library
+#     of "headers_of" without public headers E109
 
 include_guard(GLOBAL)
 
@@ -120,9 +129,12 @@ function(_create_package_target PKG_JSON)
         endforeach()
         list(LENGTH _source_keys _source_count)
         if(NOT _source_count EQUAL 1)
-            cmake_fatal("E001" "Package '${_name}', contents[${_i}]: exactly one of 'headers_of', 'binary_of', 'output_dir_of', 'from' is required")
+            cmake_fatal("E006" "Package '${_name}', contents[${_i}]: exactly one of 'headers_of', 'binary_of', 'output_dir_of', 'from' is required")
         endif()
         _json_get_string("${_item}" "${_source_keys}" _source)
+        if("${_source}" STREQUAL "")
+            cmake_fatal("E001" "Package '${_name}', contents[${_i}]: '${_source_keys}' field is empty")
+        endif()
 
         # Sources naming a target
         if(NOT _source_keys STREQUAL "from")
@@ -135,12 +147,12 @@ function(_create_package_target PKG_JSON)
         if(_source_keys STREQUAL "headers_of")
             get_target_property(_src ${_source} CRAFT_PUBLIC_HEADERS_DIR)
             if(NOT _src)
-                cmake_fatal("E001" "Package '${_name}': library '${_source}' has no public headers")
+                cmake_fatal("E109" "Package '${_name}': 'headers_of' names library '${_source}', which has no public headers (set 'public_headers' there)")
             endif()
         elseif(_source_keys STREQUAL "from")
             set(_src "${CMAKE_SOURCE_DIR}/${_source}")
             if(NOT IS_DIRECTORY "${_src}")
-                cmake_fatal("E001" "Package '${_name}': folder does not exist: ${_source}")
+                cmake_fatal("E108" "Package '${_name}': folder does not exist: ${_source}")
             endif()
         elseif(_source_keys STREQUAL "binary_of")
             set(_src "$<TARGET_FILE:${_source}>")
@@ -175,7 +187,7 @@ function(_create_package_target PKG_JSON)
     _json_get_string_or_default("${PKG_JSON}" "version_file" "" _version_file)
     if(NOT "${_version_file}" STREQUAL "")
         if(NOT EXISTS "${CMAKE_SOURCE_DIR}/${_version_file}")
-            cmake_fatal("E001" "Package '${_name}': version_file not found: ${_version_file}")
+            cmake_fatal("E108" "Package '${_name}': version_file not found: ${_version_file}")
         endif()
         set(VERSION "${_version}")
         set(_version_out "${_work_dir}/VERSION")

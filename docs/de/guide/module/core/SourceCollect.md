@@ -1,7 +1,7 @@
 # SourceCollect.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.0  
-> **Datum:** 2025-12-26  
+> **Version:** 1.0.2  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [SourceCollect.md](../../../../en/guide/module/core/SourceCollect.md)  
 > **Modul:** [`cmake/core/SourceCollect.cmake`](../../../../../cmake/core/SourceCollect.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.0.2
 
 ---
 
@@ -156,7 +156,6 @@ _collect_sources_from_cmake(<TARGET_NAME> <SOURCE_DIR>
 
 | Code | Bedingung |
 |------|-----------|
-| W101 | Keine compilable Files definiert |
 | W109 | C++20 Module verwendet |
 
 ---
@@ -174,9 +173,8 @@ _collect_sources_glob(<SOURCE_DIR>
 
 | Code | Bedingung |
 |------|-----------|
-| W101 | Source.cmake defines no files | explicit-Modus |
 | W110 | GLOB fallback active | Immer bei GLOB |
-| W111 | Source.cmake exists but is empty | auto-Modus mit Pfad |
+| W111 | Source.cmake defines no files | Modus `explicit` und `auto`, ausgelöst in `collect_sources()` |
 
 ---
 
@@ -221,8 +219,8 @@ collect_files(<OUT_VAR>
 
 | Code | Bedingung |
 |------|-----------|
-| E001 | DIRECTORY fehlt |
-| E001 | EXTENSIONS fehlt |
+| E007 | DIRECTORY fehlt |
+| E007 | EXTENSIONS fehlt |
 
 **Beispiel:**
 
@@ -247,11 +245,7 @@ _get_source_mode(<OUT_VAR>)
 
 **Rückgabe:** "explicit" (Default), "glob", oder "auto"
 
-**Warnungen:**
-
-| Code | Bedingung |
-|------|-----------|
-| W101 | Ungültiger Modus |
+Den Wert prüft [Solution.cmake](../project/Solution.md) beim Einlesen (E004, seit v0.18.0).
 
 ---
 
@@ -363,15 +357,15 @@ endfunction()
 | Code | Beschreibung | Lösung |
 |------|--------------|--------|
 | E104 | Source.cmake nicht gefunden | Source.cmake erstellen oder Modus auf `auto` ändern |
-| E001 | Pflichtfeld fehlt (collect_files) | DIRECTORY und EXTENSIONS angeben |
+| E007 | Pflichtargument fehlt (collect_files) | DIRECTORY und EXTENSIONS angeben |
 
 ### 7.2 Warnings
 
 | Code | Beschreibung | Empfehlung |
 |------|--------------|------------|
-| W101 | Keine Sources definiert | Source.cmake prüfen |
 | W109 | C++20 Module verwendet | Experimentell — nur mit CMake 3.28+ |
 | W110 | GLOB Fallback aktiv | Auf explizite Source.cmake migrieren |
+| W111 | Source.cmake ohne Quelldateien | Dateien in Source.cmake eintragen |
 
 ---
 
@@ -416,7 +410,7 @@ collect_files(_all DIRECTORY "${_dir}" ...)  # Besser: Explizit listen!
 - [ExecutableCreate.cmake](../project/ExecutableCreate.md) — Verwendet SourceCollect
 - [LibraryCreate.cmake](../project/LibraryCreate.md) — Verwendet SourceCollect
 - [Solution.cmake](../project/Solution.md) — Setzt SOLUTION_SOURCE_MODE
-- [ErrorCodes.md](../../references/ErrorCodes.md) — E104, W101, W109, W110
+- [ErrorCodes.md](../../references/ErrorCodes.md) — E104, W109, W110, W111
 
 ---
 
@@ -424,6 +418,8 @@ collect_files(_all DIRECTORY "${_dir}" ...)  # Besser: Explizit listen!
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.19.0: `collect_files()` ohne Pflichtargument ist E007 (vorher E001)** |
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.18.0: leere Source.cmake ist in jedem Modus W111 (vorher W101 bei `explicit`); den Modus prüft Solution.cmake (E004)** |
 | **1.0.0** | **2025-12-26** | **Release 1 (aus newCMake übernommen, `2e00db7`)** |
 | 0.5.1 | 2025-12-17 | collect_sources() Integration, SourceCollect.cmake Dependency |
 | 0.5.0 | 2025-12-15 | Migration auf Blueprint v0.5.0: Neuer Header mit Zielgruppe/Sprache/English-Link/Modul-Link, nummeriertes Inhaltsverzeichnis mit Ankern, Kapitel-Nummerierung |

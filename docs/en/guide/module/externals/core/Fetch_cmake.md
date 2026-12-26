@@ -1,7 +1,7 @@
 # Core/Fetch.cmake — FetchContent Wrapper with Caching
 
-> **Version:** 1.1.0  
-> **Date:** 2026-08-08  
+> **Version:** 1.1.1  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
 > **Based on:** ModuleDoc v0.5, Doc v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Fetch_cmake.md](../../../../../de/guide/module/externals/core/Fetch_cmake.md)  
 > **Module:** [cmake/externals/Core/Fetch.cmake](../../../../../../cmake/externals/core/Fetch.cmake)  
-> **Module Version:** 1.1.0
+> **Module Version:** 1.2.1
 
 ---
 
@@ -296,9 +296,9 @@ cmake -B build-ci -DEXTERNALS_OFFLINE=ON
 
 | Code | Error | Description |
 |------|-------|-------------|
-| E012 | No git URL | `git` field missing or empty |
+| E001 | Field empty | `git`, `tag`, `branch` or `commit` is empty (since v0.19.0) |
 | E202 | Fetch failed | FetchContent could not load the external |
-| E215 | No version | No tag/branch/commit given |
+| E215 | Version reference | Not exactly one of tag/branch/commit given |
 | E218 | Offline without cache | External not cached (or only incompletely), OFFLINE=ON |
 | E219 | Cache not removable | Unusable cache directory could not be removed |
 
@@ -321,5 +321,6 @@ cmake -B build-ci -DEXTERNALS_OFFLINE=ON
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.1** | **2026-12-26** | **CMakeCraft v0.19.0: empty fields are E001 (before, `git` was E012 and an empty `tag` fetched the default branch); module version brought up to date** |
 | **1.1.0** | **2026-08-08** | **Module version 1.1.0: `_is_complete_clone()` and `_purge_cache_dir()` documented; decision tree extended by the completeness check; E219/W303 added** |
 | 0.5.0 | 2025-12-15 | Documentation migrated to Blueprint v0.5.0 |

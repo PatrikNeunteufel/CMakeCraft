@@ -2,8 +2,8 @@
 # ============================
 # Project configuration loader - reads Solution.json and sets global properties
 #
-# Version: 1.1.0
-# Date:    2026-10-23
+# Version: 1.1.3
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -40,6 +40,20 @@
 #   - Libraries.cmake
 #   - Tests.cmake
 #   - Externals.cmake
+#
+# Changes v1.1.3 (CMakeCraft v0.20.0):
+#   - Types of all arrays, objects and path fields are checked here (E004,
+#     validate_solution_types)
+#
+# Changes v1.1.2 (CMakeCraft v0.19.0):
+#   - E002 only when the file does not exist; invalid JSON is E004 with the
+#     position, a missing schemaVersion E001, a wrong format E004
+#   - schemaVersion is compared as a whole: "1.0.3" was reported as an
+#     incompatible major version (E003), "1.0-beta" was accepted
+#
+# Changes v1.1.1 (CMakeCraft v0.18.0):
+#   - settings.sources.mode: an invalid value is E004. Before, SourceCollect
+#     warned with W101 and went on with mode explicit
 
 include_guard(GLOBAL)
 
@@ -70,6 +84,13 @@ endif()
 file(READ "${_solution_file}" _solution_json_raw)
 set_property(GLOBAL PROPERTY SOLUTION_JSON "${_solution_json_raw}")
 
+# LENGTH without a member parses the whole text and reads nothing
+string(JSON _solution_length ERROR_VARIABLE _solution_error LENGTH "${_solution_json_raw}")
+if(NOT "${_solution_error}" STREQUAL "NOTFOUND")
+    string(REGEX REPLACE "^failed parsing json string: " "" _solution_error "${_solution_error}")
+    cmake_fatal("E004" "Solution.json is not valid JSON: ${_solution_error}")
+endif()
+
 dbg(${DBG_OFTEN} "Solution.json loaded" ID SOLUTION)
 
 # ==============================================================================
@@ -79,7 +100,7 @@ dbg(${DBG_OFTEN} "Solution.json loaded" ID SOLUTION)
 _json_get_string("${_solution_json_raw}" "schemaVersion" _schema_version)
 
 if("${_schema_version}" STREQUAL "")
-    cmake_fatal("E002" "Solution.json: 'schemaVersion' missing or invalid JSON")
+    cmake_fatal("E001" "Solution.json: required field 'schemaVersion' missing or empty")
 endif()
 
 set_property(GLOBAL PROPERTY SOLUTION_SCHEMA_VERSION "${_schema_version}")
@@ -89,9 +110,9 @@ set_property(GLOBAL PROPERTY SOLUTION_SCHEMA_VERSION "${_schema_version}")
 # Note: Schema uses only MAJOR.MINOR (no PATCH)
 
 # Parse schema version from JSON
-string(REGEX MATCH "^([0-9]+)\\.([0-9]+)" _schema_match "${_schema_version}")
+string(REGEX MATCH "^([0-9]+)\\.([0-9]+)$" _schema_match "${_schema_version}")
 if(NOT _schema_match)
-    cmake_fatal("E002" "Solution.json: 'schemaVersion' has invalid format '${_schema_version}' (expected: MAJOR.MINOR)")
+    cmake_fatal("E004" "Solution.json: 'schemaVersion' has invalid format '${_schema_version}' (expected: MAJOR.MINOR)")
 endif()
 
 string(REGEX REPLACE "^([0-9]+)\\.([0-9]+)" "\\1" _schema_major "${_schema_version}")
@@ -110,6 +131,12 @@ elseif("${_schema_minor}" GREATER "${SOLUTION_SCHEMA_VERSION_MINOR}")
 endif()
 
 dbg(${DBG_COMMON} "Schema version: ${_schema_version}" ID SOLUTION)
+
+# ==============================================================================
+# Field Types
+# ==============================================================================
+
+validate_solution_types("${_solution_json_raw}")
 
 # ==============================================================================
 # Extract Solution Block (Metadata)
@@ -256,6 +283,9 @@ _json_has_key("${_settings_obj}" "sources" _has_sources)
 if(_has_sources)
     _json_get_object("${_settings_obj}" "sources" _sources_obj)
     _json_get_string_or_default("${_sources_obj}" "mode" "explicit" _source_mode)
+    if(NOT "${_source_mode}" MATCHES "^(explicit|glob|auto)$")
+        cmake_fatal("E004" "Solution.json: settings.sources.mode must be one of explicit, glob, auto, got '${_source_mode}'")
+    endif()
     set_property(GLOBAL PROPERTY SOLUTION_SOURCE_MODE "${_source_mode}")
     dbg(${DBG_COMMON} "Source mode: ${_source_mode}" ID SOLUTION)
 else()

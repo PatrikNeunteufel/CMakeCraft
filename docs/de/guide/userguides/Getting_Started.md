@@ -1,6 +1,6 @@
 # Erste Schritte – Benutzerhandbuch
 
-> **Version:** 1.0.8  
+> **Version:** 1.0.11  
 > **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Stabil  
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — unverändert übernehmen.
-- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.17.0")`.
+- `cmakecraft.pin` — die CMakeCraft-Version als Git-Tag, z. B. `set(CMAKECRAFT_VERSION "v0.20.0")`.
 - `CMakeLists.txt` — nur den Namen in `project(<Name> LANGUAGES NONE)` anpassen. Die Zeile ist
   Pflicht (seit v0.13.0, sonst E005); Name und Version setzt CMakeCraft aus der Solution.json.
 
@@ -799,13 +799,13 @@ Mehr Details: → [Testing UserGuide](Testing.md)
 
 **Problem:**
 ```
-[E001] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
+[E108] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
 [E104] Source.cmake not found: /path/to/MyProject/projects/exec/MyApp/src/Source.cmake
 ```
 
-**Ursache:** Das Quellverzeichnis fehlt (E001), oder ihm fehlt die `Source.cmake` mit der
+**Ursache:** Das Quellverzeichnis fehlt (E108), oder ihm fehlt die `Source.cmake` mit der
 Dateiliste (E104, Vorgabe `sources.mode = "explicit"`). Trägt die `Source.cmake` keine
-kompilierbare Datei ein, warnt das Build-System mit W101.
+kompilierbare Datei ein, warnt das Build-System mit W111 und W113.
 
 **Lösung:**
 1. Verzeichnis erstellen: `mkdir -p projects/exec/MyApp/src`
@@ -878,7 +878,7 @@ cat CMakePresets.json | python -m json.tool
 |--------|---------|--------|
 | "[E101] Dependency … does not exist" | Dependency fehlt oder steht zu spät | Zu `libraries` hinzufügen, Reihenfolge prüfen |
 | "[E104] Source.cmake not found" | Dateiliste fehlt | `Source.cmake` anlegen (§6.6) |
-| "[W101] … No source files found" / "defines no compilable files" | Dateiliste leer | Dateien in `Source.cmake` eintragen |
+| "[W113] … No source files found" / "[W111] … defines no compilable files" | Dateiliste leer | Dateien in `Source.cmake` eintragen |
 | "file not found" | Include fehlt | `dependencies` prüfen |
 | "undefined reference" | Linking-Fehler | `dependencies` oder `externals` |
 | "Preset not found" | Tippfehler | `--list-presets` |
@@ -935,6 +935,9 @@ cmake --build out/build/... --target help
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.0.11 | 2026-12-26 | CMakeCraft v0.20.0: Pin-Beispiel v0.20.0 |
+| 1.0.10 | 2026-12-26 | CMakeCraft v0.19.0: Pin-Beispiel v0.19.0; §12.2 E108 statt E001 |
+| 1.0.9 | 2026-12-26 | CMakeCraft v0.18.0: Pin-Beispiel v0.18.0; W111 und W113 statt W101 |
 | 1.0.8 | 2026-12-26 | CMakeCraft v0.17.0: Pin-Beispiel v0.17.0 |
 | 1.0.7 | 2026-12-26 | CMakeCraft v0.16.4: Pin-Beispiel v0.16.4 |
 | 1.0.6 | 2026-12-25 | CMakeCraft v0.16.3: Pin-Beispiel v0.16.3 |

@@ -2,7 +2,7 @@
 # ===============================
 # Creates test targets from prepared Context
 #
-# Version: 1.1.1
+# Version: 1.1.2
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -24,6 +24,9 @@
 #
 # Used by:
 #   - Tests.cmake
+#
+# Changes v1.1.2 (CMakeCraft v0.18.0):
+#   - No source files is W113 (was W101)
 
 include_guard(GLOBAL)
 
@@ -223,7 +226,7 @@ function(_create_test_target CTX)
     endif()
     
     if(NOT _sources)
-        cmake_warn("W101" "Test '${_name}': No source files found")
+        cmake_warn("W113" "Test '${_name}': No source files found")
     endif()
     
     # ==========================================================================

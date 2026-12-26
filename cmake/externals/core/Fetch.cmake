@@ -2,8 +2,8 @@
 # =================================
 # FetchContent wrapper with .externals/ caching
 #
-# Version: 1.2.0
-# Date:    2026-12-18
+# Version: 1.2.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -19,6 +19,10 @@
 #   - _get_external_source_dir(EXT_NAME OUT_VAR)
 #
 # Changelog:
+#   v1.2.1 (2026-12-26): An empty 'git', 'tag', 'branch' or 'commit' field is
+#                        E001. Before, an empty 'git' was E012 and an empty
+#                        tag silently fetched the default branch
+#                        (CMakeCraft v0.19.0).
 #   v1.2.0 (2026-12-18): A FetchContent sub-build configured with another
 #                        generator, platform or toolset is removed before
 #                        FetchContent runs (W305); E221 if it cannot be
@@ -92,7 +96,7 @@ function(_fetch_git_external EXT_NAME EXT_JSON)
     _json_get_string("${EXT_JSON}" "git" _git_url)
     
     if("${_git_url}" STREQUAL "")
-        cmake_fatal("E012" "External '${EXT_NAME}': No 'git' URL specified")
+        cmake_fatal("E001" "Fetched external '${EXT_NAME}': 'git' field is empty")
     endif()
     
     # ==========================================================================
@@ -380,18 +384,21 @@ function(_extract_git_ref EXT_NAME EXT_JSON OUT_REF OUT_TYPE)
     
     # Extract the reference
     if(_has_tag)
-        _json_get_string("${EXT_JSON}" "tag" _ref)
-        set(${OUT_REF} "${_ref}" PARENT_SCOPE)
-        set(${OUT_TYPE} "tag" PARENT_SCOPE)
+        set(_type "tag")
     elseif(_has_branch)
-        _json_get_string("${EXT_JSON}" "branch" _ref)
-        set(${OUT_REF} "${_ref}" PARENT_SCOPE)
-        set(${OUT_TYPE} "branch" PARENT_SCOPE)
-    elseif(_has_commit)
-        _json_get_string("${EXT_JSON}" "commit" _ref)
-        set(${OUT_REF} "${_ref}" PARENT_SCOPE)
-        set(${OUT_TYPE} "commit" PARENT_SCOPE)
+        set(_type "branch")
+    else()
+        set(_type "commit")
     endif()
+    _json_get_string("${EXT_JSON}" "${_type}" _ref)
+
+    # Empty: git would take the default branch without a word
+    if("${_ref}" STREQUAL "")
+        cmake_fatal("E001" "Fetched external '${EXT_NAME}': '${_type}' field is empty")
+    endif()
+
+    set(${OUT_REF} "${_ref}" PARENT_SCOPE)
+    set(${OUT_TYPE} "${_type}" PARENT_SCOPE)
 endfunction()
 
 # ==============================================================================

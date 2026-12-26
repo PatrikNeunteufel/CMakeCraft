@@ -1,12 +1,12 @@
 # AppCreate.cmake — Documentation
 
-> **Version:** 1.0.5  
-> **Date:** 2026-12-16  
+> **Version:** 1.0.6  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development  
 > **Target Audience:** Build system developers  
 > **Module:** [cmake/project/AppCreate.cmake](../../../../../cmake/project/AppCreate.cmake)  
-> **Module Version:** 1.1.0  
+> **Module Version:** 1.1.1  
 > **Based on:** ModuleDoc v0.5  
 > **Language:** English  
 > **German:** [AppCreate.md](../../../../de/guide/module/project/AppCreate.md)
@@ -162,7 +162,7 @@ Creates the `{AppName}.Core` STATIC library with all business logic sources.
 - `E405` — Dependency not found
 - `E010` — External not defined
 - `W401` — No include/ directory
-- `W402` — PCH header not found
+- `W114` — PCH header not found
 
 ---
 
@@ -273,7 +273,8 @@ All keys are set by [AppCollect § 5.5/5.6](AppCollect.md).
 - `E305` — Path of the test target does not exist
 - `E010` — Framework/external not defined
 - `E101` — Dependency of the test target does not exist
-- `W403` — Tests configured, but `tests/` is missing or the target has no sources
+- `W403` — Tests configured, but `tests/` is missing
+- `W113` — Test target has no sources and is skipped
 
 ---
 
@@ -307,7 +308,7 @@ Internal helper function for creating a single test target.
 **CTest registration:** The labels are the app name followed by `LABELS`. Without `DISCOVER` the function registers
 one CTest test `TARGET_NAME` with `TIMEOUT`, the labels and, for `PARALLEL` = `FALSE`, `RUN_SERIAL`; with
 `DISCOVER` it calls `_craft_discover_tests(TARGET_NAME FRAMEWORK TIMEOUT <labels> PARALLEL)` from
-[TestDiscover.cmake](TestDiscover.md) (`cmake/project/AppCreate.cmake:814-845`).
+[TestDiscover.cmake](TestDiscover.md) (`cmake/project/AppCreate.cmake:818-849`).
 
 ---
 
@@ -483,13 +484,14 @@ ctest --timeout 60
 | `E302` | Unknown test framework (valid: `doctest`, `googletest`, `catch2`) |
 | `E305` | Path of the test target does not exist |
 
-### 8.3 Warnings (W4xx)
+### 8.3 Warnings
 
 | Code | Function | Condition |
 |------|----------|-----------|
+| `W113` | `_create_app_test_target` | Test target without sources |
+| `W114` | `_create_app_core` | PCH header not found |
 | `W401` | `_create_app_core` | No include/ directory |
-| `W402` | `_create_app_core` | PCH header not found |
-| `W403` | `_create_app_tests` | Tests enabled but no sources |
+| `W403` | `_create_app_tests` | Tests configured but no tests/ directory |
 
 ---
 
@@ -555,6 +557,7 @@ int main() {
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.6** | **2026-12-26** | **CMakeCraft v0.18.0: W114 for the PCH header (was W402), W113 for the test without sources (was W403) — § 4.1, § 4.3, § 8.3** |
 | **1.0.5** | **2026-12-16** | **E307 removed from § 4.3 and § 8.2: no longer raised since CMakeCraft v0.16.1 (no framework script needed)** |
 | **1.0.4** | **2026-12-16** | **_create_app_test_target(): new parameter DISCOVER — with `tests.targets[].discover` every test case becomes its own CTest test (`_craft_discover_tests()`, TestDiscover.cmake); key TESTS_TARGET_{n}_DISCOVER (§ 4.3), E307 (§ 4.3, § 8.2) (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-11-09** | **Aligned with the code: § 8.2 E301 = no framework, E302 = unknown framework (as in § 4.3); E101 and E305 added** |

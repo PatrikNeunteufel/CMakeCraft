@@ -1,7 +1,7 @@
 # Pakete schnüren und beziehen — Referenz
 
-> **Version:** 1.2.0  
-> **Datum:** 2026-11-07  
+> **Version:** 1.2.2  
+> **Datum:** 2026-12-26  
 > **Typ:** Reference  
 > **Status:** Stabil  
 > **Zielgruppe:** Alle Entwickler  
@@ -141,7 +141,7 @@ CMakeCraft und baut die Bibliothek mit denselben Schaltern selbst, auch unter Li
 | `library` | ✅ | Name der Bibliothek (`STATIC`) |
 | `archive` | – | Name von Ordner und Archiv; `{version}` ist hier die Version **der Bibliothek**. Default: `<name>-v{version}` |
 
-`contents`, `config` und `version_file` sind zusammen mit `library` nicht erlaubt (E001): das
+`contents`, `config` und `version_file` sind zusammen mit `library` nicht erlaubt (E006): das
 Paket hängt an keiner Konfiguration, und `VERSION` schreibt CMakeCraft selbst.
 
 **Inhalt des Paketordners:**
@@ -398,7 +398,11 @@ Build-Ordner; `binary_of` nimmt die richtige.
 
 | Code | Wann | Folge |
 |------|------|-------|
-| E001 | `packages[]` ohne `name` oder `contents`; Eintrag ohne oder mit mehreren Quellen; `version_file` oder `from`-Ordner fehlt; Bibliothek ohne öffentliche Köpfe; `library` zusammen mit `contents`, `config` oder `version_file` | Abbruch |
+| E001 | `packages[]` ohne `name` oder `contents`; `library` oder die Quelle eines Eintrags leer | Abbruch |
+| E004 | `contents`, `files` oder `exclude` ist keine Liste | Abbruch |
+| E006 | Eintrag ohne oder mit mehreren Quellen; `library` zusammen mit `contents`, `config` oder `version_file` | Abbruch |
+| E108 | `version_file` oder `from`-Ordner fehlt | Abbruch |
+| E109 | `headers_of`: Bibliothek ohne öffentliche Köpfe | Abbruch |
 | E102 | Target `package_<name>` existiert schon | Abbruch |
 | E105 | `compile_options` an einer `INTERFACE`-Bibliothek | Abbruch |
 | E106 | Quellpaket nicht in einfachem CMake abbildbar (§2.5) | Abbruch |
@@ -423,6 +427,8 @@ nennen jede versuchte Quelle mit Grund.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.2.2** | **2026-12-26** | **CMakeCraft v0.20.0: E001 für eine leere Quelle, E004 für falsche Typen** |
+| **1.2.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006, E108 und E109 statt E001** |
 | **1.2.0** | **2026-11-07** | **CMakeCraft v0.14.0: Quellpaket einer Bibliothek (`library`, §2.5) mit erzeugtem `CMakeLists.txt`, `VERSION` und `SHA256SUMS`; `compile_options` für Bibliotheken (§6); E105, E106** |
 | **1.1.0** | **2026-10-09** | **CMakeCraft v0.11.0: Laufzeitdateien kopiert ein eigenes Ziel `<Exe>_deploy_<External>` bei jedem Bau, nicht mehr ein Schritt nach dem Linken (§3.2); Argument `NAME` (§5)** |
 | 1.0.0 | 2026-10-09 | Erste Fassung zu CMakeCraft v0.10.0 |

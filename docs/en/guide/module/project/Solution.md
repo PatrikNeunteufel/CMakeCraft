@@ -1,7 +1,7 @@
 # Solution.cmake — Module Documentation
 
-> **Version:** 1.0.1  
-> **Date:** 2026-11-09  
+> **Version:** 1.0.4  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5, Solution_Schema v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Solution.md](../../../../de/guide/module/project/Solution.md)  
 > **Module:** [`cmake/project/Solution.cmake`](../../../../../cmake/project/Solution.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.1.3
 
 ---
 
@@ -58,7 +58,7 @@ One JSON file defines the entire project configuration — Solution.cmake makes 
 | Errors.cmake | 0.5.0 | `cmake_fatal`, `cmake_warn` |
 | Debug.cmake | 0.5.0 | `dbg`, `dbg_init`, `enddbgblock` |
 | Json.cmake | 0.5.0 | All `_json_*` functions |
-| Validation.cmake | 0.5.0 | Schema validation (indirect) |
+| Validation.cmake | 1.1.0 | `validate_solution_types` |
 
 **Load order:** Solution.cmake must be loaded after the core modules.
 
@@ -111,12 +111,13 @@ One JSON file defines the entire project configuration — Solution.cmake makes 
 Solution.json
     │
     ├── 1. Read file
-    │   └── E002 if not found
+    │   └── E002 if not found, E004 if not valid JSON
     │
     ├── 2. Check schema version
-    │   ├── E002 if missing or not MAJOR.MINOR
+    │   ├── E001 if missing, E004 if not MAJOR.MINOR
     │   ├── E003 if MAJOR ≠ 1
     │   └── W101 / W102 if MINOR lower / higher than current
+    │   Then: types of all arrays, objects and paths → E004
     │
     ├── 3. Extract solution block
     │   ├── E001 if missing
@@ -209,15 +210,20 @@ cmake -B build -DDEBUG_DEFAULT_LEVEL=5
 | E001 | `solution` block missing | Add the block to the JSON |
 | E001 | `solution.name` missing | Add the name field |
 | E002 | Solution.json not found | Create the file in the project root |
-| E002 | `schemaVersion` missing or not in the format `MAJOR.MINOR` (`cmake/project/Solution.cmake:82`, `:94`) | Add or correct the field |
-| E003 | `schemaVersion` with a different major version (`Solution.cmake:102`) | Use schema `1.x` |
+| E001 | `schemaVersion` missing or empty (`cmake/project/Solution.cmake:103`) | Add the field |
+| E004 | Solution.json is not valid JSON | Check the line named |
+| E004 | Field of the wrong type, e.g. text instead of an array (since v0.20.0) | Correct the place named |
+| E004 | `schemaVersion` not in the format `MAJOR.MINOR` (`cmake/project/Solution.cmake:115`) | Correct the value |
+| E003 | `schemaVersion` with a different major version (`Solution.cmake:123`) | Use schema `1.x` |
+| E004 | `settings.sources.mode` is not `explicit`, `glob` or `auto` (since v0.18.0) | Correct the value |
+| E004 | `settings.msvc.parallel_compile` is not an integer ≥ 0 | Correct the value |
 
 ### 6.2 Warnings
 
 | Code | Condition | Recommendation |
 |------|-----------|----------------|
-| W101 | schemaVersion lower than the current one (`Solution.cmake:107`) | Raise the schema to the current version |
-| W102 | schemaVersion higher than the current one (`Solution.cmake:109`) | Update CMakeCraft |
+| W101 | schemaVersion lower than the current one (`Solution.cmake:128`) | Raise the schema to the current version |
+| W102 | schemaVersion higher than the current one (`Solution.cmake:130`) | Update CMakeCraft |
 
 Solution.cmake does not raise W001 (schema < 0.1); it only appears in `validate_solution_schema()`,
 which nothing calls (as of 2026-11-09, see [Validation.md §3.5](../core/Validation.md#35-validate_solution_schema)).
@@ -294,7 +300,7 @@ message(STATUS "Building ${_name} v${_version} with C++${_cxx}")
 - [Executables.cmake](Executables.md) — Uses SOLUTION_EXECUTABLES_JSON
 - [Libraries.cmake](Libraries.md) — Uses SOLUTION_LIBRARIES_JSON
 - [Externals.cmake](Externals.md) — Uses SOLUTION_EXTERNALS_JSON
-- [ErrorCodes.md](../../references/ErrorCodes.md) — E001, E002, E003, W101, W102
+- [ErrorCodes.md](../../references/ErrorCodes.md) — E001–E004, W101, W102
 
 ---
 
@@ -302,6 +308,9 @@ message(STATUS "Building ${_name} v${_version} with C++${_cxx}")
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.20.0: types of all arrays, objects and paths are checked (E004, §4.1, §6.1)** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.19.0: E002 only for the missing file; invalid JSON and format E004, missing `schemaVersion` E001** |
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: §6.1 with E004 — `sources.mode` is checked here (was warning W101 in SourceCollect)** |
 | **1.0.1** | **2026-11-09** | **Aligned with the code: schema version check with E002, E003, W101, W102 instead of W001 (§4.1, §6; W001 is never raised)** |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |
 | **0.5.0** | **2025-12-15** | **Migration to Blueprint v0.5.0: new header with target audience/language/English link/module link, numbered table of contents with anchors, chapter numbering** |

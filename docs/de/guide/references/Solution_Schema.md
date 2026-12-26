@@ -1,6 +1,6 @@
 # Solution Schema — Referenz
 
-> **Version:** 1.1.2  
+> **Version:** 1.1.5  
 > **Solution Schema Version:** 1.0  
 > **Datum:** 2026-12-26  
 > **Typ:** Reference  
@@ -57,7 +57,7 @@ Diese Referenz beschreibt das vollständige Schema der Solution.json für das CM
 
 | Block | Pflicht | Beschreibung |
 |-------|---------|--------------|
-| `schemaVersion` | ✅ | Version des JSON-Schemas (nur MAJOR.MINOR) |
+| `schemaVersion` | ✅ | Version des JSON-Schemas (nur MAJOR.MINOR, sonst E004) |
 | `solution` | ✅ | Metadaten (Name, Version, Autoren) |
 | `settings` | – | Globale Build-Einstellungen |
 | `externalsPolicy` | – | External-Verhalten |
@@ -83,6 +83,15 @@ Diese Referenz beschreibt das vollständige Schema der Solution.json für das CM
 ### Pfad-Konventionen
 
 Alle Pfade sind relativ zu `CMAKE_SOURCE_DIR` (Projekt-Root).
+
+Ohne `path` gilt bei Libraries, Executables, Tests und Apps der Vorgabepfad. Ein leerer `path` ist ein Fehler (E001);
+das Projekt-Root heißt `"."`.
+
+### Typen
+
+Listen, Objekte und Pfade müssen ihren Typ haben, sonst bricht das Konfigurieren mit E004 ab, und die Meldung nennt die
+Stelle: `libraries[1].dependencies must be an array, got string`. Eine Liste mit einem Wert ist also `["CoreLib"]`. `null`
+ist ein falscher Typ. Unbekannte Felder sind erlaubt und werden nicht gemeldet.
 
 ### Umgebungsvariablen
 
@@ -149,14 +158,14 @@ Syntax: `${VAR_NAME}` wird zu `$ENV{VAR_NAME}` expandiert.
 
 | Feld | Default | Beschreibung |
 |------|---------|--------------|
-| `library_type` | `"STATIC"` | Standard Library-Typ |
+| `library_type` | `"STATIC"` | Standard Library-Typ; ungültiger Wert: E004 |
 | `executable_type` | `"CONSOLE"` | Standard Executable-Typ |
 
 ### 4.3 sources
 
 | Feld | Default | Beschreibung |
 |------|---------|--------------|
-| `mode` | `"auto"` | Source-Collection (explicit, glob, auto) |
+| `mode` | `"explicit"` | Source-Collection (`explicit`, `glob`, `auto`); ein anderer Wert bricht seit v0.18.0 mit E004 ab |
 
 ### 4.4 msvc
 
@@ -1123,7 +1132,8 @@ Der optionale Block legt ein Bauziel für die API-Referenz an. Doxygen läuft mi
 
 | Code | Beschreibung |
 |------|--------------|
-| E001 | `doxyfile` fehlt, oder `documentation` bzw. `documentation.doxygen` ist kein Objekt |
+| E001 | `doxyfile` fehlt oder ist leer |
+| E004 | `documentation` bzw. `documentation.doxygen` ist kein Objekt (bis v0.18.0: E001) |
 | E102 | Ein Ziel mit dem Namen aus `target` gibt es schon |
 | E107 | Doxyfile nicht gefunden |
 | W202 | Doxygen nicht gefunden — das Ziel scheitert beim Bauen |
@@ -1254,10 +1264,13 @@ Der optionale Block legt ein Bauziel für die API-Referenz an. Doxygen läuft mi
 
 | Code | Beschreibung |
 |------|--------------|
+| E001 | `path`, `git`, `tag`, `branch` oder `commit` ist leer |
+| E004 | Falscher Typ eines Feldes (§2, gilt für die ganze Datei) |
 | E010 | External nicht in externals Block definiert |
-| E012 | External hat weder path, git noch system Feld |
+| E012 | External hat nicht genau eines der Felder `path`, `git`, `system`, `archive` |
 | E213 | Include.cmake für lokales External nicht gefunden |
 | E214 | Local external path existiert nicht |
+| E215 | `git`-External hat nicht genau eines von `tag`, `branch`, `commit` |
 | E216 | Explizit angegebener Hook nicht gefunden |
 | E217 | PostFetch Hook erforderlich (cmakeSupport: false) — derzeit nicht ausgelöst, gemeldet als E201 |
 | E218 | Nicht im Cache und Offline-Modus aktiv |
@@ -1308,18 +1321,19 @@ Bis v0.16.4 meldete `tests[]` ein unbekanntes Framework als E301 und einen fehle
 | Code | Bereich | Beschreibung |
 |------|---------|--------------|
 | W112 | Packages | Paket nennt ein Target, das es nicht gibt — `package_<name>` wird nicht angelegt |
+| W113 | alle Targets | Keine Quelldateien gefunden (Library, Executable, `tests[]`, App-Test) |
+| W114 | alle Targets | PCH aktiviert, aber Header nicht gefunden (Library, Executable, App) |
 | W202 | Documentation | Doxygen nicht gefunden — das Ziel `docs` scheitert beim Bauen |
 | W302 | Externals | Version weicht ab, Offline-Modus nutzt den Cache |
 | W304 | Externals | Archive external nicht verfügbar — Targets bauen ohne es |
 | W401 | App-Container | App hat kein `include/` Verzeichnis |
-| W402 | App-Container | PCH aktiviert aber Header nicht gefunden |
 | W402 | App-Tests | Test mit seriellem Typ hat `parallel: true` gesetzt |
-| W403 | App-Container | Tests-Verzeichnis existiert aber keine Sources |
+| W403 | App-Tests | `tests.targets` gesetzt, aber kein `tests/` Verzeichnis |
+| W404 | App-Tests | `tests.targets` ist leer |
 | **W501** | **System Externals** | **Backup-Pfad verwendet (nicht empfohlen)** |
 
-**Hinweis zu W402:** Der Code W402 wird in zwei Kontexten verwendet:
-- Bei PCH: Warnung wenn `pch.enabled: true` aber `pch/{header}` nicht gefunden
-- Bei Tests: Warnung wenn `parallel: true` für Typen wie `performance`, `system`, `fuzz`, `security`, `ui` gesetzt wird
+**Hinweis zu W402:** Serielle Typen sind `performance`, `system`, `fuzz`, `security` und `ui`. Bis v0.17.0 meldete W402
+auch den fehlenden PCH-Header einer App (jetzt W114).
 
 ---
 
@@ -1337,6 +1351,9 @@ Bis v0.16.4 meldete `tests[]` ein unbekanntes Framework als E301 und einen fehle
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.5** | **2026-12-26** | **CMakeCraft v0.20.0: §2 mit den Typen (E004) und dem leeren `path` (E001)** |
+| **1.1.4** | **2026-12-26** | **CMakeCraft v0.19.0: §10 und §13.1 — E004 für den Typ von `documentation`, E001 für leere Felder eines Externals, E012 und E215 als „nicht genau eines“; `schemaVersion` wird als Ganzes geprüft** |
+| **1.1.3** | **2026-12-26** | **CMakeCraft v0.18.0: §13.5 mit W113, W114 und W404, W402 und W403 mit je einer Bedeutung; §4.2/§4.3 E004 bei ungültigem `library_type` bzw. `mode`. Berichtigt: Vorgabe von `sources.mode` ist `explicit`, nicht `auto` (`cmake/project/Solution.cmake`)** |
 | **1.1.2** | **2026-12-26** | **CMakeCraft v0.17.0: §13.2 mit den Codes E302, E305, E308 (gleich wie bei App-Tests, §13.4); §8.3 `target` hat keine Wirkung** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: §8.8 — Namen mit `;`, `,`, `[` behalten Labels und `timeout`; das External braucht kein Skript des Frameworks mehr (catch2 und doctest listet CMakeCraft selbst); E307 in §13.2/§13.4 als nicht mehr ausgelöst** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: Feld `discover` für tests[] (§8.3, neuer §8.8) und apps[].tests.targets[] (§9.8) — jeder Testfall ein eigener CTest-Test, E307. Berichtigt: §13.4 nannte E306 (keine Source-Dateien), das der Code nicht auslöst; ein App-Test-Target ohne Sources meldet W403 (`cmake/project/AppCreate.cmake:710`)** |

@@ -2,8 +2,8 @@
 # =====================================
 # Creates executable targets from prepared Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.0.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -22,6 +22,12 @@
 #
 # Used by:
 #   - Executables.cmake
+#
+# Changes v1.0.2 (CMakeCraft v0.19.0):
+#   - Source path does not exist is E108 (was E001)
+#
+# Changes v1.0.1 (CMakeCraft v0.18.0):
+#   - No source files is W113, PCH header not found is W114 (both were W101)
 
 include_guard(GLOBAL)
 
@@ -78,7 +84,7 @@ function(_create_executable_target CTX)
     set(_src_dir "${CMAKE_SOURCE_DIR}/${_path}")
     
     if(NOT EXISTS "${_src_dir}")
-        cmake_fatal("E001" "Executable '${_name}': Source path does not exist: ${_path}")
+        cmake_fatal("E108" "Executable '${_name}': Source path does not exist: ${_path}")
     endif()
     
     # --------------------------------------------------------------------------
@@ -116,7 +122,7 @@ function(_create_executable_target CTX)
     )
     
     if(NOT _sources)
-        cmake_warn("W101" "Executable '${_name}': No source files found in ${_path}")
+        cmake_warn("W113" "Executable '${_name}': No source files found in ${_path}")
     endif()
     
     target_sources(${_name} PRIVATE ${_sources} ${_headers} ${_extras} ${_modules})
@@ -171,7 +177,7 @@ function(_create_executable_target CTX)
             target_precompile_headers(${_name} PRIVATE "${_pch_found_path}")
             dbg(${DBG_RARE} "    PCH: ${_pch_found_path}" ID EXECUTABLES)
         else()
-            cmake_warn("W101" "Executable '${_name}': PCH enabled but '${_pch_header}' not found in pch/, src/, or root")
+            cmake_warn("W114" "Executable '${_name}': PCH enabled but '${_pch_header}' not found in pch/, src/, or root")
         endif()
     endif()
     

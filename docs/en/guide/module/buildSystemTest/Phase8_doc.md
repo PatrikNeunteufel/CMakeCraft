@@ -1,7 +1,7 @@
 # phase8.cmake — Module Documentation
 
-> **Version:** 1.0.0  
-> **Date:** 2026-11-09  
+> **Version:** 1.0.1  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Path:** `cmake/buildSystemTest/phase8.cmake`  
 > **Status:** Stable  
@@ -108,7 +108,7 @@ Checks whether `projects/apps/` exists, counts the app folders and reports for t
 
 ### 2.9 Test 8 — Error Code Range
 
-Only prints the ranges: app container errors `E401`–`E407`, warnings `W401`–`W403` (defined in ErrorCodes.md). No check.
+Only prints the ranges: app container errors `E401`–`E407`, warnings `W401`–`W404` (defined in ErrorCodes.md). No check.
 
 ### 2.10 Test 9 — CTest Integration of the App Tests (only `BUILD_TESTS=ON`)
 
@@ -148,4 +148,5 @@ The flag is also set with status `WARNING`; only an abort in test 2b prevents it
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.18.0: §2.9 range up to `W404`** |
 | **1.0.0** | **2026-11-09** | **First version, written from the code `phase8.cmake` (module 1.0.0)** |

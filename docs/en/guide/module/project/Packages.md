@@ -1,7 +1,7 @@
 # Packages.cmake — Module Documentation
 
-> **Version:** 1.1.0  
-> **Date:** 2026-11-07  
+> **Version:** 1.1.2  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
 > **Based on:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Packages.md](../../../../de/guide/module/project/Packages.md)  
 > **Module:** [`cmake/project/Packages.cmake`](../../../../../cmake/project/Packages.cmake)  
-> **Module Version:** 1.1.0  
+> **Module Version:** 1.1.2  
 > **Phase:** 10 (Packages)
 
 ---
@@ -172,15 +172,15 @@ _create_package_target(PKG_JSON)
     ├── 2. read archive (replace {version}), config
     │
     ├── 3. walk contents                     → E001 if missing or empty
-    │   ├── exactly one source?              → E001 otherwise
+    │   ├── exactly one source?              → E006 otherwise, E001 if empty
     │   ├── source names a target that does not exist
     │   │       → W112, the package is NOT created (return)
-    │   ├── headers_of without public headers → E001
-    │   ├── from: folder does not exist       → E001
+    │   ├── headers_of without public headers → E109
+    │   ├── from: folder does not exist       → E108
     │   ├── binary_of / output_dir_of → remember dependency on the target
     │   └── manifest lines CRAFT_PKG_ITEM_<i>_{KIND,TO,SRC,FILES,EXCLUDE}
     │
-    ├── 4. version_file (if given)           → E001 if not found
+    ├── 4. version_file (if given)           → E108 if not found
     │   └── configure_file(... @ONLY) → <build>/package/<name>/VERSION
     │
     ├── 5. write the manifest (file(GENERATE))
@@ -216,10 +216,11 @@ Generator expressions in the manifest are resolved at generate time.
 |------|-----------|
 | E001 | `name` missing |
 | E001 | `contents` missing or empty |
-| E001 | A `contents` entry does not have exactly one of the sources `headers_of`, `binary_of`, `output_dir_of`, `from` |
-| E001 | `headers_of`: the library has no public headers |
-| E001 | `from`: folder does not exist |
-| E001 | `version_file` not found |
+| E001 | Source of an entry (`headers_of`, `binary_of`, `output_dir_of`, `from`) is empty |
+| E006 | A `contents` entry does not have exactly one of the sources `headers_of`, `binary_of`, `output_dir_of`, `from` |
+| E109 | `headers_of`: the library has no public headers |
+| E108 | `from`: folder does not exist |
+| E108 | `version_file` not found |
 | E102 | Target `package_<name>` already exists |
 
 ### 6.2 Warnings
@@ -257,5 +258,7 @@ Build-time errors: see [PackageBuild.cmake](PackageBuild.md).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.2** | **2026-12-26** | **CMakeCraft v0.20.0: an empty source of an entry is E001** |
+| **1.1.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 (source of an entry), E108 (folder, `version_file`) and E109 (`headers_of`) instead of E001** |
 | **1.1.0** | **2026-11-07** | **CMakeCraft v0.14.0: entries with `library` go to SourcePackage.cmake** |
 | 1.0.0 | 2026-10-09 | Initial (CMakeCraft v0.10.0): block `packages`, target `package_<name>` |

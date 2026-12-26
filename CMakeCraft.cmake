@@ -3,7 +3,7 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.17.0
+# Version:      0.20.0
 # Date:         2026-12-26
 #
 # Description:
@@ -29,6 +29,40 @@
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.20.0 (2026-12-26): Solution.json: every array, object and path field is
+#                        checked for its type (E004, names the place:
+#                        libraries[1].dependencies must be an array, got
+#                        string). Before, a wrong type counted as "not there":
+#                        "dependencies": "CoreLib" dropped the dependency
+#                        without a message. null is a wrong type.
+#                        Behavior: "path" given but empty aborts with E001 for
+#                        libraries, executables, tests and apps (before: the
+#                        whole project folder, for apps the default), as does
+#                        an empty "from", "headers_of", "binary_of" or
+#                        "output_dir_of" of a package. The project root is ".".
+#   v0.19.0 (2026-12-26): E001 and E002 have one meaning each. E001 required
+#                        field missing or empty, E002 no Solution.json. New:
+#                        E006 field combination not allowed, E007 function
+#                        called without a mandatory argument, E108 path does
+#                        not exist (library, executable, package), E109
+#                        headers_of a library without public headers (all were
+#                        E001). Invalid JSON and a wrong schemaVersion format
+#                        are E004 (were E002). E012 and E215 stay: not exactly
+#                        one source field / version reference.
+#                        Behavior: schemaVersion must be MAJOR.MINOR as a whole
+#                        ("1.0-beta" was accepted); an empty tag, branch or
+#                        commit aborts (an empty tag fetched the default
+#                        branch). Phase 7 checks every code.
+#   v0.18.0 (2026-12-26): One code per cause for the remaining codes, the
+#                        same for every kind of target. New: W113 no source
+#                        files (was W101, W403), W114 PCH header not found
+#                        (was W101, W402), W306 fetched external not ready
+#                        (was W101), W404 tests.targets empty (was W401).
+#                        An empty Source.cmake is always W111. Invalid library
+#                        type E003 -> E004, app without name always E401.
+#                        Behavior: an invalid settings.sources.mode aborts
+#                        with E004 (before: W101, went on with explicit).
+#                        Phase 7 checks every code.
 #   v0.17.0 (2026-12-26): One error code per cause for tests. Before, E301,
 #                        E302 and E303 meant one thing for tests[] and another
 #                        for app tests. The app numbers now apply to both.

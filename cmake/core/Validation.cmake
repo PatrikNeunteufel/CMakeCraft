@@ -2,8 +2,8 @@
 # ============================
 # JSON schema validation for Solution.json and Externals
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.1.0
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -17,6 +17,8 @@
 #   - validate_fetched_external()       - Check tag/branch/commit
 #   - validate_local_external()         - Include.cmake exists
 #   - validate_solution_schema()        - Check schema version
+#   - validate_solution_types()         - Types of arrays, objects and paths
+#   - _json_get_path_or_default()       - Read an optional path field
 #   - validate_local_external_include() - Best practice checks
 #
 # Phase 9 Changes:
@@ -27,6 +29,14 @@
 #   - Solution.cmake
 #   - Orchestrator.cmake
 #   - system/Handler.cmake
+#   - LibraryCollect.cmake, ExecutableCollect.cmake, TestCollect.cmake,
+#     AppCollect.cmake
+#
+# Changes v1.1.0 (CMakeCraft v0.20.0):
+#   - validate_solution_types(): every array, object and path field of
+#     Solution.json must have its type (E004). Before, a wrong type read as
+#     "not there": "dependencies": "CoreLib" dropped the dependency
+#   - _json_get_path_or_default(): a path given but empty is E001
 
 include_guard(GLOBAL)
 
@@ -193,6 +203,182 @@ function(validate_local_external EXT_NAME EXT_JSON)
     if(NOT EXISTS "${_full_path}")
         cmake_fatal("E213" "Local external '${EXT_NAME}': Include.cmake not found at ${_full_path}")
     endif()
+endfunction()
+
+# ============================================================================
+# validate_solution_types - Types of arrays, objects and paths
+# ============================================================================
+# One table per kind of object, "<key>:<type>[:<table of the content>]".
+#   ARRAY, OBJECT, STRING - JSON type; OBJECT may name a table
+#   LIST                  - array of objects, each checked against the table
+#   MAP                   - object with free keys, every value is an object
+# Alternatives are separated by "|". Add every new array, object or path field
+# here; selftest phase 7 compares the tables with what the modules read.
+
+set(_SOLUTION_TYPES_root
+    "solution:OBJECT:solution" "settings:OBJECT:settings"
+    "documentation:OBJECT:documentation" "externalsPolicy:OBJECT"
+    "externals:MAP:external" "libraries:LIST:library"
+    "executables:LIST:executable" "tests:LIST:test" "apps:LIST:app"
+    "packages:LIST:package")
+set(_SOLUTION_TYPES_solution "version:STRING|OBJECT" "authors:ARRAY")
+set(_SOLUTION_TYPES_settings
+    "standards:OBJECT" "defaults:OBJECT" "sources:OBJECT" "msvc:OBJECT")
+set(_SOLUTION_TYPES_documentation "doxygen:OBJECT:doxygen")
+set(_SOLUTION_TYPES_doxygen "doxyfile:STRING")
+set(_SOLUTION_TYPES_external
+    "path:STRING" "include:STRING" "hooks:OBJECT" "platforms:ARRAY"
+    "components:ARRAY" "hints:ARRAY" "include_dirs:ARRAY"
+    "runtime:OBJECT:runtime")
+set(_SOLUTION_TYPES_runtime "files:ARRAY" "dirs:ARRAY")
+set(_SOLUTION_TYPES_library
+    "path:STRING" "public_headers:STRING" "dependencies:ARRAY"
+    "externals:ARRAY" "external_options:MAP" "defines:ARRAY"
+    "compile_options:ARRAY" "pch:OBJECT:pch")
+set(_SOLUTION_TYPES_executable
+    "path:STRING" "dependencies:ARRAY" "externals:ARRAY"
+    "external_options:MAP" "platforms:ARRAY" "defines:ARRAY"
+    "compile_options:ARRAY" "link_options:ARRAY" "pch:OBJECT:pch")
+set(_SOLUTION_TYPES_test
+    "path:STRING" "dependencies:ARRAY" "externals:ARRAY"
+    "external_options:MAP" "labels:ARRAY" "platforms:ARRAY" "defines:ARRAY"
+    "compile_options:ARRAY" "exclude_sources:ARRAY")
+set(_SOLUTION_TYPES_app
+    "path:STRING" "platforms:ARRAY" "core:OBJECT:app_part"
+    "runner:OBJECT:app_part" "pch:OBJECT:pch" "tests:OBJECT:app_tests")
+set(_SOLUTION_TYPES_app_part
+    "dependencies:ARRAY" "externals:ARRAY" "external_options:MAP")
+set(_SOLUTION_TYPES_app_tests "targets:LIST:app_test")
+set(_SOLUTION_TYPES_app_test
+    "path:STRING" "labels:ARRAY" "dependencies:ARRAY" "externals:ARRAY"
+    "external_options:MAP" "compile_options:ARRAY")
+set(_SOLUTION_TYPES_pch "path:STRING")
+set(_SOLUTION_TYPES_package "contents:LIST:content" "version_file:STRING")
+set(_SOLUTION_TYPES_content
+    "from:STRING" "headers_of:STRING" "binary_of:STRING"
+    "output_dir_of:STRING" "files:ARRAY" "exclude:ARRAY")
+
+#[[
+    validate_solution_types(SOLUTION_JSON)
+
+    Checks the type of every array, object and path field. The helpers of
+    Json.cmake return "nothing there" for a wrong type, so without this check
+    the field would be dropped without a message.
+
+    Parameters:
+        SOLUTION_JSON - Mandatory: JSON string of the whole Solution.json
+
+    Errors:
+        E004 - wrong type, null included; names the place in the file:
+               libraries[1].dependencies must be an array, got string
+
+    Example:
+        validate_solution_types("${_solution_json_raw}")
+]]
+function(validate_solution_types SOLUTION_JSON)
+    _validate_object_types("${SOLUTION_JSON}" "" root)
+endfunction()
+
+# WHERE: place of the object in the file with a trailing ".", or empty
+function(_validate_object_types JSON_STRING WHERE TABLE)
+    foreach(_spec IN LISTS _SOLUTION_TYPES_${TABLE})
+        string(REPLACE ":" ";" _spec "${_spec}")
+        list(GET _spec 0 _key)
+        list(GET _spec 1 _kind)
+        set(_child "")
+        list(LENGTH _spec _spec_length)
+        if(_spec_length GREATER 2)
+            list(GET _spec 2 _child)
+        endif()
+
+        _json_get_type("${JSON_STRING}" "${_key}" _type)
+        if("${_type}" STREQUAL "")
+            continue()
+        endif()
+
+        string(REPLACE "LIST" "ARRAY" _allowed "${_kind}")
+        string(REPLACE "MAP" "OBJECT" _allowed "${_allowed}")
+        _require_type("${WHERE}${_key}" "${_type}" "${_allowed}")
+
+        if("${_kind}" MATCHES "^(LIST|MAP)$")
+            _validate_entry_types("${JSON_STRING}" "${_key}" "${WHERE}${_key}" ${_kind} "${_child}")
+        elseif(NOT "${_child}" STREQUAL "")
+            _json_get_object("${JSON_STRING}" "${_key}" _object)
+            _validate_object_types("${_object}" "${WHERE}${_key}." ${_child})
+        endif()
+    endforeach()
+endfunction()
+
+# Entries of a LIST or MAP; TABLE may be empty
+function(_validate_entry_types JSON_STRING KEY WHERE KIND TABLE)
+    string(JSON _count LENGTH "${JSON_STRING}" "${KEY}")
+    if(_count EQUAL 0)
+        return()
+    endif()
+    math(EXPR _last "${_count} - 1")
+    foreach(_index RANGE 0 ${_last})
+        if("${KIND}" STREQUAL "MAP")
+            string(JSON _entry MEMBER "${JSON_STRING}" "${KEY}" ${_index})
+            set(_place "${WHERE}.${_entry}")
+        else()
+            set(_entry ${_index})
+            set(_place "${WHERE}[${_index}]")
+        endif()
+        string(JSON _type TYPE "${JSON_STRING}" "${KEY}" "${_entry}")
+        _require_type("${_place}" "${_type}" "OBJECT")
+        if(NOT "${TABLE}" STREQUAL "")
+            string(JSON _object GET "${JSON_STRING}" "${KEY}" "${_entry}")
+            _validate_object_types("${_object}" "${_place}." ${TABLE})
+        endif()
+    endforeach()
+endfunction()
+
+# ALLOWED: JSON types separated by "|"
+function(_require_type PLACE TYPE ALLOWED)
+    if("${TYPE}" MATCHES "^(${ALLOWED})$")
+        return()
+    endif()
+    string(REPLACE "|" " or " _wanted "${ALLOWED}")
+    string(REPLACE "ARRAY" "an array" _wanted "${_wanted}")
+    string(REPLACE "OBJECT" "an object" _wanted "${_wanted}")
+    string(REPLACE "STRING" "a string" _wanted "${_wanted}")
+    string(TOLOWER "${TYPE}" _got)
+    cmake_fatal("E004" "Solution.json: ${PLACE} must be ${_wanted}, got ${_got}")
+endfunction()
+
+# ============================================================================
+# _json_get_path_or_default - Read an optional path field
+# ============================================================================
+#[[
+    _json_get_path_or_default(JSON_STRING DEFAULT ENTITY OUT_VAR)
+
+    Reads the field "path"; without the field, DEFAULT applies. A path given
+    but empty is an error: it would stand for the whole project folder ("."
+    says that on purpose).
+
+    Parameters:
+        JSON_STRING - Mandatory: JSON object as string
+        DEFAULT     - Mandatory: path by convention
+        ENTITY      - Mandatory: name for the message (e.g. "Library 'Core'")
+        OUT_VAR     - Mandatory: output variable
+
+    Errors:
+        E001 - the field is there but empty
+
+    Example:
+        _json_get_path_or_default("${LIB_JSON}" "projects/libs/Core/src" "Library 'Core'" _path)
+]]
+function(_json_get_path_or_default JSON_STRING DEFAULT ENTITY OUT_VAR)
+    _json_has_key("${JSON_STRING}" "path" _has_path)
+    if(NOT _has_path)
+        set(${OUT_VAR} "${DEFAULT}" PARENT_SCOPE)
+        return()
+    endif()
+    _json_get_string("${JSON_STRING}" "path" _path)
+    if("${_path}" STREQUAL "")
+        cmake_fatal("E001" "${ENTITY}: 'path' field is empty")
+    endif()
+    set(${OUT_VAR} "${_path}" PARENT_SCOPE)
 endfunction()
 
 # ============================================================================

@@ -1,6 +1,6 @@
 # Guidelines — CMake Build-System
 
-> **Version:** 1.0.6  
+> **Version:** 1.0.8  
 > **Datum:** 2026-12-26  
 > **Typ:** Standard  
 > **Status:** Stabil  
@@ -118,21 +118,21 @@ include_guard(GLOBAL)
 
 | Bereich | Prefix | Beschreibung |
 |---------|--------|--------------|
-| JSON/Parsing | `E0xx` | E001-E005, E010, E012, E013 |
-| Target-Erstellung | `E1xx` | E101, E102, E104-E107 |
+| JSON/Parsing | `E0xx` | E001-E007, E010, E012, E013 |
+| Target-Erstellung | `E1xx` | E101, E102, E104-E109 |
 | Externals | `E2xx` | E201-E203, E213-E216, E218-E221 |
 | Tests | `E3xx` | E301-E305, E308 |
-| AppContainer | `E4xx` | E400-E407 |
+| AppContainer | `E4xx` | E401-E407 |
 | System-Externals | `E5xx` | E502-E505 |
 | Deprecation | `W0xx` | — |
-| Konfiguration | `W1xx` | W101-W104, W109-W112 |
+| Konfiguration | `W1xx` | W101-W104, W109-W114 |
 | Tools/Setup | `W2xx` | W201, W202 |
-| Externals | `W3xx` | W302-W305 |
-| AppContainer | `W4xx` | W401-W403 |
+| Externals | `W3xx` | W302-W306 |
+| AppContainer | `W4xx` | W401-W404 |
 | System-Externals | `W5xx` | W501 |
 | Selbsttest | `W6xx`-`W9xx` | W601, W602, W701, W801-W803, W901, W902, W999 — nur in `cmake/buildSystemTest/` |
 
-Die Tabelle nennt die Codes, die der Code mit `cmake_fatal`/`cmake_warn` auslöst (`cmake/`, `CMakeCraft.cmake`; Stand 2026-12-26). `cmake/core/Errors.cmake` beschreibt zusätzlich E103, E217, W001, W002, W105-W108 und W301, die nirgends ausgelöst werden, und kennzeichnet sie dort so (W001 steht nur in `validate_solution_schema()`, das niemand aufruft). E504 und E505 löst der System-Handler seit CMakeCraft v0.14.1 aus (`cmake/externals/system/Handler.cmake:91`, `:109`); E501 und W502 entfallen damit. Die abgeschlossenen Konzepte nennen außerdem E306, E501 und W502. E307 löste nur CMakeCraft v0.16.0 aus (`discover`); seit v0.16.1 wird er nicht mehr ausgelöst, der Code bleibt belegt (`cmake/core/Errors.cmake`).
+Die Tabelle nennt die Codes, die der Code mit `cmake_fatal`/`cmake_warn` auslöst (`cmake/`, `CMakeCraft.cmake`; Stand 2026-12-26). `cmake/core/Errors.cmake` beschreibt zusätzlich E103, E217, W001, W002, W105-W108 und W301, die nirgends ausgelöst werden, und kennzeichnet sie dort so (W001 steht nur in `validate_solution_schema()`, das niemand aufruft). E504 und E505 löst der System-Handler seit CMakeCraft v0.14.1 aus (`cmake/externals/system/Handler.cmake:91`, `:109`); E501 und W502 entfallen damit. Die abgeschlossenen Konzepte nennen außerdem E306, E501 und W502. E307 löste nur CMakeCraft v0.16.0 aus (`discover`); seit v0.16.1 wird er nicht mehr ausgelöst, der Code bleibt belegt (`cmake/core/Errors.cmake`). Ebenso E400 seit v0.18.0: eine App ohne `name` meldet immer E401.
 
 ---
 
@@ -489,6 +489,8 @@ Vor Code Review prüfen:
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.8** | **2026-12-26** | **CMakeCraft v0.19.0: §3.3 mit E006, E007, E108 und E109** |
+| **1.0.7** | **2026-12-26** | **CMakeCraft v0.18.0: §3.3 mit W113, W114, W306 und W404, ohne E400; je Code eine Bedeutung** |
 | **1.0.6** | **2026-12-26** | **CMakeCraft v0.17.0: §3.3 mit E308 (`source_from`); E301–E305 mit je einer Bedeutung für `tests[]` und App-Tests** |
 | **1.0.5** | **2026-12-18** | **CMakeCraft v0.16.2: §3.3 mit E221 und W305 (`cmake/externals/core/Fetch.cmake`)** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: §3.3 ohne E307 (nicht mehr ausgelöst, Hinweis unter der Tabelle)** |

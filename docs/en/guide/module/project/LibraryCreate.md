@@ -1,7 +1,7 @@
 # LibraryCreate.cmake — Module Documentation
 
-> **Version:** 1.0.2  
-> **Date:** 2026-11-07  
+> **Version:** 1.0.4  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [LibraryCreate.md](../../../../de/guide/module/project/LibraryCreate.md)  
 > **Module:** [`cmake/project/LibraryCreate.cmake`](../../../../../cmake/project/LibraryCreate.cmake)  
-> **Module Version:** 1.1.0
+> **Module Version:** 1.1.2
 
 ---
 
@@ -139,7 +139,7 @@ _create_library_target(CTX)
     │   └── No → Continue with STATIC/SHARED
     │
     ├── 3. Validate source directory
-    │   └── E001 if it does not exist
+    │   └── E108 if it does not exist
     │
     ├── 4. Create target (STATIC/SHARED)
     │
@@ -240,7 +240,7 @@ link options, source and PCH properties, each also `INTERFACE_*`) before and aft
 
 | Code | Condition | Solution |
 |------|-----------|----------|
-| E001 | Source path does not exist | Check/create the path |
+| E108 | Source path does not exist | Check/create the path |
 | E101 | Internal dependency does not exist | Check the library order |
 | E105 | `compile_options` on an INTERFACE library | Move the flags to a STATIC library or remove them |
 
@@ -248,7 +248,8 @@ link options, source and PCH properties, each also `INTERFACE_*`) before and aft
 
 | Code | Condition | Recommendation |
 |------|-----------|----------------|
-| W101 | No sources found | Add source files |
+| W113 | No sources found | Add source files |
+| W114 | PCH header not found | Create the header file |
 
 ---
 
@@ -264,6 +265,8 @@ link options, source and PCH properties, each also `INTERFACE_*`) before and aft
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: E108 for the missing source path (was E001)** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.2 with W113 and W114 (both were W101)** |
 | **1.0.2** | **2026-11-07** | **CMakeCraft v0.14.0: COMPILE_OPTIONS (PRIVATE, after `apply_compiler_options`, E105 for INTERFACE); description for source packages (`CRAFT_LIB_*`, `CRAFT_EXT_*`); module version 1.1.0** |
 | 1.0.1 | 2026-10-09 | CMakeCraft v0.10.0: OUTPUT_NAME and DEFINES (with `{version}`); target property `CRAFT_PUBLIC_HEADERS_DIR` |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |

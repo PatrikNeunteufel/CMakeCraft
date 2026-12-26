@@ -2,8 +2,8 @@
 # ===================================
 # Collects library data from JSON into a Context
 #
-# Version: 1.1.0
-# Date:    2026-11-07
+# Version: 1.1.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -23,6 +23,12 @@
 #
 # Used by:
 #   - Libraries.cmake
+#
+# Changes v1.1.2 (CMakeCraft v0.20.0):
+#   - "path" given but empty is E001 (was the whole project folder)
+#
+# Changes v1.1.1 (CMakeCraft v0.18.0):
+#   - Invalid library type is E004 (was E003)
 
 include_guard(GLOBAL)
 
@@ -78,13 +84,8 @@ function(_collect_library LIB_JSON CTX)
     # Path (with intelligent default)
     # --------------------------------------------------------------------------
     
-    _json_has_key("${LIB_JSON}" "path" _has_path)
-    if(_has_path)
-        _json_get_string("${LIB_JSON}" "path" _path)
-    else()
-        # Convention: projects/libs/{name}/src
-        set(_path "projects/libs/${_name}/src")
-    endif()
+    # Convention: projects/libs/{name}/src
+    _json_get_path_or_default("${LIB_JSON}" "projects/libs/${_name}/src" "Library '${_name}'" _path)
     ctx_set(${CTX} PATH "${_path}")
     
     # --------------------------------------------------------------------------
@@ -102,7 +103,7 @@ function(_collect_library LIB_JSON CTX)
     # Validate type
     set(_valid_types "STATIC;SHARED;INTERFACE")
     if(NOT "${_type}" IN_LIST _valid_types)
-        cmake_fatal("E003" "Invalid library type '${_type}' for '${_name}'. Valid: STATIC, SHARED, INTERFACE")
+        cmake_fatal("E004" "Invalid library type '${_type}' for '${_name}'. Valid: STATIC, SHARED, INTERFACE")
     endif()
     
     ctx_set(${CTX} TYPE "${_type}")

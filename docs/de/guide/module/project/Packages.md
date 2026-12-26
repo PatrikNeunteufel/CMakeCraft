@@ -1,7 +1,7 @@
 # Packages.cmake — Modul-Dokumentation
 
-> **Version:** 1.1.0  
-> **Datum:** 2026-11-07  
+> **Version:** 1.1.2  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Packages.md](../../../../en/guide/module/project/Packages.md)  
 > **Modul:** [`cmake/project/Packages.cmake`](../../../../../cmake/project/Packages.cmake)  
-> **Modul-Version:** 1.1.0  
+> **Modul-Version:** 1.1.2  
 > **Phase:** 10 (Packages)
 
 ---
@@ -174,15 +174,15 @@ _create_package_target(PKG_JSON)
     ├── 2. archive ({version} ersetzen), config lesen
     │
     ├── 3. contents durchlaufen            → E001 wenn fehlt oder leer
-    │   ├── genau eine Quelle?             → E001 sonst
+    │   ├── genau eine Quelle?             → E006 sonst, E001 wenn leer
     │   ├── Quelle nennt ein Target, das nicht existiert
     │   │       → W112, Paket wird NICHT angelegt (return)
-    │   ├── headers_of ohne öffentliche Header → E001
-    │   ├── from: Ordner existiert nicht       → E001
+    │   ├── headers_of ohne öffentliche Header → E109
+    │   ├── from: Ordner existiert nicht       → E108
     │   ├── binary_of / output_dir_of → Abhängigkeit auf das Target merken
     │   └── Manifest-Zeilen CRAFT_PKG_ITEM_<i>_{KIND,TO,SRC,FILES,EXCLUDE}
     │
-    ├── 4. version_file (falls angegeben)  → E001 wenn nicht gefunden
+    ├── 4. version_file (falls angegeben)  → E108 wenn nicht gefunden
     │   └── configure_file(... @ONLY) → <build>/package/<name>/VERSION
     │
     ├── 5. Manifest schreiben (file(GENERATE))
@@ -218,10 +218,11 @@ Generator-Ausdrücke im Manifest werden zur Generate-Zeit aufgelöst.
 |------|-----------|
 | E001 | `name` fehlt |
 | E001 | `contents` fehlt oder ist leer |
-| E001 | Ein `contents`-Eintrag hat nicht genau eine der Quellen `headers_of`, `binary_of`, `output_dir_of`, `from` |
-| E001 | `headers_of`: Library hat keine öffentlichen Header |
-| E001 | `from`: Ordner existiert nicht |
-| E001 | `version_file` nicht gefunden |
+| E001 | Quelle eines Eintrags (`headers_of`, `binary_of`, `output_dir_of`, `from`) ist leer |
+| E006 | Ein `contents`-Eintrag hat nicht genau eine der Quellen `headers_of`, `binary_of`, `output_dir_of`, `from` |
+| E109 | `headers_of`: Library hat keine öffentlichen Header |
+| E108 | `from`: Ordner existiert nicht |
+| E108 | `version_file` nicht gefunden |
 | E102 | Target `package_<name>` existiert bereits |
 
 ### 6.2 Warnings
@@ -259,5 +260,7 @@ Fehler zur Build-Zeit: siehe [PackageBuild.cmake](PackageBuild.md).
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.2** | **2026-12-26** | **CMakeCraft v0.20.0: leere Quelle eines Eintrags ist E001** |
+| **1.1.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 (Quelle eines Eintrags), E108 (Ordner, `version_file`) und E109 (`headers_of`) statt E001** |
 | **1.1.0** | **2026-11-07** | **CMakeCraft v0.14.0: Einträge mit `library` gehen an SourcePackage.cmake** |
 | 1.0.0 | 2026-10-09 | Initial (CMakeCraft v0.10.0): Block `packages`, Target `package_<name>` |

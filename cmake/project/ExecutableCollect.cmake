@@ -2,8 +2,8 @@
 # ======================================
 # Collects executable data from JSON into a Context
 #
-# Version: 1.0.0
-# Date:    2025-12-26
+# Version: 1.0.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -23,6 +23,9 @@
 #
 # Used by:
 #   - Executables.cmake
+#
+# Changes v1.0.1 (CMakeCraft v0.20.0):
+#   - "path" given but empty is E001 (was the whole project folder)
 
 include_guard(GLOBAL)
 
@@ -84,13 +87,8 @@ function(_collect_executable EXE_JSON CTX)
     # Path (with intelligent default)
     # --------------------------------------------------------------------------
     
-    _json_has_key("${EXE_JSON}" "path" _has_path)
-    if(_has_path)
-        _json_get_string("${EXE_JSON}" "path" _path)
-    else()
-        # Convention: projects/exec/{name}/src
-        set(_path "projects/exec/${_name}/src")
-    endif()
+    # Convention: projects/exec/{name}/src
+    _json_get_path_or_default("${EXE_JSON}" "projects/exec/${_name}/src" "Executable '${_name}'" _path)
     ctx_set(${CTX} PATH "${_path}")
     
     # --------------------------------------------------------------------------

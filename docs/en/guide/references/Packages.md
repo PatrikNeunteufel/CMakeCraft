@@ -1,7 +1,7 @@
 # Building and Consuming Packages — Reference
 
-> **Version:** 1.2.0  
-> **Date:** 2026-11-07  
+> **Version:** 1.2.2  
+> **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -141,7 +141,7 @@ library itself with the same switches, also on Linux.
 | `library` | ✅ | name of the library (`STATIC`) |
 | `archive` | – | name of folder and archive; `{version}` here is the version **of the library**. Default: `<name>-v{version}` |
 
-`contents`, `config` and `version_file` are not allowed together with `library` (E001): the
+`contents`, `config` and `version_file` are not allowed together with `library` (E006): the
 package is not tied to a configuration, and CMakeCraft writes `VERSION` itself.
 
 **Content of the package folder:**
@@ -398,7 +398,11 @@ build folder; `binary_of` takes the right one.
 
 | Code | When | Consequence |
 |------|------|-------------|
-| E001 | `packages[]` without `name` or `contents`; entry with no or several sources; `version_file` or `from` folder missing; library without public headers; `library` together with `contents`, `config` or `version_file` | abort |
+| E001 | `packages[]` without `name` or `contents`; `library` or the source of an entry empty | abort |
+| E004 | `contents`, `files` or `exclude` is not an array | abort |
+| E006 | Entry with no or several sources; `library` together with `contents`, `config` or `version_file` | abort |
+| E108 | `version_file` or `from` folder missing | abort |
+| E109 | `headers_of`: library without public headers | abort |
 | E102 | target `package_<name>` already exists | abort |
 | E105 | `compile_options` on an `INTERFACE` library | abort |
 | E106 | source package cannot be expressed in plain CMake (§2.5) | abort |
@@ -423,6 +427,8 @@ name every source tried and the reason.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.2.2** | **2026-12-26** | **CMakeCraft v0.20.0: E001 for an empty source, E004 for wrong types** |
+| **1.2.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006, E108 and E109 instead of E001** |
 | **1.2.0** | **2026-11-07** | **CMakeCraft v0.14.0: source package of a library (`library`, §2.5) with generated `CMakeLists.txt`, `VERSION` and `SHA256SUMS`; `compile_options` for libraries (§6); E105, E106** |
 | **1.1.0** | **2026-10-09** | **CMakeCraft v0.11.0: runtime files are copied by a target of its own, `<executable>_deploy_<external>`, on every build, no longer by a step after linking (§3.2); argument `NAME` (§5)** |
 | 1.0.0 | 2026-10-09 | First version, for CMakeCraft v0.10.0 |

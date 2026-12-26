@@ -1,7 +1,7 @@
 # SourcePackage.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.0  
-> **Datum:** 2026-11-07  
+> **Version:** 1.0.1  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [SourcePackage.md](../../../../en/guide/module/project/SourcePackage.md)  
 > **Modul:** [`cmake/project/SourcePackage.cmake`](../../../../../cmake/project/SourcePackage.cmake)  
-> **Modul-Version:** 1.0.0  
+> **Modul-Version:** 1.0.1  
 > **Phase:** 11 (Quellpakete)
 
 ---
@@ -97,7 +97,7 @@ gelesen).
 ```
 _create_source_package_target(PKG_JSON NAME)
     │
-    ├── 1. contents / config / version_file vorhanden? → E001
+    ├── 1. contents / config / version_file vorhanden? → E006
     ├── 2. Bibliothek fehlt → W112, kein Target
     ├── 3. nicht STATIC → E106;  C++20-Module → E106
     │
@@ -138,7 +138,8 @@ die Vorgabe von CMake für GNU und Clang.
 
 | Code | Bedingung |
 |------|-----------|
-| E001 | `library` leer, oder zusammen mit `contents`, `config` oder `version_file` |
+| E001 | `library` leer |
+| E006 | `library` zusammen mit `contents`, `config` oder `version_file` |
 | E106 | Bibliothek nicht STATIC; C++20-Module; Datei, Include-Ordner oder PCH außerhalb von `path` und `public_headers` |
 | E106 | External nicht lokal; verändert das Ziel direkt; bringt ein Ziel, das nicht Header-only-INTERFACE ist; Include-Ordner außerhalb seines Ordners |
 | W112 | Bibliothek existiert nicht (geskippt, andere Plattform) — `package_<name>` wird nicht angelegt |
@@ -160,4 +161,5 @@ die Vorgabe von CMake für GNU und Clang.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 für unzulässige Felder neben `library` (vorher E001)** |
 | **1.0.0** | **2026-11-07** | **Initial (CMakeCraft v0.14.0): Quellpaket einer STATIC-Bibliothek mit erzeugtem einfachem CMakeLists.txt, übertragenen lokalen Externals, E106** |

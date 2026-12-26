@@ -1,6 +1,6 @@
 # ErrorCodes — Reference
 
-> **Version:** 1.10.0  
+> **Version:** 1.13.0  
 > **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
@@ -78,22 +78,27 @@ NN = Number (2 digits)
 
 ### 3.1 E0xx — JSON/Parsing Errors
 
-#### E001 — Required field missing
+#### E001 — Required field missing or empty
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⛔ FATAL |
 | **Since** | v0.1.0 |
 
-**Message** (examples):
+**Message:**
 ```
-[E001] Executable has no 'name' field
-[E001] Executable 'MyApp': Required field 'name' missing
-[E001] Solution.json: 'solution.name' missing
+[E001] Executable #0 has no 'name' field
+[E001] Solution.json: required field 'schemaVersion' missing or empty
+[E001] Package 'K': required field 'contents' missing or empty
+[E001] Fetched external 'mylib': 'tag' field is empty
+[E001] Library 'MyLib': 'path' field is empty
+[E001] Package 'K', contents[0]: 'from' field is empty
 ```
 
-Depending on the location, the text names the object (`Executable`, `Library`, `Test`, `Package`, `Local external` …)
-and the missing or empty field.
+**Cause:** A required field of Solution.json is missing or empty. The text names the object (`Executable`, `Library`,
+`Test`, `Package`, `Local external` …) and the field. Up to v0.18.0, E001 also reported other causes; since v0.19.0
+they are E004, E006, E007, E108 and E109. Since v0.20.0 this includes a `path` given but empty for a library,
+executable, test or app (before: the whole project folder, for apps the default), and an empty source in a package.
 
 **Fix:**
 ```json
@@ -102,6 +107,8 @@ and the missing or empty field.
     "path": "src/apps/myapp"
 }
 ```
+
+Without `path` the default path applies. The project root is `"."`.
 
 ---
 
@@ -115,13 +122,13 @@ and the missing or empty field.
 **Message:**
 ```
 [E002] Solution.json not found: <path>/Solution.json
-[E002] Solution.json: 'schemaVersion' missing or invalid JSON
-[E002] Solution.json: 'schemaVersion' has invalid format '1' (expected: MAJOR.MINOR)
 ```
+
+**Cause:** There is no `Solution.json` in the project root. Up to v0.18.0, E002 also reported broken JSON and a wrong
+`schemaVersion` (now E004) and a missing `schemaVersion` (now E001).
 
 **Fix:**
 - Make sure `Solution.json` is located in the project root
-- Give `schemaVersion` as `"MAJOR.MINOR"` (currently `"1.0"`)
 - Check the spelling (upper/lower case)
 
 ---
@@ -136,12 +143,10 @@ and the missing or empty field.
 **Message:**
 ```
 [E003] Solution.json: schemaVersion 0.6 incompatible (expected major: 1, current: 1.0)
-[E003] Invalid library type 'OBJECT' for 'MyLib'. Valid: STATIC, SHARED, INTERFACE
 ```
 
 **Cause:** The major version of the schema in Solution.json does not match the version supported by the build
-system (currently `1.0`, `cmake/project/Solution.cmake:50`). The same code also reports an invalid library type
-(`LibraryCollect.cmake:105`).
+system (currently `1.0`, `cmake/project/Solution.cmake:64`). Since v0.18.0 an invalid library type is E004.
 
 **Fix:**
 - Set `schemaVersion` in Solution.json to a compatible version (e.g. `"1.0"`)
@@ -149,7 +154,7 @@ system (currently `1.0`, `cmake/project/Solution.cmake:50`). The same code also 
 
 ---
 
-#### E004 — Invalid value in the settings block
+#### E004 — Invalid value in Solution.json
 
 | Aspect | Value |
 |--------|-------|
@@ -159,13 +164,30 @@ system (currently `1.0`, `cmake/project/Solution.cmake:50`). The same code also 
 **Message:**
 ```
 [E004] Solution.json: settings.msvc.parallel_compile must be a non-negative integer, got 'viele'
+[E004] Solution.json: settings.sources.mode must be one of explicit, glob, auto, got 'globb'
+[E004] Invalid library type 'OBJECT' for 'MyLib'. Valid: STATIC, SHARED, INTERFACE
+[E004] Solution.json is not valid JSON: * Line 12, Column 5 ...
+[E004] Solution.json: 'schemaVersion' has invalid format '1.0.3' (expected: MAJOR.MINOR)
+[E004] Solution.json: libraries[1].dependencies must be an array, got string
+[E004] Solution.json: externals must be an object, got array
 ```
 
-**Cause:** A field in the `settings` block has a value CMakeCraft cannot use.
+**Cause:** The file is not valid JSON, or a field has a value CMakeCraft cannot use. The library type comes from `libraries[].type` or, if the
+field is missing, from `settings.defaults.library_type`. Up to v0.17.0 it was reported as E003; an invalid
+`settings.sources.mode` was only the warning W101, and `explicit` applied afterwards. Up to v0.18.0,
+broken JSON and the format of `schemaVersion` were E002 (`1.0.3` was E003, `1.0-beta` was accepted), the type of
+`documentation` was E001. CMakeCraft checks the type of all arrays, objects and paths since v0.20.0; before, a wrong
+type counted as "not there", and `"dependencies": "CoreLib"` lost the dependency without a message.
 
 **Fix:**
 - Give `settings.msvc.parallel_compile` as an integer ≥ 0 (`0` or `1` = off), see
   [Solution_Schema.md §4.4](Solution_Schema.md#44-msvc)
+- `settings.sources.mode`: `explicit`, `glob` or `auto`
+- Library type: `STATIC`, `SHARED` or `INTERFACE`
+- Invalid JSON: check the line named (comma, bracket, quote)
+- Give `schemaVersion` as `"MAJOR.MINOR"` (currently `"1.0"`)
+- Wrong type: the message names the place, `libraries[1]` is the second entry. Write lists in `[ ]` even for one value;
+  `null` is a wrong type, leave out a field you do not need
 
 ---
 
@@ -196,6 +218,46 @@ Then configure once with `--fresh` — otherwise the cache still holds the old f
 
 ---
 
+#### E006 — Combination of fields not allowed
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.19.0 |
+
+**Message:**
+```
+[E006] Package 'K', contents[0]: exactly one of 'headers_of', 'binary_of', 'output_dir_of', 'from' is required
+[E006] Package 'K': field 'contents' is not allowed together with 'library'
+```
+
+**Cause:** A `contents` entry of a package names no source or several, or a source package (`library`) also has
+`contents`, `config` or `version_file`. Up to v0.18.0 it was E001.
+
+**Fix:** Remove the extra field or add the missing source. See [Packages.md](Packages.md).
+
+---
+
+#### E007 — CMakeCraft function without a mandatory argument
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.19.0 |
+
+**Message:**
+```
+[E007] collect_files: DIRECTORY is mandatory
+[E007] collect_files: EXTENSIONS is mandatory
+```
+
+**Cause:** A `Source.cmake` calls `collect_files()` without `DIRECTORY` or `EXTENSIONS`. The error is there, not in
+Solution.json. Up to v0.18.0 it was E001.
+
+**Fix:** Give both arguments, see [SourceCollect.md](../module/core/SourceCollect.md).
+
+---
+
 #### E010 — External not defined in the externals block
 
 | Aspect | Value |
@@ -223,7 +285,7 @@ Then configure once with `--fresh` — otherwise the cache still holds the old f
 
 ---
 
-#### E012 — External source field error
+#### E012 — External: not exactly one source field
 
 | Aspect | Value |
 |--------|-------|
@@ -240,7 +302,7 @@ Then configure once with `--fresh` — otherwise the cache still holds the old f
 ```
 
 **Fix:** Exactly ONE source field per external: `system`, `git`, `path` or `archive`
-(`Validation.cmake:58`; `vcpkg`, `conan`, `find_package` pass the check but end in the orchestrator with
+(`Validation.cmake:68`; `vcpkg`, `conan`, `find_package` pass the check but end in the orchestrator with
 `[E012] External 'mylib': No valid source field (system/git/path/archive)`).
 
 ---
@@ -297,7 +359,7 @@ Then configure once with `--fresh` — otherwise the cache still holds the old f
 | **Since** | v0.1.0 |
 
 > Currently not raised (as of 2026-11-09). The case is not reported: CMakeCraft does
-> not detect circular dependencies between targets (`cmake/core/Errors.cmake:97`).
+> not detect circular dependencies between targets (`cmake/core/Errors.cmake`).
 
 **Description:** A circular dependency between targets was detected (A → B → C → A).
 
@@ -371,6 +433,48 @@ exist (relative to the project root). The message names the full path.
 
 ---
 
+#### E108 — Path does not exist
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.19.0 |
+
+**Message:**
+```
+[E108] Library 'MyLib': Source path does not exist: projects/libs/MyLib/src
+[E108] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
+[E108] Package 'K': folder does not exist: assets
+[E108] Package 'K': version_file not found: VERSION.in
+```
+
+**Cause:** A path from Solution.json does not exist on disk: `path` of a library or executable (also the default path
+without `path`), `from` or `version_file` of a package. Up to v0.18.0 it was E001. Tests (E305), apps (E402), local
+externals (E214) and the Doxyfile (E107) have codes of their own.
+
+**Fix:** Correct the path or create the folder or file.
+
+---
+
+#### E109 — Package: library without public headers
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⛔ FATAL |
+| **Since** | v0.19.0 |
+
+**Message:**
+```
+[E109] Package 'K': 'headers_of' names library 'MyLib', which has no public headers (set 'public_headers' there)
+```
+
+**Cause:** A `contents` entry names with `headers_of` a library that has no `public_headers`. Up to v0.18.0 it was
+E001.
+
+**Fix:** Set `public_headers` for the library or remove the entry.
+
+---
+
 ### 3.3 E2xx — Externals Errors
 
 #### E201 — Fetched external: no target in registry
@@ -423,7 +527,7 @@ The second message appears with `cmakeSupport: false` when no target is register
 ```
 
 **Description:** The main target registered for an external does not exist when linking
-(`cmake/externals/registry/Targets.cmake:263`).
+(`cmake/externals/registry/Targets.cmake:266`).
 
 **Fix:** Check the hook or Include.cmake that creates and registers the target.
 
@@ -451,14 +555,23 @@ The second message appears with `cmakeSupport: false` when no target is register
 
 ---
 
-#### E215 — Fetched external: no tag/branch/commit
+#### E215 — Fetched external: not exactly one of tag, branch, commit
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⛔ FATAL |
 | **Since** | v0.1.0 |
 
-**Fix:** Specify one of `tag`, `branch` or `commit`.
+**Message:**
+```
+[E215] Fetched external 'mylib': No tag/branch/commit specified
+[E215] Fetched external 'mylib': Multiple version refs specified (use only one of tag/branch/commit)
+```
+
+**Cause:** A `git` external gives no version reference or several. An empty one is E001 since v0.19.0; before, an empty
+`tag` silently fetched the default branch.
+
+**Fix:** Specify exactly one of `tag`, `branch` or `commit`.
 
 ---
 
@@ -735,22 +848,10 @@ configuring aborted; the message named every folder searched.
 
 ### 3.5 E4xx — App Container Errors
 
-#### E400 — App definition without name (collect phase)
+#### E400 — App definition without name (no longer raised)
 
-| Aspect | Value |
-|--------|-------|
-| **Severity** | ⛔ FATAL |
-| **Since** | v0.2.0 (Phase 8) |
-
-**Message:**
-```
-[E400] App definition missing required 'name' field
-```
-
-**Description:** Check while reading an app (`AppCollect.cmake:183`). In the normal flow E401 reports the
-same error first.
-
-**Fix:** Add the `name` field to the app definition.
+> No longer raised since v0.18.0, the code stays reserved. The check while reading an app
+> (`AppCollect.cmake`) now reports E401 like `Apps.cmake`.
 
 ---
 
@@ -764,6 +865,7 @@ same error first.
 **Message:**
 ```
 [E401] App #0 has no 'name' field
+[E401] App definition missing required 'name' field
 ```
 
 **Fix:** Add the `name` field to the app definition.
@@ -852,7 +954,7 @@ external is `"required": false`, there is no error, only `[<name>] <Package> not
 | **Severity** | ⛔ FATAL |
 | **Since** | v0.2.0 |
 
-**Message** (`cmake/core/Validation.cmake:94`, `cmake/externals/system/Handler.cmake:180`):
+**Message** (`cmake/core/Validation.cmake:104`, `cmake/externals/system/Handler.cmake:180`):
 ```
 [E502] System external 'qt6': 'package' field is required.
   Example: { "system": true, "package": "Qt6" }
@@ -965,9 +1067,9 @@ unsuitable version. Without `version` the same case is E503.
 | **Severity** | ⚠️ WARNING |
 | **Since** | v0.1.0 |
 
-> Currently not raised (as of 2026-11-09). The case is reported as E002, E003, W101 or W102
-> (`cmake/project/Solution.cmake:82`, `:94`, `:102`, `:107`, `:109`). W001 only appears in
-> `validate_solution_schema()` (`cmake/core/Validation.cmake:221`, `:227`), which nothing calls.
+> Currently not raised (as of 2026-11-09). The case is reported as E001, E003, E004, W101 or W102
+> (`cmake/project/Solution.cmake:103`, `:115`, `:123`, `:128`, `:130`). W001 only appears in
+> `validate_solution_schema()` (`cmake/core/Validation.cmake:407`, `:413`), which nothing calls.
 
 **Description:** The Solution.json uses an outdated schema.
 
@@ -1003,13 +1105,6 @@ unsuitable version. Without `version` the same case is E503.
 
 **Description:** The Solution.json uses an older minor version of the schema. Newer features of the build system
 may not be available. With today's `1.0` (minor 0) this message cannot occur.
-
-**Further triggers:** The code also uses W101 for other notices, among them:
-`Invalid source.mode '<mode>', using 'explicit'` (`SourceCollect.cmake:75`),
-`Source.cmake for '<target>' defines no compilable files` (`SourceCollect.cmake:417`),
-`Executable|Library '<name>': No source files found in <path>`, `Test '<name>': No source files found`,
-`Executable|Library '<name>': PCH enabled but '<header>' not found in pch/, src/, or root`,
-`External '<name>' not ready when applying to <target>` and `External '<name>': No target to link`.
 
 **Fix:** Update `schemaVersion` in Solution.json to the current version.
 
@@ -1063,7 +1158,7 @@ may not be available. With today's `1.0` (minor 0) this message cannot occur.
 | **Since** | v0.1.0 |
 
 > Currently not raised (as of 2026-11-09). The case is not reported: no module checks
-> the version format. W106–W108 are never raised either (`cmake/core/Errors.cmake:180–183`).
+> the version format. W106–W108 are never raised either (`cmake/core/Errors.cmake`).
 
 **Correct format:** `MAJOR.MINOR.PATCH` (e.g. `1.0.0`)
 
@@ -1091,7 +1186,7 @@ may not be available. With today's `1.0` (minor 0) this message cannot occur.
 
 ---
 
-#### W111 — Source.cmake present but empty
+#### W111 — Source.cmake present but without source files
 
 | Aspect | Value |
 |--------|-------|
@@ -1101,10 +1196,14 @@ may not be available. With today's `1.0` (minor 0) this message cannot occur.
 **Message:**
 ```
 [W111] Source.cmake exists but defines no files: <path>/Source.cmake
+[W111] Source.cmake for '<target>' defines no compilable files
 ```
 
-**Description:** In source mode `auto` there is a `Source.cmake` that lists no files; the build system falls
-back to GLOB (`SourceCollect.cmake:435`).
+**Description:** A `Source.cmake` lists no source files. In source mode `auto` (first message) the build system falls
+back to GLOB. In mode `explicit` (second message, W101 up to v0.17.0) the target has no sources; W113 follows, for an
+app E404 or E407.
+
+**Fix:** List the files in `Source.cmake`.
 
 ---
 
@@ -1120,6 +1219,48 @@ back to GLOB (`SourceCollect.cmake:435`).
 `BUILD_ONLY`, or for another platform. The target `package_<name>` is then not created.
 
 **Fix:** If the name is correct, there is nothing to do. Otherwise correct the name in `Solution.json`.
+
+---
+
+#### W113 — Target without source files
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⚠️ WARNING |
+| **Since** | v0.18.0 |
+
+**Message:**
+```
+[W113] Library 'CoreLib': No source files found in projects/libs/CoreLib/src
+[W113] Executable 'MyApp': No source files found in projects/exec/MyApp/src
+[W113] Test 'MyTest': No source files found
+```
+
+**Description:** The source directory contains no compilable file, or `Source.cmake` lists none (W111 comes first then).
+The same for libraries, executables, `tests[]` and app tests. An app test is skipped; for the others CMake itself
+aborts afterwards (`No SOURCES given to target` or `can not determine linker language`), unless the target has other
+usable files. Up to v0.17.0 it was W101, for app tests W403.
+
+**Fix:** Add source files or list them in `Source.cmake`. A header-only library is `INTERFACE`.
+
+---
+
+#### W114 — PCH enabled but header not found
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⚠️ WARNING |
+| **Since** | v0.18.0 |
+
+**Message:**
+```
+[W114] Library|Executable|App '<name>': PCH enabled but '<header>' not found in pch/, src/, or root
+```
+
+**Description:** The precompiled header is enabled, but the specified file does not exist. The target builds without
+PCH. Up to v0.17.0 it was W101, for apps W402.
+
+**Fix:** Create the header, correct `pch.header`, or turn PCH off.
 
 ---
 
@@ -1165,8 +1306,8 @@ still exists and fails when built with the message that Doxygen is missing.
 | **Since** | v0.1.2 |
 
 > Currently not raised (as of 2026-11-09). The case is not reported: a matching cache
-> is used silently (`cmake/externals/core/Fetch.cmake:143–146`); if the version differs, W302
-> follows (`Fetch.cmake:151`).
+> is used silently (`cmake/externals/core/Fetch.cmake:147–150`); if the version differs, W302
+> follows (`Fetch.cmake:155`).
 
 **Description:** Offline mode active, the cached external is used.
 
@@ -1277,6 +1418,27 @@ any `CMakeLists.txt`. There `--fresh` helps.
 
 ---
 
+#### W306 — Fetched external not ready
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⚠️ WARNING |
+| **Since** | v0.18.0 |
+
+**Message:**
+```
+[W306] External 'glfw' not ready when applying to MyApp
+[W306] External 'glfw': No target to link
+```
+
+**Description:** A target uses a `git` external the externals pipeline has not processed yet; it then has no target to link
+either. This does not happen in the normal flow, because externals are processed before all targets. The target builds
+without the external. Up to v0.17.0 it was W101.
+
+**Fix:** Call `apply_external_to_target()` only after the externals pipeline.
+
+---
+
 ### 4.5 W4xx — App Container Warnings
 
 #### W401 — App has no include/ directory
@@ -1288,38 +1450,61 @@ any `CMakeLists.txt`. There `--fresh` helps.
 
 **Description:** The app container directory has no `include/` for public headers.
 
-**Further trigger:** `[W401] App '<name>': tests.targets is empty` (`AppCollect.cmake:338`).
-
 ---
 
-#### W402 — PCH enabled but header not found
+#### W402 — parallel on a serial test type
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⚠️ WARNING |
 | **Since** | v0.2.0 (Phase 8) |
 
-**Description:** The precompiled header is enabled, but the specified header file does not exist.
+**Message:**
+```
+[W402] App 'MyApp': Test 'Speed' (type 'performance') has parallel=true. This type typically runs serial for accurate results.
+```
 
-**Further trigger:** a test target with `parallel: true` whose type usually runs serially
-(`[W402] App '<name>': Test '<test>' (type '<type>') has parallel=true. …`, `AppCollect.cmake:435`).
+**Description:** A test target sets `parallel: true`, but its type usually runs serially (`performance`, `system`, `fuzz`,
+`security`, `ui`). The test still runs in parallel. Since v0.18.0 a missing PCH header of an app is W114.
+
+**Fix:** Omit `parallel`, or do nothing if it is intended.
 
 ---
 
-#### W403 — Tests directory exists but no sources
+#### W403 — tests.targets without tests/ directory
 
 | Aspect | Value |
 |--------|-------|
 | **Severity** | ⚠️ WARNING |
 | **Since** | v0.2.0 (Phase 8) |
 
-**Description:** A `tests/` directory exists in the app container but contains no test files.
-
-**Messages:**
+**Message:**
 ```
 [W403] App 'MyApp': tests.targets configured but no tests/ directory
-[W403] Test 'MyApp.UnitTests': No source files found
 ```
+
+**Description:** The app describes test targets, but the app container has no `tests/` directory. No tests are created.
+Since v0.18.0 an app test without source files is W113.
+
+**Fix:** Create `tests/<type>/<name>/` or remove `tests`.
+
+---
+
+#### W404 — tests.targets is empty
+
+| Aspect | Value |
+|--------|-------|
+| **Severity** | ⚠️ WARNING |
+| **Since** | v0.18.0 |
+
+**Message:**
+```
+[W404] App 'MyApp': tests.targets is empty
+```
+
+**Description:** The list `tests.targets` is present but has no entry. Up to v0.17.0 it was W401.
+
+**Fix:** Add a test target or remove `tests`.
 
 ---
 
@@ -1351,13 +1536,13 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 |------|------|---------|---------|
 | W601 | `phase6.cmake:36`, `:213` | `GLFW target not found - may not be used by any executable` / `Phase 6: could not create the test repository - clone detection not verified` | Git external test: target `glfw` missing, or the test repository for clone detection could not be created |
 | W602 | `phase6.cmake:117` | `SOLUTION_EXTERNALS_JSON not set` | externals block not loaded, check skipped |
-| W701 | `phase7.cmake:77` | `SOLUTION_JSON not available` | Solution.json not loaded, phase 7 skipped |
+| W701 | `phase7.cmake:85` | `SOLUTION_JSON not available` | Solution.json not loaded, phase 7 skipped |
 | W801 | `phase8.cmake:75` | `SOLUTION_JSON not available` | Solution.json not loaded, phase 8 (app container) skipped |
 | W802 | `phase8.cmake:253` | `Core library should be STATIC, found: <type>` | `<App>.Core` is not a STATIC library |
 | W803 | `phase8.cmake:289` | `Runner does not link against Core` | The app executable does not link `<App>.Core` |
 | W901 | `phase9.cmake:121` | `System external '<name>' missing 'package' field` | System external without `package` |
 | W902 | `phase9.cmake:217` | `<n> external(s) have conflicting type fields` | Externals with more than one of `system`, `git`, `path` |
-| W999 | `phase1.cmake:120`, `phase3.cmake:68`, `:235` | `Test warning (expected, can be ignored)` and others | Probe warning of phase 1 (expected); phase 3: no executables defined or no targets created |
+| W999 | `phase1.cmake:120`, `phase3.cmake:68`, `:235`, `phase5.cmake:88` | `Test warning (expected, can be ignored)` and others | Probe warning of phase 1 (expected); phase 3: no executables defined or no targets created; phase 5: `bass` not linked |
 
 ---
 
@@ -1367,13 +1552,15 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 
 | Code | Category | Description |
 |------|----------|-------------|
-| E001 | JSON | Required field missing |
+| E001 | JSON | Required field missing or empty |
 | E002 | JSON | Solution.json not found |
 | E003 | JSON | Schema version incompatible (major) |
-| E004 | JSON | Invalid value in the settings block |
+| E004 | JSON | Invalid value in Solution.json |
 | E005 | Setup | Top-level CMakeLists.txt without project() |
+| E006 | JSON | Combination of fields not allowed (packages) |
+| E007 | Setup | CMakeCraft function without a mandatory argument |
 | E010 | JSON | External not in the externals block |
-| E012 | JSON | No/multiple source fields |
+| E012 | JSON | Not exactly one source field |
 | E013 | External | Skipped external used |
 | E101 | Target | Dependency does not exist |
 | E102 | Target | Target already exists |
@@ -1382,12 +1569,14 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | E105 | Target | compile_options on an INTERFACE library |
 | E106 | Target | Source package cannot be expressed in plain CMake |
 | E107 | Target | Doxyfile from `documentation.doxygen` not found |
+| E108 | Target | Path does not exist (library, executable, package) |
+| E109 | Target | Package: library of `headers_of` without public headers |
 | E201 | External | Fetched external: no target in registry |
 | E202 | External | External fetch failed |
 | E203 | External | Target of an external not found |
 | E213 | External | Local external: Include.cmake missing |
 | E214 | External | Local external: path does not exist |
-| E215 | External | Fetched external: no tag/branch/commit |
+| E215 | External | Fetched external: not exactly one of tag/branch/commit |
 | E216 | External | Explicitly specified hook missing |
 | E217 | External | PostFetch hook required (cmakeSupport=false; currently not raised, reported as E201) |
 | E218 | External | Not cached and offline mode enabled |
@@ -1401,7 +1590,7 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | E305 | Test | Test source path does not exist |
 | E307 | Test | `discover`: script of the test framework not found (v0.16.0 only; no longer raised since v0.16.1) |
 | E308 | Test | `source_from`: executable not found |
-| E400 | AppContainer | App definition without name (collect phase) |
+| E400 | AppContainer | No longer raised since v0.18.0 (E401) |
 | E401 | AppContainer | name is a required field |
 | E402 | AppContainer | App path does not exist |
 | E403 | AppContainer | No src/ directory |
@@ -1427,8 +1616,10 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | W105 | Config | Version not SemVer-compliant (currently not raised) |
 | W109 | Config | C++20 modules used (experimental) |
 | W110 | Config | GLOB fallback active |
-| W111 | Config | Source.cmake present but empty |
+| W111 | Config | Source.cmake present but without source files |
 | W112 | Config | Package names a target that does not exist |
+| W113 | Config | Target without source files |
+| W114 | Config | PCH enabled but header not found |
 | W201 | Tools | Clang-Tidy not found |
 | W202 | Tools | Doxygen not found — target `docs` fails when built |
 | W301 | Caching | External from cache (offline mode; currently not raised) |
@@ -1436,9 +1627,11 @@ Only in the self-test (`RUN_BUILD_SYSTEM_TESTS=ON`, preset `craft-selftest`); fi
 | W303 | Caching | Incomplete clone in the cache — removed and fetched again |
 | W304 | Externals | Archive external not available — targets build without it |
 | W305 | Externals | FetchContent sub-build of another generator, platform or toolset — removed |
+| W306 | Externals | Fetched external not ready |
 | W401 | AppContainer | No include/ directory |
-| W402 | AppContainer | PCH header not found |
-| W403 | AppContainer | Tests directory without sources |
+| W402 | AppContainer | parallel on a serial test type |
+| W403 | AppContainer | tests.targets without tests/ directory |
+| W404 | AppContainer | tests.targets is empty |
 | W501 | System | Backup path used |
 | W601–W999 | Phase tests | Warnings of the self-tests, see §4.7 |
 
@@ -1479,6 +1672,9 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.13.0** | **2026-12-26** | **CMakeCraft v0.20.0: E004 also for the wrong type of arrays, objects and paths, with the place in the file; E001 also for an empty `path` and an empty source in a package** |
+| **1.12.0** | **2026-12-26** | **CMakeCraft v0.19.0: E001 (required field missing or empty) and E002 (no Solution.json) have one meaning each. New: E006 (field combination), E007 (mandatory argument), E108 (path does not exist), E109 (`headers_of` without headers). E004 also covers invalid JSON, the format of `schemaVersion` and the type of `documentation`; E012 and E215 mean "not exactly one"** |
+| **1.11.0** | **2026-12-26** | **CMakeCraft v0.18.0: W101, W401–W403 and E003 have one meaning each. New: W113 (target without source files), W114 (PCH header), W306 (external not ready), W404 (`tests.targets` empty). E004 covers any invalid value, including `sources.mode` (was warning W101) and library type (was E003); E400 no longer raised (E401); W111 in mode `explicit` too** |
 | **1.10.0** | **2026-12-26** | **CMakeCraft v0.17.0: E301–E305 have one meaning each, the same for `tests[]` and app tests; for `tests[]` unknown framework changes E301 → E302, missing source path E303 → E305, `source_from` E302 → E308 (new)** |
 | **1.9.0** | **2026-12-18** | **W305 (FetchContent sub-build of another generator removed) and E221 (it cannot be removed) added, CMakeCraft v0.16.2** |
 | **1.8.1** | **2026-12-16** | **CMakeCraft v0.16.1: E307 no longer raised (`discover` needs no framework script); description as of v0.16.0, fix and quick reference adjusted** |

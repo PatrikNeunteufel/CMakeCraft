@@ -1,7 +1,7 @@
 # LibraryCollect.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.2  
-> **Datum:** 2026-11-07  
+> **Version:** 1.0.4  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [LibraryCollect.md](../../../../en/guide/module/project/LibraryCollect.md)  
 > **Modul:** [`cmake/project/LibraryCollect.cmake`](../../../../../cmake/project/LibraryCollect.cmake)  
-> **Modul-Version:** 1.1.0
+> **Modul-Version:** 1.1.2
 
 ---
 
@@ -150,6 +150,8 @@ _collect_library(<LIB_JSON> <CTX>)
 | Code | Bedingung | Lösung |
 |------|-----------|--------|
 | E001 | `name`-Feld fehlt | Name hinzufügen |
+| E001 | `path` angegeben, aber leer | Pfad eintragen oder Feld weglassen |
+| E004 | Typ ist nicht STATIC, SHARED oder INTERFACE (bis v0.17.0: E003) | `type` bzw. `settings.defaults.library_type` berichtigen |
 
 ---
 
@@ -165,6 +167,8 @@ _collect_library(<LIB_JSON> <CTX>)
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.20.0: leerer `path` ist E001** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6 mit E004 für den ungültigen Library-Typ (vorher E003)** |
 | **1.0.2** | **2026-11-07** | **CMakeCraft v0.14.0: COMPILE_OPTIONS hinzugefügt (JSON: `compile_options`); Modul-Version 1.1.0** |
 | 1.0.1 | 2026-10-09 | CMakeCraft v0.10.0: OUTPUT_NAME und DEFINES hinzugefügt (JSON: `output_name`, `defines`) |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |

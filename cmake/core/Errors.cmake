@@ -2,7 +2,7 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.5
+# Version: 1.1.8
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -35,6 +35,18 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.8 (CMakeCraft v0.20.0):
+#   - Catalog: E004 also covers a field of the wrong type
+#
+# Changes v1.1.7 (CMakeCraft v0.19.0):
+#   - Catalog: E001 and E002 have one meaning each; new E006, E007, E108 and
+#     E109; E012 and E215 mean "not exactly one"
+#
+# Changes v1.1.6 (CMakeCraft v0.18.0):
+#   - Catalog: W101, W401-W403 and E003 have one meaning each; new W113, W114,
+#     W306 and W404; E004 covers any invalid value in Solution.json; E400 is
+#     no longer raised (E401)
 #
 # Changes v1.1.5 (CMakeCraft v0.17.0):
 #   - Catalog: E301-E305 have one meaning each, the same for tests[] and app
@@ -100,13 +112,15 @@ include_guard(GLOBAL)
     
     Error Codes:
         E0xx - JSON/Parsing
-            E001 - Required field missing
+            E001 - Required field missing or empty
             E002 - Solution.json not found
-            E003 - Schema version incompatible / invalid library type
-            E004 - Invalid value in settings block
+            E003 - Schema version incompatible (major)
+            E004 - Invalid value in Solution.json (also wrong type, invalid JSON)
             E005 - Top-level CMakeLists.txt has no project() line
+            E006 - Combination of fields not allowed (packages)
+            E007 - CMakeCraft function called without a mandatory argument
             E010 - External not defined in externals block
-            E012 - External: no/multiple source fields
+            E012 - External: not exactly one source field
             E013 - Skipped external used by a target
 
         E1xx - Target Creation
@@ -117,6 +131,8 @@ include_guard(GLOBAL)
             E105 - compile_options on an INTERFACE library
             E106 - Source package: library cannot be described in plain CMake
             E107 - documentation.doxygen: Doxyfile not found
+            E108 - Path does not exist (library, executable, package)
+            E109 - Package: library of headers_of has no public headers
 
         E2xx - Externals
             E201 - Fetched external: no target in registry
@@ -124,7 +140,7 @@ include_guard(GLOBAL)
             E203 - Target of an external not found
             E213 - Local external: Include.cmake not found
             E214 - Local external: path does not exist
-            E215 - Fetched external: no tag/branch/commit
+            E215 - Fetched external: not exactly one of tag/branch/commit
             E216 - Explicitly specified hook not found
             E217 - PostFetch hook required (cmakeSupport=false)
                    (currently not raised - reported as E201,
@@ -146,7 +162,7 @@ include_guard(GLOBAL)
             E308 - source_from: executable not found
 
         E4xx - Apps
-            E400 - App definition without name (collect phase)
+            E400 - No longer raised since v0.18.0 (reported as E401)
             E401 - App has no 'name' field
             E402 - App path does not exist
             E403 - App has no src/ directory
@@ -192,12 +208,11 @@ endfunction()
         W0xx - Deprecation
             W001 - Deprecated schema version (currently not raised - only in
                    validate_solution_schema(), which nothing calls; Solution.cmake
-                   checks the schema itself: E002/E003/W101/W102)
+                   checks the schema itself: E001/E003/E004/W101/W102)
             W002 - Deprecated syntax/field (currently not raised)
 
         W1xx - Config/Validation
-            W101 - Schema version too low / suboptimal configuration
-                   (used for several validation hints)
+            W101 - Schema version too low
             W102 - Schema version too high / optional feature missing
             W103 - Include.cmake creates executables
             W104 - Include.cmake includes example directories
@@ -210,6 +225,8 @@ endfunction()
             W110 - GLOB fallback active
             W111 - Source.cmake exists but defines no files
             W112 - Package names a target that does not exist
+            W113 - Target has no source files (library, executable, test)
+            W114 - PCH enabled but header not found (library, executable, app)
         
         W2xx - Tools/Setup
             W201 - Clang-Tidy enabled but not found
@@ -224,11 +241,13 @@ endfunction()
             W304 - Archive external not available - targets build without it
             W305 - FetchContent sub-build of another generator, platform or
                    toolset - removed
+            W306 - Fetched external not ready, no target to link
 
         W4xx - Apps
-            W401 - App has no include/ directory / tests.targets is empty
-            W402 - PCH enabled but header not found / parallel test settings
-            W403 - Tests directory without sources / tests.targets without tests/
+            W401 - App has no include/ directory
+            W402 - parallel=true for a test type that typically runs serial
+            W403 - tests.targets configured but no tests/ directory
+            W404 - tests.targets is empty
 
         W5xx - System externals
             W501 - Backup path used

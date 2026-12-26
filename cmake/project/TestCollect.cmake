@@ -2,8 +2,8 @@
 # ================================
 # Collects test data from JSON into a Context
 #
-# Version: 1.1.0
-# Date:    2026-12-16
+# Version: 1.1.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -29,6 +29,9 @@
 #
 # Used by:
 #   - Tests.cmake
+#
+# Changes v1.1.1 (CMakeCraft v0.20.0):
+#   - "path" given but empty is E001 (was the whole project folder)
 
 include_guard(GLOBAL)
 
@@ -95,14 +98,8 @@ function(_collect_test TEST_JSON CTX)
     string(TOLOWER "${_framework}" _framework)
     ctx_set(${CTX} FRAMEWORK "${_framework}")
     
-    # PATH (with convention)
-    _json_has_key("${TEST_JSON}" "path" _has_path)
-    if(_has_path)
-        string(JSON _path GET "${TEST_JSON}" "path")
-    else()
-        # Convention: projects/tests/{type}/{name}/src
-        set(_path "projects/tests/${_type}/${_name}/src")
-    endif()
+    # PATH (convention: projects/tests/{type}/{name}/src)
+    _json_get_path_or_default("${TEST_JSON}" "projects/tests/${_type}/${_name}/src" "Test '${_name}'" _path)
     ctx_set(${CTX} PATH "${_path}")
     
     # TARGET (the target being tested, for coverage)

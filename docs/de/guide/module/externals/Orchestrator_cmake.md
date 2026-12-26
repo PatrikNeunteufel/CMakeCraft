@@ -1,7 +1,7 @@
 # Orchestrator.cmake — External Type Dispatcher
 
-> **Version:** 1.0.2  
-> **Datum:** 2026-11-09  
+> **Version:** 1.0.3  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5, Doc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Orchestrator_cmake.md](../../../../en/guide/module/externals/Orchestrator_cmake.md)  
 > **Modul:** [cmake/externals/Orchestrator.cmake](../../../../../cmake/externals/Orchestrator.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.0.1
 
 ---
 
@@ -301,7 +301,7 @@ endif()
 
 | Code | Warnung | Beschreibung |
 |------|---------|--------------|
-| W101 | External nicht ready | Fetched External noch nicht verfügbar |
+| W306 | External nicht ready | Fetched External noch nicht verfügbar |
 
 ---
 
@@ -337,6 +337,7 @@ je Kontext gibt es nicht; `-DDEBUG_MESSAGES=OFF` schaltet alle Debug-Ausgaben ab
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: W306 statt W101 für das nicht bereite External** |
 | **1.0.2** | **2026-11-09** | **An den Code angeglichen: alle vier Typen (`system`, `git`, `path`, `archive`) in Übersicht, Architektur, `_orchestrate_external()` und Ablauf; Ordner klein (`local/`, `fetched/`, `system/`); Default-Include `${CMAKECRAFT_DIR}/externals/includes/{name}/Include.cmake`; Debug-Aktivierung ohne das nicht vorhandene `DEBUG_CATEGORIES`** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: External-Art `archive`: Erkennung in `_orchestrate_external()`, Anwenden in `apply_external_to_target()`** |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |

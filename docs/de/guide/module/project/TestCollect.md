@@ -1,7 +1,7 @@
 # TestCollect.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.1  
-> **Datum:** 2026-12-16  
+> **Version:** 1.0.2  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [TestCollect.md](../../../../en/guide/module/project/TestCollect.md)  
 > **Modul:** [`cmake/project/TestCollect.cmake`](../../../../../cmake/project/TestCollect.cmake)  
-> **Modul-Version:** 1.1.0
+> **Modul-Version:** 1.1.1
 
 ---
 
@@ -82,7 +82,7 @@ _collect_test(<TEST_JSON> <CTX>)
 | `VERSION` | String | Solution-Version | Version |
 | `TYPE` | String | "unit" | unit, integration, e2e |
 | `FRAMEWORK` | String | "doctest" | Test-Framework |
-| `PATH` | Path | `projects/tests/{name}/src` | Source-Pfad |
+| `PATH` | Path | `projects/tests/{type}/{name}/src` | Source-Pfad; angegeben, aber leer: E001 |
 | `TARGET` | String | "" | Zu testendes Target |
 | `DEPENDENCIES` | List | "" | Interne Dependencies |
 | `EXTERNALS` | List | "" | Externe Dependencies |
@@ -156,6 +156,7 @@ _collect_test(<TEST_JSON> <CTX>)
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.20.0: leerer `path` ist E001; Vorgabepfad mit `{type}` berichtigt** |
 | **1.0.1** | **2026-12-16** | **CMakeCraft v0.16.0: Context-Key DISCOVER (`discover`, Default `false`) in §4 und im Beispiel §6.2** |
 | **1.0.0** | **2025-12-26** | **Release 1 (aus newCMake übernommen, `2e00db7`)** |
 | 0.5.0 | 2025-12-15 | Migration auf Blueprint v0.5.0 |

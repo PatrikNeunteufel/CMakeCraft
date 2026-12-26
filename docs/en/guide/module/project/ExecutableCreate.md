@@ -1,7 +1,7 @@
 # ExecutableCreate.cmake — Module Documentation
 
-> **Version:** 1.0.1  
-> **Date:** 2026-10-09  
+> **Version:** 1.0.3  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [ExecutableCreate.md](../../../../de/guide/module/project/ExecutableCreate.md)  
 > **Module:** [`cmake/project/ExecutableCreate.cmake`](../../../../../cmake/project/ExecutableCreate.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.0.2
 
 ---
 
@@ -115,20 +115,20 @@ _create_executable_target(CTX)
     │   └── Replace {version} in DEFINES with VERSION
     │
     ├── 2. Validate source directory
-    │   └── E001 if it does not exist
+    │   └── E108 if it does not exist
     │
     ├── 3. Create target
     │   ├── GUI → WIN32/MACOSX_BUNDLE
     │   └── Others → standard executable
     │
     ├── 4. Collect sources (GLOB)
-    │   └── W101 if no sources
+    │   └── W113 if no sources
     │
     ├── 5. Set include directories
     │   └── + pch/ if present
     │
     ├── 6. Enable PCH (if enabled)
-    │   └── W101 if header not found
+    │   └── W114 if header not found
     │
     ├── 7. Link internal dependencies
     │   └── E101 if target does not exist
@@ -215,7 +215,7 @@ No special adjustments for the GUI type.
 
 | Code | Condition | Solution |
 |------|-----------|----------|
-| E001 | Source path does not exist | Check/create the path |
+| E108 | Source path does not exist | Check/create the path |
 | E010 | External not in the central definition | Add the external to Solution.json |
 | E101 | Internal dependency does not exist | Define the library before the executable |
 
@@ -223,8 +223,8 @@ No special adjustments for the GUI type.
 
 | Code | Condition | Recommendation |
 |------|-----------|----------------|
-| W101 | No sources found | Add source files |
-| W101 | PCH header not found | Create the header file |
+| W113 | No sources found | Add source files |
+| W114 | PCH header not found | Create the header file |
 
 ---
 
@@ -242,6 +242,8 @@ No special adjustments for the GUI type.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.19.0: E108 for the missing source path (was E001)** |
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: W113 (no sources) and W114 (PCH header) instead of W101** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: `{version}` in DEFINES stands for the version of the target** |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |
 | 0.5.1 | 2025-12-17 | collect_sources() integration, SourceCollect.cmake dependency |

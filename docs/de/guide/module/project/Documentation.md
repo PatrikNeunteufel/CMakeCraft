@@ -1,7 +1,7 @@
 # Documentation.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.0  
-> **Datum:** 2026-11-26  
+> **Version:** 1.0.2  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
 > **Basiert auf:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Documentation.md](../../../../en/guide/module/project/Documentation.md)  
 > **Modul:** [`cmake/project/Documentation.cmake`](../../../../../cmake/project/Documentation.cmake)  
-> **Modul-Version:** 1.0.0  
+> **Modul-Version:** 1.0.2  
 > **Phase:** 12 (Documentation)
 
 ---
@@ -99,7 +99,8 @@ Eine von CMakeCraft erzeugte Konfiguration ([Future_Enhancements.md](../../../ko
 
 | Code | Auslöser |
 |------|----------|
-| E001 | `doxyfile` fehlt oder ist leer; `documentation` oder `documentation.doxygen` ist kein Objekt |
+| E001 | `doxyfile` fehlt oder ist leer |
+| E004 | `documentation` oder `documentation.doxygen` ist kein Objekt (geprüft in `Solution.cmake`) |
 | E102 | Ein Ziel mit dem Namen aus `target` gibt es schon |
 | E107 | Die Doxyfile gibt es nicht (oder es ist ein Ordner) |
 | W202 | Doxygen nicht gefunden |
@@ -118,4 +119,6 @@ Eine von CMakeCraft erzeugte Konfiguration ([Future_Enhancements.md](../../../ko
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.20.0: den Typ prüft `Solution.cmake` für die ganze Datei** |
+| **1.0.1** | **2026-12-26** | **CMakeCraft v0.19.0: E004 für den falschen Typ (vorher E001)** |
 | **1.0.0** | **2026-11-26** | **Initial (CMakeCraft v0.15.0)** |

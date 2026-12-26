@@ -1,6 +1,6 @@
 # Getting Started – User Guide
 
-> **Version:** 1.0.8  
+> **Version:** 1.0.11  
 > **Date:** 2026-12-26  
 > **Type:** Guide  
 > **Status:** Stable  
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — take it over unchanged.
-- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.17.0")`.
+- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.20.0")`.
 - `CMakeLists.txt` — only adjust the name in `project(<Name> LANGUAGES NONE)`. The line is
   required (since v0.13.0, otherwise E005); CMakeCraft sets name and version from Solution.json.
 
@@ -799,13 +799,13 @@ depends on in the `libraries` array.
 
 **Problem:**
 ```
-[E001] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
+[E108] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
 [E104] Source.cmake not found: /path/to/MyProject/projects/exec/MyApp/src/Source.cmake
 ```
 
-**Cause:** The source directory is missing (E001), or it lacks the `Source.cmake` with the file
+**Cause:** The source directory is missing (E108), or it lacks the `Source.cmake` with the file
 list (E104, default `sources.mode = "explicit"`). If `Source.cmake` lists no compilable file, the
-build system warns with W101.
+build system warns with W111 and W113.
 
 **Solution:**
 1. Create the directory: `mkdir -p projects/exec/MyApp/src`
@@ -878,7 +878,7 @@ cat CMakePresets.json | python -m json.tool
 |-------|-------|----------|
 | "[E101] Dependency … does not exist" | Dependency missing or listed too late | Add to `libraries`, check the order |
 | "[E104] Source.cmake not found" | File list missing | Create `Source.cmake` (§6.6) |
-| "[W101] … No source files found" / "defines no compilable files" | File list empty | List the files in `Source.cmake` |
+| "[W113] … No source files found" / "[W111] … defines no compilable files" | File list empty | List the files in `Source.cmake` |
 | "file not found" | Include missing | Check `dependencies` |
 | "undefined reference" | Linking error | `dependencies` or `externals` |
 | "Preset not found" | Typo | `--list-presets` |
@@ -935,6 +935,9 @@ cmake --build out/build/... --target help
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.11 | 2026-12-26 | CMakeCraft v0.20.0: pin example v0.20.0 |
+| 1.0.10 | 2026-12-26 | CMakeCraft v0.19.0: pin example v0.19.0; §12.2 E108 instead of E001 |
+| 1.0.9 | 2026-12-26 | CMakeCraft v0.18.0: pin example v0.18.0; W111 and W113 instead of W101 |
 | 1.0.8 | 2026-12-26 | CMakeCraft v0.17.0: pin example v0.17.0 |
 | 1.0.7 | 2026-12-26 | CMakeCraft v0.16.4: pin example v0.16.4 |
 | 1.0.6 | 2026-12-25 | CMakeCraft v0.16.3: pin example v0.16.3 |

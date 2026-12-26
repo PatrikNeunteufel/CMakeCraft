@@ -357,7 +357,7 @@ endif()
 dbg(${DBG_COMMON} "Test 8: Error code range validation..." ID PHASE8_TEST)
 
 dbg(${DBG_COMMON} "  App-Container Errors: E401-E407" ID PHASE8_TEST)
-dbg(${DBG_COMMON} "  App-Container Warnings: W401-W403" ID PHASE8_TEST)
+dbg(${DBG_COMMON} "  App-Container Warnings: W401-W404" ID PHASE8_TEST)
 dbg(${DBG_COMMON} "  (Defined in ErrorCodes.md)" ID PHASE8_TEST)
 
 # ==============================================================================

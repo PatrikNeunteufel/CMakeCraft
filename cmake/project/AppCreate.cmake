@@ -2,8 +2,8 @@
 # ==============================
 # Creates App-Container targets from prepared Context
 #
-# Version: 1.1.0
-# Date:    2026-12-16
+# Version: 1.1.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -24,6 +24,10 @@
 #
 # Used by:
 #   - Apps.cmake
+#
+# Changes v1.1.1 (CMakeCraft v0.18.0):
+#   - PCH header not found is W114 (was W402), test without source files is
+#     W113 (was W403): the same codes as for libraries, executables, tests[]
 
 include_guard(GLOBAL)
 
@@ -220,7 +224,7 @@ function(_create_app_core CTX)
             dbg(${DBG_RARE} "    PCH: ${_pch_found_path}" ID APPS)
             dbg(${DBG_RARE} "    PCH include dir: ${_pch_dir}" ID APPS)
         else()
-            cmake_warn("W402" "App '${_name}': PCH enabled but '${_pch_header}' not found in pch/, src/, or root")
+            cmake_warn("W114" "App '${_name}': PCH enabled but '${_pch_header}' not found in pch/, src/, or root")
         endif()
     endif()
     
@@ -707,7 +711,7 @@ function(_create_app_test_target TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FR
     )
     
     if(NOT _sources)
-        cmake_warn("W403" "Test '${TARGET_NAME}': No source files found")
+        cmake_warn("W113" "Test '${TARGET_NAME}': No source files found")
         return()
     endif()
     

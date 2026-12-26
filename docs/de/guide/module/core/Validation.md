@@ -1,7 +1,7 @@
 # Validation.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.2  
-> **Datum:** 2026-11-09  
+> **Version:** 1.1.0  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Validation.md](../../../../en/guide/module/core/Validation.md)  
 > **Modul:** [`cmake/core/Validation.cmake`](../../../../../cmake/core/Validation.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.1.0
 
 ---
 
@@ -40,12 +40,14 @@ Frühe Validierung nach dem Fail-Fast-Prinzip — Fehler werden erkannt bevor si
 | Pflichtfelder | Prüfung auf Existenz |
 | Source-Felder | Genau ein Source-Typ pro External |
 | Schema-Version | Kompatibilitätsprüfung |
+| Typen | Listen, Objekte und Pfade der Solution.json |
 | Best Practices | Include.cmake Qualitätschecks |
 
 ### Verwendung durch
 
 - Solution.cmake
 - Orchestrator.cmake
+- LibraryCollect.cmake, ExecutableCollect.cmake, TestCollect.cmake, AppCollect.cmake
 
 ---
 
@@ -75,14 +77,14 @@ validate_external_source(<EXT_NAME> <EXT_JSON>)
 | `EXT_NAME` | String | ✓ | Name des Externals |
 | `EXT_JSON` | String | ✓ | JSON-String des External-Objekts |
 
-**Erlaubte Source-Felder** (`Validation.cmake:58`):
+**Erlaubte Source-Felder** (`Validation.cmake:68`):
 
 - `system` — System External (`"system": true`, Phase 9; verlangt zusätzlich `package`)
 - `path` — Lokales External
 - `git` — Fetched via Git
 - `archive` — Archive External (vorgebautes Paket, festgelegte Version)
 - `vcpkg`, `conan`, `find_package` — reserviert: Die Prüfung lässt sie durch, der Orchestrator kennt sie aber
-  nicht und bricht mit E012 ab (`No valid source field (system/git/path/archive)`, `Orchestrator.cmake:115`)
+  nicht und bricht mit E012 ab (`No valid source field (system/git/path/archive)`, `Orchestrator.cmake:118`)
 
 **Fehler:**
 
@@ -206,7 +208,7 @@ Prüft die Schema-Version der Solution.json.
 
 > Derzeit nicht aufgerufen (Stand 2026-11-09): kein Modul ruft `validate_solution_schema()` auf,
 > W001 wird deshalb nie ausgelöst. Die Schema-Version prüft `cmake/project/Solution.cmake` selbst
-> (E002 `:82`, `:94`; E003 `:102`; W101 `:107`; W102 `:109`).
+> (E001 `:103`; E004 `:115`; E003 `:123`; W101 `:128`; W102 `:130`).
 
 ```cmake
 validate_solution_schema(<SOLUTION_JSON>)
@@ -264,6 +266,65 @@ validate_local_external_include("${_include_path}" "imgui")
 
 ---
 
+### 3.7 validate_solution_types()
+
+Prüft den Typ jeder Liste, jedes Objekts und jedes Pfads der Solution.json (seit CMakeCraft v0.20.0). Die Helfer aus
+Json.cmake liefern bei einem falschen Typ dasselbe wie bei einem fehlenden Feld; ohne diese Prüfung fiele es still weg.
+
+```cmake
+validate_solution_types(<SOLUTION_JSON>)
+```
+
+**Parameter:**
+
+| Parameter | Typ | Pflicht | Beschreibung |
+|-----------|-----|---------|--------------|
+| `SOLUTION_JSON` | String | ✓ | Kompletter JSON-String der Solution.json |
+
+Die Typen stehen in den Tabellen `_SOLUTION_TYPES_<name>` am Kopf der Funktion, je Eintrag `<Feld>:<Typ>[:<Tabelle>]`:
+
+| Typ | Bedeutung |
+|-----|-----------|
+| `ARRAY`, `OBJECT`, `STRING` | JSON-Typ; `OBJECT` darf eine Tabelle für seinen Inhalt nennen |
+| `LIST` | Liste von Objekten, jedes wird gegen die Tabelle geprüft |
+| `MAP` | Objekt mit freien Schlüsseln, jeder Wert ist ein Objekt |
+
+**Neues Feld:** Liest ein Modul eine neue Liste oder ein neues Objekt, gehört es in die Tabelle. Der Selbsttest
+(Phase 7, Test 11) vergleicht die Tabellen mit den Lesestellen und bricht sonst ab.
+
+**Fehler:**
+
+| Code | Bedingung |
+|------|-----------|
+| E004 | Falscher Typ, auch `null`; die Meldung nennt die Stelle |
+
+---
+
+### 3.8 _json_get_path_or_default()
+
+Liest das Feld `path` mit Vorgabe (seit CMakeCraft v0.20.0).
+
+```cmake
+_json_get_path_or_default(<JSON_STRING> <DEFAULT> <ENTITY> <OUT_VAR>)
+```
+
+**Parameter:**
+
+| Parameter | Typ | Pflicht | Beschreibung |
+|-----------|-----|---------|--------------|
+| `JSON_STRING` | String | ✓ | JSON-Objekt |
+| `DEFAULT` | Path | ✓ | Vorgabe, wenn das Feld fehlt |
+| `ENTITY` | String | ✓ | Name für die Meldung, etwa `Library 'Core'` |
+| `OUT_VAR` | Variable | ✓ | Ausgabe |
+
+**Fehler:**
+
+| Code | Bedingung |
+|------|-----------|
+| E001 | Feld angegeben, aber leer |
+
+---
+
 ## 4. Fehlerbehandlung
 
 ### 4.1 Fatal Errors
@@ -271,6 +332,8 @@ validate_local_external_include("${_include_path}" "imgui")
 | Code | Funktion | Beschreibung |
 |------|----------|--------------|
 | E001 | validate_required_fields | Pflichtfeld fehlt |
+| E001 | _json_get_path_or_default | `path` angegeben, aber leer |
+| E004 | validate_solution_types | Falscher Typ eines Feldes |
 | E012 | validate_external_source | Kein/mehrere Source-Felder |
 | E502 | validate_external_source | `system: true` ohne `package` |
 | E213 | validate_local_external | Include.cmake nicht gefunden |
@@ -355,6 +418,9 @@ endfunction()
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.0** | **2026-12-26** | **CMakeCraft v0.20.0: §3.7 `validate_solution_types()` und §3.8 `_json_get_path_or_default()`** |
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: §3.5 — `Solution.cmake` meldet eine fehlende `schemaVersion` als E001, ein falsches Format als E004** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §3.5 — Zeilenverweise auf `Solution.cmake` nachgeführt** |
 | **1.0.2** | **2026-11-09** | **An den Code angeglichen: erlaubte Source-Felder in §3.1 mit `system`; `vcpkg`/`conan`/`find_package` als reserviert (Orchestrator: E012); E502 in den Fehlertabellen §3.1 und §4.1 (`Validation.cmake:58`, `:94`); `validate_solution_schema()` als nicht aufgerufen vermerkt (§3.5, §4.2, §5.1), W001 damit nie ausgelöst** |
 | 1.0.1 | 2026-10-09 | CMakeCraft v0.10.0: validate_external_source: `archive` als Source-Feld; E012-Meldung nennt `archive` |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |

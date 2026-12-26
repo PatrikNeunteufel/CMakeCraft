@@ -1,12 +1,12 @@
 # AppCollect.cmake — Dokumentation
 
-> **Version:** 1.0.4  
-> **Datum:** 2026-12-16  
+> **Version:** 1.0.6  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung  
 > **Zielgruppe:** Build-System-Entwickler  
 > **Modul:** [cmake/project/AppCollect.cmake](../../../../../cmake/project/AppCollect.cmake)  
-> **Modul-Version:** 1.1.0  
+> **Modul-Version:** 1.1.2  
 > **Basiert auf:** ModuleDoc v0.5  
 > **Sprache:** Deutsch  
 > **English:** [AppCollect.md](../../../../en/guide/module/project/AppCollect.md)
@@ -153,8 +153,9 @@ ctx_get(APP_0 RUNNER_TYPE _type)
 ```
 
 **Fehler:**
-- `E400` wenn `name` Feld fehlt
+- `E401` wenn `name` Feld fehlt
 - `E303`/`E304` wenn ein Test-Target `name` bzw. `type` fehlt
+- `E001` wenn `path` von App oder Test-Target angegeben, aber leer ist
 
 ---
 
@@ -338,16 +339,17 @@ endforeach()
 
 | Code | Bedingung | Meldung |
 |------|-----------|---------|
-| `E400` | `name` Feld fehlt | `App definition missing required 'name' field` |
+| `E401` | `name` Feld fehlt | `App definition missing required 'name' field` |
 | `E303` | Test-Target ohne `name` | `Test target [{n}] missing required 'name' field` |
 | `E304` | Test-Target ohne `type` | `Test target '{name}' missing required 'type' field` |
+| `E001` | `path` angegeben, aber leer | `App '{name}': 'path' field is empty` |
 
 ### 7.2 Ausgelöste Warnungen
 
 | Code | Bedingung |
 |------|-----------|
-| `W401` | `tests.targets` ist vorhanden, aber leer |
 | `W402` | `parallel: true` bei seriellem Test-Typ (performance, system, fuzz, security, ui) |
+| `W404` | `tests.targets` ist vorhanden, aber leer |
 
 ### 7.3 Fehler-Kontext
 
@@ -390,6 +392,8 @@ AppCollect löst nur Parsing-Fehler aus. Validierungsfehler (Pfad existiert nich
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.6** | **2026-12-26** | **CMakeCraft v0.20.0: leerer `path` von App und Test-Target ist E001 (vorher der Vorgabepfad) — § 4, § 7** |
+| **1.0.5** | **2026-12-26** | **App ohne `name` ist E401 (vorher E400), leeres `tests.targets` W404 (vorher W401) — § 4, § 7 (CMakeCraft v0.18.0)** |
 | **1.0.4** | **2026-12-16** | **Neuer Key TESTS_TARGET_{n}_DISCOVER (§ 3.3, § 5.6): `targets[].discover` wird gesammelt (CMakeCraft v0.16.0)** |
 | **1.0.3** | **2026-10-09** | **Neuer Key TESTS_TARGET_{n}_COMPILE_OPTIONS (§ 5.6): `targets[].compile_options` wird gesammelt (CMakeCraft v0.11.0)** |
 | **1.0.2** | **2026-10-05** | **Neuer Key TESTS_TARGET_{n}_EXTERNAL_OPTIONS (§ 5.6): `targets[].external_options` wird gesammelt — bisher wurde der Schlüssel am App-Test ignoriert** |

@@ -1,7 +1,7 @@
 # ExecutableCreate.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.1  
-> **Datum:** 2026-10-09  
+> **Version:** 1.0.3  
+> **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
 > **Basiert auf:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [ExecutableCreate.md](../../../../en/guide/module/project/ExecutableCreate.md)  
 > **Modul:** [`cmake/project/ExecutableCreate.cmake`](../../../../../cmake/project/ExecutableCreate.cmake)  
-> **Modul-Version:** 1.0.0
+> **Modul-Version:** 1.0.2
 
 ---
 
@@ -115,20 +115,20 @@ _create_executable_target(CTX)
     │   └── {version} in DEFINES durch VERSION ersetzen
     │
     ├── 2. Source-Verzeichnis validieren
-    │   └── E001 wenn nicht existiert
+    │   └── E108 wenn nicht existiert
     │
     ├── 3. Target erstellen
     │   ├── GUI → WIN32/MACOSX_BUNDLE
     │   └── Andere → Standard executable
     │
     ├── 4. Sources sammeln (GLOB)
-    │   └── W101 wenn keine Sources
+    │   └── W113 wenn keine Sources
     │
     ├── 5. Include-Directories setzen
     │   └── + pch/ wenn vorhanden
     │
     ├── 6. PCH aktivieren (wenn enabled)
-    │   └── W101 wenn Header nicht gefunden
+    │   └── W114 wenn Header nicht gefunden
     │
     ├── 7. Interne Dependencies linken
     │   └── E101 wenn Target nicht existiert
@@ -215,7 +215,7 @@ Keine speziellen Anpassungen für GUI-Typ.
 
 | Code | Bedingung | Lösung |
 |------|-----------|--------|
-| E001 | Source-Pfad existiert nicht | Pfad prüfen/anlegen |
+| E108 | Source-Pfad existiert nicht | Pfad prüfen/anlegen |
 | E010 | External nicht in centraler Definition | External zu Solution.json hinzufügen |
 | E101 | Interne Dependency existiert nicht | Library vor Executable definieren |
 
@@ -223,8 +223,8 @@ Keine speziellen Anpassungen für GUI-Typ.
 
 | Code | Bedingung | Empfehlung |
 |------|-----------|------------|
-| W101 | Keine Sources gefunden | Source-Dateien hinzufügen |
-| W101 | PCH-Header nicht gefunden | Header-Datei erstellen |
+| W113 | Keine Sources gefunden | Source-Dateien hinzufügen |
+| W114 | PCH-Header nicht gefunden | Header-Datei erstellen |
 
 ---
 
@@ -242,6 +242,8 @@ Keine speziellen Anpassungen für GUI-Typ.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.19.0: E108 für den fehlenden Source-Pfad (vorher E001)** |
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: W113 (keine Sources) und W114 (PCH-Header) statt W101** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: `{version}` in DEFINES steht für die Version des Targets** |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |
 | 0.5.1 | 2025-12-17 | collect_sources() Integration, SourceCollect.cmake Dependency |

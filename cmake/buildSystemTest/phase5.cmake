@@ -85,7 +85,7 @@ get_target_property(_link_libs MinimalConsole LINK_LIBRARIES)
 string(FIND "${_link_libs}" "bass" _bass_pos)
 
 if(_bass_pos EQUAL -1)
-    cmake_warn("W101" "MinimalConsole may not have bass linked (link libs: ${_link_libs})")
+    cmake_warn("W999" "MinimalConsole may not have bass linked (link libs: ${_link_libs})")
 else()
     dbg(${DBG_COMMON} "  MinimalConsole has bass in link libraries" ID PHASE5_TEST)
 endif()

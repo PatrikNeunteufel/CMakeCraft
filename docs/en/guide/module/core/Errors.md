@@ -1,7 +1,7 @@
 # Errors.cmake — Module Documentation
 
-> **Version:** 1.0.2  
-> **Date:** 2026-11-09  
+> **Version:** 1.0.5  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In development (pre-release)  
 > **Based on:** ModuleDoc v0.5, master_concept v0.5, guidelines v0.5, ErrorCodes v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Errors.md](../../../../de/guide/module/core/Errors.md)  
 > **Module:** [`cmake/core/Errors.cmake`](../../../../../cmake/core/Errors.cmake)  
-> **Module Version:** 1.0.0
+> **Module Version:** 1.1.8
 
 ---
 
@@ -49,7 +49,7 @@ All errors use standardized codes (E0xx, W0xx, etc.) for consistent, traceable e
 - All modules for error handling
 - CompilerOptions.cmake (W201)
 - SourceCollect.cmake (E104, W110)
-- Validation.cmake (E001, E002)
+- Validation.cmake (E001, E012, E213, E215, E502)
 - And many more...
 
 ---
@@ -107,7 +107,7 @@ cmake_fatal(<CODE> <MESSAGE>...)
 **Multi-part messages** (since module 1.1.0, CMakeCraft v0.14.1): all arguments after `CODE`
 are joined without separator, so a long message can be written as several quoted lines. The
 function reads `ARGV1` … `ARGV<n-1>` instead of `ARGN`, so that a part containing a semicolon
-(e.g. `path;git`) stays intact (`cmake/core/Errors.cmake:65–69`, `:145–152`). Up to module
+(e.g. `path;git`) stays intact. Up to module
 0.1.5 only the first part arrived; E012, E502, E220, E503 and W501 were affected.
 
 **Returns:** Nothing (aborts the build)
@@ -145,7 +145,7 @@ cmake_warn(<CODE> <MESSAGE>...)
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `CODE` | String | ✓ | Warning code (e.g. `W001`, `W201`) |
-| `MESSAGE...` | String(s) | ✓ | Warning description; parts joined as with `cmake_fatal()` (`cmake/core/Errors.cmake:212–219`) |
+| `MESSAGE...` | String(s) | ✓ | Warning description; parts joined as with `cmake_fatal()` |
 
 **Returns:** Nothing (outputs a warning)
 
@@ -323,10 +323,10 @@ endfunction()
 ### 6.4 Catalog Since Module 1.1.0
 
 The header comment of the functions additionally names the ranges E3xx (tests), E4xx (apps),
-E5xx (system externals), W4xx (apps) and W5xx (system externals) (`cmake/core/Errors.cmake:117–138`,
-`:199–205`). The system handler raises E504 and E505 since CMakeCraft v0.14.1; E501 and W502
+E5xx (system externals), W4xx (apps) and W5xx (system externals). The system handler raises E504 and E505 since CMakeCraft v0.14.1; E501 and W502
 are dropped. Codes that nothing raises are marked there as "currently not raised": E103,
-E217, W001, W002, W105–W108, W301 (`Errors.cmake:97`, `:110`, `:168–171`, `:179–183`, `:193`).
+E217, W001, W002, W105–W108, W301. Since module 1.1.6 (CMakeCraft v0.18.0)
+every W1xx and W4xx code has one meaning there, since 1.1.7 (v0.19.0) E001 and E002 too; E400 is noted as no longer raised.
 
 ---
 
@@ -390,6 +390,9 @@ endfunction()
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.5** | **2026-12-26** | **CMakeCraft v0.20.0: catalog — E004 also names the wrong type** |
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: §6.4 — catalog with E006, E007, E108 and E109, E001 and E002 with one meaning each; codes of Validation.cmake corrected** |
+| **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.4 — catalog with W113, W114, W306, W404, E004 extended, E400 no longer raised; line numbers of the catalog removed, they shift with every entry; module version brought up to date** |
 | **1.0.2** | **2026-11-09** | **`cmake_fatal`/`cmake_warn` with several message parts (`<MESSAGE>...`, module 1.1.0, CMakeCraft v0.14.1); §6.4 catalog: E3xx–E5xx, W4xx, W5xx, E504/E505 raised, E501/W502 dropped, never-raised codes marked** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: E220, W112, W304 documented (module v0.1.4)** |
 | 1.0.0 | 2025-12-26 | Release 1 (carried over from newCMake, `2e00db7`) |

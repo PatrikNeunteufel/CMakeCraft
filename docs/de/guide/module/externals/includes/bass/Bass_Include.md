@@ -259,7 +259,7 @@ externals/bass/
 
 > Derzeit nicht ausgelöst (Stand 2026-11-09). Der Fall wird nicht gemeldet:
 > `cmake/externals/includes/bass/Include.cmake` kennt kein W105, seine einzige Warnung ist
-> `[<name>] Unsupported platform` (`:91`). W105 steht in `cmake/core/Errors.cmake:179` für
+> `[<name>] Unsupported platform` (`:91`). W105 steht in `cmake/core/Errors.cmake` für
 > „Version not SemVer compliant“ und wird ebenfalls nie ausgelöst.
 
 ---

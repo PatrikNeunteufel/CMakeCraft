@@ -2,8 +2,8 @@
 # ================================
 # Collects App-Container data from JSON into a Context
 #
-# Version: 1.1.0
-# Date:    2026-12-16
+# Version: 1.1.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -39,6 +39,13 @@
 #
 # Used by:
 #   - Apps.cmake
+#
+# Changes v1.1.2 (CMakeCraft v0.20.0):
+#   - "path" of an app or app test given but empty is E001 (was the default)
+#
+# Changes v1.1.1 (CMakeCraft v0.18.0):
+#   - App without name is E401 as in Apps.cmake (was E400)
+#   - Empty tests.targets is W404 (was W401)
 
 include_guard(GLOBAL)
 
@@ -180,7 +187,7 @@ function(_collect_app APP_JSON CTX)
     # Name (required)
     _json_has_key("${APP_JSON}" "name" _has_name)
     if(NOT _has_name)
-        cmake_fatal("E400" "App definition missing required 'name' field")
+        cmake_fatal("E401" "App definition missing required 'name' field")
     endif()
     string(JSON _name GET "${APP_JSON}" "name")
     
@@ -194,7 +201,7 @@ function(_collect_app APP_JSON CTX)
     _json_get_string_or_default("${APP_JSON}" "version" "" _version)
     
     # Path (optional, defaults to projects/apps/{name})
-    _json_get_string_or_default("${APP_JSON}" "path" "projects/apps/${_name}" _path)
+    _json_get_path_or_default("${APP_JSON}" "projects/apps/${_name}" "App '${_name}'" _path)
     
     # Skip (optional)
     set(_skip FALSE)
@@ -335,7 +342,7 @@ function(_collect_app APP_JSON CTX)
         if(_targets_count EQUAL 0)
             _json_has_key("${_tests_obj}" "targets" _has_targets_key)
             if(_has_targets_key)
-                cmake_warn("W401" "App '${_name}': tests.targets is empty")
+                cmake_warn("W404" "App '${_name}': tests.targets is empty")
             endif()
         endif()
         
@@ -370,7 +377,7 @@ function(_collect_app APP_JSON CTX)
                 endif()
                 
                 # --- Optional: path (default: tests/{type}/{name}) ---
-                _json_get_string_or_default("${_target_json}" "path" "tests/${_t_type}/${_t_name}" _t_path)
+                _json_get_path_or_default("${_target_json}" "tests/${_t_type}/${_t_name}" "App '${_name}', test '${_t_name}'" _t_path)
                 
                 # --- Optional: framework (default: global) ---
                 _json_get_string_or_default("${_target_json}" "framework" "" _t_framework)

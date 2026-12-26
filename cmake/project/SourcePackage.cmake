@@ -3,8 +3,8 @@
 # Source package of one library - target package_<name> for an entry
 # { "name": ..., "library": ... } of "packages"
 #
-# Version: 1.0.0
-# Date:    2026-11-07
+# Version: 1.0.1
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -35,6 +35,9 @@
 #
 # Used by:
 #   - Packages.cmake
+#
+# Changes v1.0.1 (CMakeCraft v0.19.0):
+#   - A field not allowed together with "library" is E006 (was E001)
 
 include_guard(GLOBAL)
 
@@ -277,10 +280,11 @@ endfunction()
         library - Mandatory: the library (STATIC) packed as sources
         archive - Optional: folder and archive name, {version} is the
                   version of the library (default: "<name>-v{version}")
-    "contents", "config" and "version_file" are not allowed here (E001).
+    "contents", "config" and "version_file" are not allowed here (E006).
 
     Errors:
-        E001 - field not allowed together with "library"
+        E001 - "library" is empty
+        E006 - field not allowed together with "library"
         E106 - the library cannot be described in plain CMake (type, C++20
                modules, a file or include folder outside the library, an
                external that is not local or not a header-only target)
@@ -293,7 +297,7 @@ function(_create_source_package_target PKG_JSON NAME)
     foreach(_key IN ITEMS contents config version_file)
         _json_has_key("${PKG_JSON}" "${_key}" _has_key)
         if(_has_key)
-            cmake_fatal("E001" "Package '${NAME}': field '${_key}' is not allowed together with 'library'")
+            cmake_fatal("E006" "Package '${NAME}': field '${_key}' is not allowed together with 'library'")
         endif()
     endforeach()
 

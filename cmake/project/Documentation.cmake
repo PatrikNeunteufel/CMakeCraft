@@ -2,8 +2,8 @@
 # ==================================
 # Documentation target - runs Doxygen with the project's own Doxyfile
 #
-# Version: 1.0.0
-# Date:    2026-11-26
+# Version: 1.0.2
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -32,6 +32,12 @@
 #
 # Used by:
 #   - CMakeCraft.cmake
+#
+# Changes v1.0.2 (CMakeCraft v0.20.0):
+#   - Types are checked in Solution.cmake (validate_solution_types)
+#
+# Changes v1.0.1 (CMakeCraft v0.19.0):
+#   - "documentation" or "doxygen" is not an object: E004 (was E001)
 
 include_guard(GLOBAL)
 
@@ -107,17 +113,12 @@ endfunction()
 get_property(_doc_solution_json GLOBAL PROPERTY SOLUTION_JSON)
 _json_get_type("${_doc_solution_json}" "documentation" _doc_type)
 
-if(NOT "${_doc_type}" STREQUAL "")
-    if(NOT "${_doc_type}" STREQUAL "OBJECT")
-        cmake_fatal("E001" "Solution.json: 'documentation' must be an object")
-    endif()
+if("${_doc_type}" STREQUAL "OBJECT")
     _json_get_object("${_doc_solution_json}" "documentation" _doc_obj)
     _json_get_type("${_doc_obj}" "doxygen" _doc_doxygen_type)
     if("${_doc_doxygen_type}" STREQUAL "OBJECT")
         _json_get_object("${_doc_obj}" "doxygen" _doc_doxygen)
         _create_doxygen_target("${_doc_doxygen}")
-    elseif(NOT "${_doc_doxygen_type}" STREQUAL "")
-        cmake_fatal("E001" "Solution.json: 'documentation.doxygen' must be an object")
     endif()
 endif()
 
