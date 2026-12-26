@@ -74,7 +74,7 @@ Name and properties of a case must be written together, otherwise a name with `;
 
 No pipeline step of its own: [TestCreate.cmake](TestCreate.md) (phase 7) and [AppCreate.cmake](AppCreate.md)
 (phase 8) include the module and call `_craft_discover_tests()` instead of `add_test()`
-(`TestCreate.cmake:331-333`, `AppCreate.cmake:824-826`).
+(`TestCreate.cmake:342-344`, `AppCreate.cmake:847-849`).
 
 ---
 
@@ -112,7 +112,7 @@ Flow (`TestDiscover.cmake:184-210`):
 2. Single-value properties of every case: `TIMEOUT <TIMEOUT>`, for `PARALLEL` = `FALSE` `RUN_SERIAL TRUE`, for
    catch2 `SKIP_RETURN_CODE 4` (Catch2 v3 exits with 4 when every selected case was skipped).
 3. catch2 and doctest → `_craft_discover_listed()` (§3.2); googletest → `_craft_discover_gtest()` (§3.3); otherwise
-   E302 (caught earlier in practice: `TestCreate.cmake:253`, `AppCreate.cmake:638`).
+   E302 (caught earlier in practice: `TestCreate.cmake:258`, `AppCreate.cmake:655`).
 
 ### 3.2 _craft_discover_listed()
 

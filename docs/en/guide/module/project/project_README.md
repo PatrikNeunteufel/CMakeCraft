@@ -1,7 +1,7 @@
 # Project — Project Pipeline Modules
 
-> **Version:** 1.1.1  
-> **Date:** 2026-12-16  
+> **Version:** 1.1.2  
+> **Date:** 2026-12-26  
 > **Language:** English  
 > **German:** [README.md](../../../../de/guide/module/project/project_README.md)
 
@@ -38,6 +38,9 @@
 
 **Building the API reference?** (Phase 12)
 1. [Documentation.md](Documentation.md) — Block `documentation.doxygen` → target `docs`
+
+**Build in translations?** (phase 14)
+1. [Translations.md](Translations.md) — list `<Target>_TRANSLATIONS` → resource `:/i18n` (Qt)
 
 ---
 
@@ -117,6 +120,12 @@ Solution.cmake          ← Loads and parses Solution.json
 | [TestDiscover.md](TestDiscover.md) | `discover`: every test case its own CTest test (phase 13; also for app tests) |
 | [TestDiscoverList.md](TestDiscoverList.md) | Script under ctest: list the cases of catch2 and doctest, `add_test` with properties per case |
 
+### Translations (phase 14)
+
+| File | Description |
+|-------|--------------|
+| [Translations.md](Translations.md) | Check and build in `<Target>_TRANSLATIONS`; from Library-, Executable-, App- and TestCreate |
+
 ### App Containers (Phase 8)
 
 | File | Description |
@@ -185,5 +194,6 @@ All pipelines follow the same Collect/Create pattern:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.2** | **2026-12-26** | **CMakeCraft v0.21.0: Translations.md in quick start and file list** |
 | **1.1.1** | **2026-12-16** | **CMakeCraft v0.16.1: TestDiscoverList.md in quick start, pipeline and file list** |
 | **1.1.0** | **2026-12-16** | **CMakeCraft v0.16.0: TestDiscover.md (field `discover`, phase 13) in quick start, pipeline and file list; Changelog section new (earlier states only in the Git history)** |

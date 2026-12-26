@@ -2,7 +2,7 @@
 # ==============================
 # Creates App-Container targets from prepared Context
 #
-# Version: 1.1.1
+# Version: 1.2.0
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -25,6 +25,10 @@
 # Used by:
 #   - Apps.cmake
 #
+# Changes v1.2.0 (CMakeCraft v0.21.0):
+#   - Translations of core, runner and app tests (<Target>_TRANSLATIONS,
+#     Translations.cmake)
+#
 # Changes v1.1.1 (CMakeCraft v0.18.0):
 #   - PCH header not found is W114 (was W402), test without source files is
 #     W113 (was W403): the same codes as for libraries, executables, tests[]
@@ -32,6 +36,7 @@
 include_guard(GLOBAL)
 
 include("${CMAKECRAFT_DIR}/project/TestDiscover.cmake")
+include("${CMAKECRAFT_DIR}/project/Translations.cmake")
 
 # ==============================================================================
 # _create_app_core - Creates the Core STATIC library
@@ -277,7 +282,13 @@ function(_create_app_core CTX)
         
         dbg(${DBG_RARE} "    External: ${_ext} applied (Core, PUBLIC)" ID APPS)
     endforeach()
-    
+
+    # --------------------------------------------------------------------------
+    # Translations (<Target>_TRANSLATIONS in Source.cmake)
+    # --------------------------------------------------------------------------
+
+    _craft_apply_translations(${_target_name})
+
     # --------------------------------------------------------------------------
     # Apply Standard Modules
     # --------------------------------------------------------------------------
@@ -458,7 +469,13 @@ function(_create_app_runner CTX)
         
         dbg(${DBG_RARE} "    External: ${_ext} applied (Runner)" ID APPS)
     endforeach()
-    
+
+    # --------------------------------------------------------------------------
+    # Translations (<Target>_TRANSLATIONS in Source.cmake)
+    # --------------------------------------------------------------------------
+
+    _craft_apply_translations(${_target_name})
+
     # --------------------------------------------------------------------------
     # Apply Standard Modules
     # --------------------------------------------------------------------------
@@ -796,7 +813,13 @@ function(_create_app_test_target TARGET_NAME SRC_DIR CORE_TARGET DEPENDENCIES FR
 
         apply_external_to_target("${TARGET_NAME}" "${_ext}" "${_options_json}")
     endforeach()
-    
+
+    # --------------------------------------------------------------------------
+    # Translations (<Target>_TRANSLATIONS in Source.cmake)
+    # --------------------------------------------------------------------------
+
+    _craft_apply_translations(${TARGET_NAME})
+
     # --------------------------------------------------------------------------
     # Apply Standard Modules
     # --------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # ErrorCodes — Referenz
 
-> **Version:** 1.13.0  
+> **Version:** 1.14.0  
 > **Datum:** 2026-12-26  
 > **Typ:** Reference  
 > **Status:** Stabil  
@@ -403,7 +403,7 @@ setzen — oder `compile_options` entfernen.
 | **Seit** | v0.14.0 |
 
 **Beschreibung:** Ein Eintrag `{ "library": … }` im Block `packages` nennt eine Library, die
-sich nicht in einfachem CMake beschreiben lässt: sie ist nicht `STATIC`, hat C++20-Module, eine
+sich nicht in einfachem CMake beschreiben lässt: sie ist nicht `STATIC`, hat C++20-Module oder Übersetzungen, eine
 Datei oder ein Include-Ordner liegt außerhalb von `path` und `public_headers`, oder ein
 External ist nicht lokal (system, fetched, archive) beziehungsweise bringt mehr als ein
 Header-only-`INTERFACE`-Ziel mit Include-Ordnern im eigenen Ordner, Defines, Compile-Optionen
@@ -446,11 +446,14 @@ nicht gibt (relativ zum Projekt-Root). Die Meldung nennt den vollständigen Pfad
 [E108] Executable 'MyApp': Source path does not exist: projects/exec/MyApp/src
 [E108] Package 'K': folder does not exist: assets
 [E108] Package 'K': version_file not found: VERSION.in
+[E108] Target 'MyApp': translation file does not exist: <root>/translations/myapp_de.ts
 ```
 
 **Ursache:** Ein Pfad aus der Solution.json fehlt auf der Platte: `path` einer Library oder eines Executables (auch der
 Vorgabepfad ohne `path`), `from` oder `version_file` eines Pakets. Bis v0.18.0 war es E001. Eigene Codes haben Tests
 (E305), Apps (E402), lokale Externals (E214) und die Doxyfile (E107).
+
+Seit v0.21.0 gehört auch eine Datei aus `<Target>_TRANSLATIONS` (Source.cmake) dazu.
 
 **Lösung:** Den Pfad berichtigen oder den Ordner bzw. die Datei anlegen.
 
@@ -472,6 +475,46 @@ Vorgabepfad ohne `path`), `from` oder `version_file` eines Pakets. Bis v0.18.0 w
 E001.
 
 **Lösung:** `public_headers` bei der Library angeben oder den Eintrag streichen.
+
+---
+
+#### E110 — Übersetzungen ohne Qt6
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.21.0 |
+
+**Meldung:**
+```
+[E110] Target 'MyApp' has MyApp_TRANSLATIONS but does not use Qt6. Add the Qt6 external to the 'externals' of this target.
+```
+
+**Ursache:** Source.cmake setzt `<Target>_TRANSLATIONS`, das Ziel nennt das Qt6-External aber nicht selbst. Ein Eintrag
+nur an einer Bibliothek, die das Ziel benutzt, genügt nicht.
+
+**Lösung:** Qt6 unter `externals` des Ziels eintragen (App: `core.externals` oder `runner.externals`) oder die Liste
+streichen.
+
+---
+
+#### E111 — Übersetzungsdatei falsch benannt
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.21.0 |
+
+**Meldung:**
+```
+[E111] Target 'MyApp': translation file must be named <name>_<language>.ts, e.g. myapp_de.ts or myapp_pt_BR.ts: <Datei>
+[E111] Target 'MyApp': two translation files are named myapp_de.ts - both would become the same resource: <Datei>
+```
+
+**Ursache:** Der Dateiname endet nicht auf eine Sprache und `.ts`, oder zwei Dateien des Ziels heißen gleich. Aus dem
+Namen entsteht der Pfad im Programm (`:/i18n/myapp_de.qm`).
+
+**Lösung:** Die Datei umbenennen. Siehe [Translations.md](../module/project/Translations.md).
 
 ---
 
@@ -1058,6 +1101,27 @@ unpassender Version betrachtet. Ohne `version` ist derselbe Fall E503.
 
 ---
 
+#### E506 — Qt kann nicht übersetzen
+
+| Aspekt | Wert |
+|--------|------|
+| **Schweregrad** | ⛔ FATAL |
+| **Seit** | v0.21.0 |
+
+**Meldung:**
+```
+[E506] Target 'MyApp' has translations, but this Qt has no lrelease (package Qt6LinguistTools): C:/Qt/6.10.1/msvc2022_64/lib/cmake/Qt6
+[E506] Target 'MyApp' has translations for 'de', but this Qt has no qtbase_de.qm (texts of Qt itself, e.g. of buttons). Searched in: C:/Qt/6.10.1/msvc2022_64/translations
+```
+
+**Ursache:** Ein Ziel hat `<Target>_TRANSLATIONS`, der gefundenen Qt-Installation fehlt aber `lrelease` oder der Katalog
+von Qt selbst für diese Sprache. Ohne sie bliebe das Programm still in der Sprache des Quelltexts.
+
+**Lösung:** Die Qt-Linguist-Werkzeuge und die Übersetzungen dieser Qt-Installation nachinstallieren. Unter Linux sind das
+eigene Pakete. Bei einem Tippfehler im Dateinamen (`myapp_xx.ts`) die Datei umbenennen.
+
+---
+
 ## 4. Warnings (W)
 
 ### 4.1 W0xx — Deprecation Warnings
@@ -1574,8 +1638,10 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | E105 | Target | compile_options an einer INTERFACE-Library |
 | E106 | Target | Quellpaket nicht in einfachem CMake abbildbar |
 | E107 | Target | Doxyfile aus `documentation.doxygen` nicht gefunden |
-| E108 | Target | Pfad existiert nicht (Library, Executable, Paket) |
+| E108 | Target | Pfad existiert nicht (Library, Executable, Paket, Übersetzungsdatei) |
 | E109 | Target | Paket: Library aus `headers_of` ohne öffentliche Header |
+| E110 | Target | Übersetzungen, aber kein Qt6 am Ziel |
+| E111 | Target | Übersetzungsdatei falsch benannt oder doppelt |
 | E201 | External | Fetched External: kein Target in Registry |
 | E202 | External | External Fetch fehlgeschlagen |
 | E203 | External | Target eines Externals nicht gefunden |
@@ -1607,6 +1673,7 @@ Nur im Selbsttest (`RUN_BUILD_SYSTEM_TESTS=ON`, Preset `craft-selftest`); Dateie
 | E503 | System | find_package fehlgeschlagen |
 | E504 | System | Komponente nicht gefunden |
 | E505 | System | Version nicht erfüllt |
+| E506 | System | Qt ohne `lrelease` oder ohne `qtbase_<Sprache>.qm` |
 
 ### 5.2 Warnings (W)
 
@@ -1677,6 +1744,7 @@ cmake_assert(condition "Internal error: invalid state")
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.14.0** | **2026-12-26** | **CMakeCraft v0.21.0: Neu: E110, E111 und E506 (Übersetzungen); E108 auch für eine Übersetzungsdatei, E106 auch für eine Library mit Übersetzungen** |
 | **1.13.0** | **2026-12-26** | **CMakeCraft v0.20.0: E004 auch für den falschen Typ von Listen, Objekten und Pfaden, mit Ort in der Datei; E001 auch für einen leeren `path` und eine leere Quelle im Paket** |
 | **1.12.0** | **2026-12-26** | **CMakeCraft v0.19.0: E001 (Pflichtfeld fehlt oder leer) und E002 (keine Solution.json) haben je eine Bedeutung. Neu: E006 (Feldkombination), E007 (Pflichtargument), E108 (Pfad existiert nicht), E109 (`headers_of` ohne Header). E004 auch für ungültiges JSON, das Format von `schemaVersion` und den Typ von `documentation`; E012 und E215 heißen „nicht genau eines“** |
 | **1.11.0** | **2026-12-26** | **CMakeCraft v0.18.0: W101, W401–W403 und E003 haben je eine Bedeutung. Neu: W113 (Target ohne Quelldateien), W114 (PCH-Header), W306 (External nicht bereit), W404 (`tests.targets` leer). E004 gilt für jeden ungültigen Wert, auch `sources.mode` (vorher Warnung W101) und Library-Typ (vorher E003); E400 nicht mehr ausgelöst (E401); W111 auch im Mode `explicit`** |

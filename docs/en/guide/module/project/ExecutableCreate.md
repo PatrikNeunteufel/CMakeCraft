@@ -1,6 +1,6 @@
 # ExecutableCreate.cmake — Module Documentation
 
-> **Version:** 1.0.3  
+> **Version:** 1.0.4  
 > **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [ExecutableCreate.md](../../../../de/guide/module/project/ExecutableCreate.md)  
 > **Module:** [`cmake/project/ExecutableCreate.cmake`](../../../../../cmake/project/ExecutableCreate.cmake)  
-> **Module Version:** 1.0.2
+> **Module Version:** 1.1.0
 
 ---
 
@@ -216,6 +216,7 @@ No special adjustments for the GUI type.
 | Code | Condition | Solution |
 |------|-----------|----------|
 | E108 | Source path does not exist | Check/create the path |
+| E110, E111, E506 | Translations (`<Target>_TRANSLATIONS`) | See [Translations.md](Translations.md) §4 |
 | E010 | External not in the central definition | Add the external to Solution.json |
 | E101 | Internal dependency does not exist | Define the library before the executable |
 
@@ -242,6 +243,7 @@ No special adjustments for the GUI type.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.21.0: translations of the target after the externals ([Translations.md](Translations.md))** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.19.0: E108 for the missing source path (was E001)** |
 | **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: W113 (no sources) and W114 (PCH header) instead of W101** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: `{version}` in DEFINES stands for the version of the target** |

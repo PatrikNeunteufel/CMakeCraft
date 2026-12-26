@@ -74,7 +74,7 @@ können kein `;` enthalten (`TestDiscover.cmake:33-35`).
 
 Kein eigener Pipeline-Schritt: [TestCreate.cmake](TestCreate.md) (Phase 7) und [AppCreate.cmake](AppCreate.md)
 (Phase 8) binden das Modul ein und rufen `_craft_discover_tests()` an Stelle von `add_test()` auf
-(`TestCreate.cmake:331-333`, `AppCreate.cmake:824-826`).
+(`TestCreate.cmake:342-344`, `AppCreate.cmake:847-849`).
 
 ---
 
@@ -112,7 +112,7 @@ Ablauf (`TestDiscover.cmake:184-210`):
 2. Einwertige Eigenschaften jedes Falls: `TIMEOUT <TIMEOUT>`, bei `PARALLEL` = `FALSE` `RUN_SERIAL TRUE`, bei
    catch2 `SKIP_RETURN_CODE 4` (Catch2 v3 endet mit 4, wenn jeder gewählte Fall übersprungen wurde).
 3. catch2 und doctest → `_craft_discover_listed()` (§3.2); googletest → `_craft_discover_gtest()` (§3.3); sonst
-   E302 (in der Praxis vorher abgefangen: `TestCreate.cmake:253`, `AppCreate.cmake:638`).
+   E302 (in der Praxis vorher abgefangen: `TestCreate.cmake:258`, `AppCreate.cmake:655`).
 
 ### 3.2 _craft_discover_listed()
 

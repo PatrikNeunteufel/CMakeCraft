@@ -1,6 +1,6 @@
 # Building and Consuming Packages — Reference
 
-> **Version:** 1.2.2  
+> **Version:** 1.2.3  
 > **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
@@ -214,7 +214,7 @@ target_link_libraries(ic_rechnung PRIVATE LumiKern::LumiKern)
 > folder into a repo, `* -text` there.
 
 What a source package cannot express aborts at configure time with **E106**: a library that is
-not `STATIC`, C++20 modules, a file or an include folder outside `path` and `public_headers`, an
+not `STATIC`, C++20 modules, translations, a file or an include folder outside `path` and `public_headers`, an
 external as above.
 
 ---
@@ -427,6 +427,7 @@ name every source tried and the reason.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.2.3** | **2026-12-26** | **CMakeCraft v0.21.0: E106 also for a library with translations (§2.5)** |
 | **1.2.2** | **2026-12-26** | **CMakeCraft v0.20.0: E001 for an empty source, E004 for wrong types** |
 | **1.2.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006, E108 and E109 instead of E001** |
 | **1.2.0** | **2026-11-07** | **CMakeCraft v0.14.0: source package of a library (`library`, §2.5) with generated `CMakeLists.txt`, `VERSION` and `SHA256SUMS`; `compile_options` for libraries (§6); E105, E106** |

@@ -1,7 +1,7 @@
 # Qt6 Integration – Benutzerhandbuch
 
-> **Version:** 1.0.1  
-> **Datum:** 2026-11-09  
+> **Version:** 1.1.0  
+> **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Stabil  
 > **Zielgruppe:** C++ Entwickler  
@@ -40,6 +40,7 @@ Die Qt6-Integration ermöglicht die Verwendung von Qt6 in CMake Architecture Pro
 - Ausdrücklicher Einstiegspunkt für Windows-GUI-Programme (MSVC und Clang)
 - Automatisches DLL-Deployment (Windows, windeployqt)
 - RPATH-Konfiguration (Linux/macOS)
+- Übersetzungen (`.ts`) als Ressource im Programm (§5.8)
 - Komponentenauswahl
 
 **Wichtig:** Qt6 ist ein **System External** – die Installation erfolgt außerhalb des Projekts.
@@ -311,6 +312,35 @@ in `components` aufführen.
     "backup": "E:/Backup/Qt/6.10.1/msvc2022_64"
 }
 ```
+
+### 5.8 Übersetzungen (`.ts`)
+
+Seit v0.21.0. Die Dateien stehen in `Source.cmake` des Ziels, in einer eigenen Liste:
+
+```cmake
+set(MyApp_TRANSLATIONS
+    "${CMAKE_CURRENT_LIST_DIR}/../translations/myapp_de.ts"
+)
+```
+
+Der Name endet auf die Sprache (`_de`, `_pt_BR`). Im Programm liegen danach zwei Dateien je Sprache, die eigenen Texte
+und die von Qt selbst (etwa „Abbrechen“):
+
+```cpp
+QTranslator qtTexts;
+QTranslator ownTexts;
+if (qtTexts.load(":/i18n/qtbase_de.qm"))  QCoreApplication::installTranslator(&qtTexts);
+if (ownTexts.load(":/i18n/myapp_de.qm"))  QCoreApplication::installTranslator(&ownTexts);
+```
+
+- Beide Objekte müssen so lange leben wie das Programm.
+- Eine geänderte `.ts` wird beim nächsten Bau übernommen. Unfertige Texte bleiben in der Sprache des Quelltexts.
+- Steht die Liste an einer **statischen Bibliothek** (auch am Core einer App), muss das Programm vorher
+  `Q_INIT_RESOURCE(<Target>_i18n)` aufrufen, außerhalb eines Namensraums; aus `MyApp.Core` wird `MyApp_Core_i18n`.
+- Das Ziel selbst braucht Qt6 unter `externals`. Die Qt-Installation braucht die Linguist-Werkzeuge und die
+  Übersetzungen, sonst E506.
+
+Einzelheiten: [Translations.md](../module/project/Translations.md).
 
 ---
 
@@ -790,6 +820,7 @@ cmake --preset ... --debug-find-pkg=Qt6
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.1.0 | 2026-12-26 | CMakeCraft v0.21.0: neuer §5.8 Übersetzungen |
 | 1.0.1 | 2026-11-09 | An den Code angeglichen: Qt6 als System External (`"system": true`, `"package": "Qt6"`, `components`, `hints`, `backup`) statt lokalem `externals/qt6/Include.cmake`; Pfad-Auflösung nach `PathResolver.cmake`, Felder-Tabelle, AUTOMOC/Einstiegspunkt/windeployqt aus `packages/Qt6.cmake`, Meldungen W501/E502, Stolpersteine und Troubleshooting ohne Include.cmake-Versionen, Presets und Ausgabepfade; CMakeCraft v0.14.1: `find_package` ohne `REQUIRED` (§5.1), Fehlerfall §10.5 mit E503, E503/E504/E505 in §11 |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |
 | **0.5.0** | **2025-12-14** | **Blueprint v0.5.0 Konformität: Voraussetzungen, Stolpersteine/Troubleshooting getrennt, Siehe auch** |

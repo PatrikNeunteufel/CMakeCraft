@@ -1,6 +1,6 @@
 # ExecutableCreate.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.3  
+> **Version:** 1.0.4  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [ExecutableCreate.md](../../../../en/guide/module/project/ExecutableCreate.md)  
 > **Modul:** [`cmake/project/ExecutableCreate.cmake`](../../../../../cmake/project/ExecutableCreate.cmake)  
-> **Modul-Version:** 1.0.2
+> **Modul-Version:** 1.1.0
 
 ---
 
@@ -216,6 +216,7 @@ Keine speziellen Anpassungen für GUI-Typ.
 | Code | Bedingung | Lösung |
 |------|-----------|--------|
 | E108 | Source-Pfad existiert nicht | Pfad prüfen/anlegen |
+| E110, E111, E506 | Übersetzungen (`<Target>_TRANSLATIONS`) | Siehe [Translations.md](Translations.md) §4 |
 | E010 | External nicht in centraler Definition | External zu Solution.json hinzufügen |
 | E101 | Interne Dependency existiert nicht | Library vor Executable definieren |
 
@@ -242,6 +243,7 @@ Keine speziellen Anpassungen für GUI-Typ.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.4** | **2026-12-26** | **CMakeCraft v0.21.0: Übersetzungen des Targets nach den Externals ([Translations.md](Translations.md))** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.19.0: E108 für den fehlenden Source-Pfad (vorher E001)** |
 | **1.0.2** | **2026-12-26** | **CMakeCraft v0.18.0: W113 (keine Sources) und W114 (PCH-Header) statt W101** |
 | **1.0.1** | **2026-10-09** | **CMakeCraft v0.10.0: `{version}` in DEFINES steht für die Version des Targets** |

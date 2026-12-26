@@ -2,7 +2,7 @@
 # ========================
 # Unified error handling for the entire build system
 #
-# Version: 1.1.8
+# Version: 1.1.9
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -35,6 +35,10 @@
 #   W4xx - Apps (Warnings)
 #   W5xx - System externals (Warnings)
 #   W6xx-W9xx - Phase tests (cmake/buildSystemTest/ only)
+#
+# Changes v1.1.9 (CMakeCraft v0.21.0):
+#   - Catalog: new E110, E111 and E506 (translations); E108 also covers a
+#     translation file
 #
 # Changes v1.1.8 (CMakeCraft v0.20.0):
 #   - Catalog: E004 also covers a field of the wrong type
@@ -131,8 +135,12 @@ include_guard(GLOBAL)
             E105 - compile_options on an INTERFACE library
             E106 - Source package: library cannot be described in plain CMake
             E107 - documentation.doxygen: Doxyfile not found
-            E108 - Path does not exist (library, executable, package)
+            E108 - Path does not exist (library, executable, package,
+                   translation file)
             E109 - Package: library of headers_of has no public headers
+            E110 - Target has translations but does not use Qt6
+            E111 - Translation file: name is not <name>_<language>.ts, or
+                   given twice
 
         E2xx - Externals
             E201 - Fetched external: no target in registry
@@ -176,6 +184,8 @@ include_guard(GLOBAL)
             E503 - find_package() failed (package not found / no config accepted)
             E504 - Package found, but not all requested components
             E505 - No package with a compatible version
+            E506 - Translations: Qt has no lrelease or no
+                   qtbase_<language>.qm
 
     Example:
         cmake_fatal("E001" "Executable 'MyApp': Required field 'name' missing")

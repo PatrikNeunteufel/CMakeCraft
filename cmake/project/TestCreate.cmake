@@ -2,7 +2,7 @@
 # ===============================
 # Creates test targets from prepared Context
 #
-# Version: 1.1.2
+# Version: 1.2.0
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -25,12 +25,17 @@
 # Used by:
 #   - Tests.cmake
 #
+# Changes v1.2.0 (CMakeCraft v0.21.0):
+#   - Translations of the test and of its source_from executable
+#     (<Target>_TRANSLATIONS, Translations.cmake)
+#
 # Changes v1.1.2 (CMakeCraft v0.18.0):
 #   - No source files is W113 (was W101)
 
 include_guard(GLOBAL)
 
 include("${CMAKECRAFT_DIR}/project/TestDiscover.cmake")
+include("${CMAKECRAFT_DIR}/project/Translations.cmake")
 
 # ==============================================================================
 # _create_test_target - Main Creation Function
@@ -298,7 +303,13 @@ function(_create_test_target CTX)
         
         dbg(${DBG_RARE} "    External: ${_ext} applied" ID TESTS)
     endforeach()
-    
+
+    # ==========================================================================
+    # Translations (<Target>_TRANSLATIONS in Source.cmake)
+    # ==========================================================================
+
+    _craft_apply_translations(${_name} "${_source_from}")
+
     # ==========================================================================
     # Preprocessor Definitions
     # ==========================================================================

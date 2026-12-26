@@ -1,12 +1,12 @@
 # AppCreate.cmake — Dokumentation
 
-> **Version:** 1.0.6  
+> **Version:** 1.0.7  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung  
 > **Zielgruppe:** Build-System-Entwickler  
 > **Modul:** [cmake/project/AppCreate.cmake](../../../../../cmake/project/AppCreate.cmake)  
-> **Modul-Version:** 1.1.1  
+> **Modul-Version:** 1.2.0  
 > **Basiert auf:** ModuleDoc v0.5  
 > **Sprache:** Deutsch  
 > **English:** [AppCreate.md](../../../../en/guide/module/project/AppCreate.md)
@@ -67,6 +67,7 @@ Das `AppCreate`-Modul ist verantwortlich für die **Erstellung aller CMake-Targe
 | `CompilerOptions.cmake` | Modul | Compiler-Einstellungen |
 | `Orchestrator.cmake` | Modul | External-Integration |
 | `TestDiscover.cmake` | Modul | Testfälle einzeln anmelden (`discover`) |
+| `Translations.cmake` | Modul | Übersetzungen einbauen (`<Target>_TRANSLATIONS`) |
 
 ---
 
@@ -308,7 +309,7 @@ Interne Hilfsfunktion zur Erstellung eines einzelnen Test-Targets.
 **CTest-Registrierung:** Die Labels sind der App-Name, gefolgt von `LABELS`. Ohne `DISCOVER` meldet die Funktion
 einen CTest-Test `TARGET_NAME` mit `TIMEOUT`, Labels und bei `PARALLEL` = `FALSE` `RUN_SERIAL` an; mit `DISCOVER`
 ruft sie `_craft_discover_tests(TARGET_NAME FRAMEWORK TIMEOUT <Labels> PARALLEL)` aus
-[TestDiscover.cmake](TestDiscover.md) auf (`cmake/project/AppCreate.cmake:818-849`).
+[TestDiscover.cmake](TestDiscover.md) auf (`cmake/project/AppCreate.cmake:841-872`).
 
 ---
 
@@ -557,6 +558,7 @@ int main() {
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.7** | **2026-12-26** | **CMakeCraft v0.21.0: Übersetzungen von Core, Runner und App-Tests ([Translations.md](Translations.md))** |
 | **1.0.6** | **2026-12-26** | **CMakeCraft v0.18.0: W114 für den PCH-Header (vorher W402), W113 für den Test ohne Sources (vorher W403) — § 4.1, § 4.3, § 8.3** |
 | **1.0.5** | **2026-12-16** | **E307 aus § 4.3 und § 8.2 entfernt: seit CMakeCraft v0.16.1 nicht mehr ausgelöst (kein Skript eines Frameworks nötig)** |
 | **1.0.4** | **2026-12-16** | **_create_app_test_target(): neuer Parameter DISCOVER — mit `tests.targets[].discover` wird jeder Testfall ein eigener CTest-Test (`_craft_discover_tests()`, TestDiscover.cmake); Key TESTS_TARGET_{n}_DISCOVER (§ 4.3), E307 (§ 4.3, § 8.2) (CMakeCraft v0.16.0)** |

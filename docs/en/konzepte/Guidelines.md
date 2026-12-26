@@ -1,6 +1,6 @@
 # Guidelines — CMake Build System
 
-> **Version:** 1.0.8  
+> **Version:** 1.0.9  
 > **Date:** 2026-12-26  
 > **Type:** Standard  
 > **Status:** Stable  
@@ -119,11 +119,11 @@ include_guard(GLOBAL)
 | Area | Prefix | Description |
 |---------|--------|--------------|
 | JSON/parsing | `E0xx` | E001-E007, E010, E012, E013 |
-| Target creation | `E1xx` | E101, E102, E104-E109 |
+| Target creation | `E1xx` | E101, E102, E104-E111 |
 | Externals | `E2xx` | E201-E203, E213-E216, E218-E221 |
 | Tests | `E3xx` | E301-E305, E308 |
 | AppContainer | `E4xx` | E401-E407 |
-| System externals | `E5xx` | E502-E505 |
+| System externals | `E5xx` | E502-E506 |
 | Deprecation | `W0xx` | — |
 | Configuration | `W1xx` | W101-W104, W109-W114 |
 | Tools/setup | `W2xx` | W201, W202 |
@@ -489,6 +489,7 @@ Check before code review:
 
 | Version | Date | Changes |
 |---------|-------|------------|
+| **1.0.9** | **2026-12-26** | **CMakeCraft v0.21.0: §3.3 with E110, E111 and E506** |
 | **1.0.8** | **2026-12-26** | **CMakeCraft v0.19.0: §3.3 with E006, E007, E108 and E109** |
 | **1.0.7** | **2026-12-26** | **CMakeCraft v0.18.0: §3.3 with W113, W114, W306 and W404, without E400; one meaning per code** |
 | **1.0.6** | **2026-12-26** | **CMakeCraft v0.17.0: §3.3 with E308 (`source_from`); E301–E305 with one meaning each for `tests[]` and app tests** |

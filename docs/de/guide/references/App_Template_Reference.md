@@ -302,7 +302,7 @@ Das Build-System setzt automatisch:
 
 | Define | Bedingung | Beschreibung |
 |--------|-----------|--------------|
-| `APP_WINDOWS_GUI` | Windows und `runner.type = "GUI"` oder `"WINDOW"` | `main.cpp` nimmt `WinMain` (`AppCreate.cmake:389`) |
+| `APP_WINDOWS_GUI` | Windows und `runner.type = "GUI"` oder `"WINDOW"` | `main.cpp` nimmt `WinMain` (`AppCreate.cmake:400`) |
 
 Für `CONSOLE` setzt das Build-System kein Define; `main.cpp` nimmt dann `main`.
 
@@ -352,7 +352,7 @@ target_link_libraries(MyApp PRIVATE MyApp.Core)
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
-| **1.0.1** | **2026-11-09** | **An den Code angeglichen: Vorlage unter `templates/App/`; Testlayout `tests/<type>/<Name>/` wie in der Vorlage; Define `APP_WINDOWS_GUI` statt `APP_GUI`/`APP_CONSOLE` (`AppCreate.cmake:385`); §8 mit den Targets `MyApp.Core`, `MyApp`, `MyApp.<TestName>`** |
+| **1.0.1** | **2026-11-09** | **An den Code angeglichen: Vorlage unter `templates/App/`; Testlayout `tests/<type>/<Name>/` wie in der Vorlage; Define `APP_WINDOWS_GUI` statt `APP_GUI`/`APP_CONSOLE` (`AppCreate.cmake:396`); §8 mit den Targets `MyApp.Core`, `MyApp`, `MyApp.<TestName>`** |
 | 1.0.0 | 2025-12-26 | Release 1 (aus newCMake übernommen, `2e00db7`) |
 | 0.1.1 | 2025-12-18 | PCH Suchpfad-Priorität dokumentiert |
 | 0.1.0 | 2025-12-17 | Initial mit korrekter Struktur (include/, src/, main/, pch/) |

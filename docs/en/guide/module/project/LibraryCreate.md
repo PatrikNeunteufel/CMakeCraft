@@ -1,6 +1,6 @@
 # LibraryCreate.cmake — Module Documentation
 
-> **Version:** 1.0.4  
+> **Version:** 1.0.5  
 > **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In Development (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [LibraryCreate.md](../../../../de/guide/module/project/LibraryCreate.md)  
 > **Module:** [`cmake/project/LibraryCreate.cmake`](../../../../../cmake/project/LibraryCreate.cmake)  
-> **Module Version:** 1.1.2
+> **Module Version:** 1.2.0
 
 ---
 
@@ -241,6 +241,7 @@ link options, source and PCH properties, each also `INTERFACE_*`) before and aft
 | Code | Condition | Solution |
 |------|-----------|----------|
 | E108 | Source path does not exist | Check/create the path |
+| E110, E111, E506 | Translations (`<Target>_TRANSLATIONS`) | See [Translations.md](Translations.md) §4 |
 | E101 | Internal dependency does not exist | Check the library order |
 | E105 | `compile_options` on an INTERFACE library | Move the flags to a STATIC library or remove them |
 
@@ -265,6 +266,7 @@ link options, source and PCH properties, each also `INTERFACE_*`) before and aft
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.5** | **2026-12-26** | **CMakeCraft v0.21.0: translations of the target after the externals ([Translations.md](Translations.md))** |
 | **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: E108 for the missing source path (was E001)** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.2 with W113 and W114 (both were W101)** |
 | **1.0.2** | **2026-11-07** | **CMakeCraft v0.14.0: COMPILE_OPTIONS (PRIVATE, after `apply_compiler_options`, E105 for INTERFACE); description for source packages (`CRAFT_LIB_*`, `CRAFT_EXT_*`); module version 1.1.0** |

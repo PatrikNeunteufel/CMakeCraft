@@ -1,6 +1,6 @@
 # Errors.cmake — Module Documentation
 
-> **Version:** 1.0.5  
+> **Version:** 1.0.6  
 > **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In development (pre-release)  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Errors.md](../../../../de/guide/module/core/Errors.md)  
 > **Module:** [`cmake/core/Errors.cmake`](../../../../../cmake/core/Errors.cmake)  
-> **Module Version:** 1.1.8
+> **Module Version:** 1.1.9
 
 ---
 
@@ -327,6 +327,7 @@ E5xx (system externals), W4xx (apps) and W5xx (system externals). The system han
 are dropped. Codes that nothing raises are marked there as "currently not raised": E103,
 E217, W001, W002, W105–W108, W301. Since module 1.1.6 (CMakeCraft v0.18.0)
 every W1xx and W4xx code has one meaning there, since 1.1.7 (v0.19.0) E001 and E002 too; E400 is noted as no longer raised.
+Since 1.1.9 (v0.21.0) it lists E110, E111 and E506 (translations).
 
 ---
 
@@ -390,6 +391,7 @@ endfunction()
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.6** | **2026-12-26** | **CMakeCraft v0.21.0: catalog with E110, E111 and E506** |
 | **1.0.5** | **2026-12-26** | **CMakeCraft v0.20.0: catalog — E004 also names the wrong type** |
 | **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: §6.4 — catalog with E006, E007, E108 and E109, E001 and E002 with one meaning each; codes of Validation.cmake corrected** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.4 — catalog with W113, W114, W306, W404, E004 extended, E400 no longer raised; line numbers of the catalog removed, they shift with every entry; module version brought up to date** |

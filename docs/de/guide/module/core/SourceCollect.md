@@ -1,6 +1,6 @@
 # SourceCollect.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.2  
+> **Version:** 1.1.0  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [SourceCollect.md](../../../../en/guide/module/core/SourceCollect.md)  
 > **Modul:** [`cmake/core/SourceCollect.cmake`](../../../../../cmake/core/SourceCollect.cmake)  
-> **Modul-Version:** 1.0.2
+> **Modul-Version:** 1.1.0
 
 ---
 
@@ -84,6 +84,7 @@ Explizite Source-Kontrolle als Standard, mit flexiblen Modi für verschiedene An
 | Inlines | `_INLINES` | .inl | Inline-Implementierungen |
 | Impl | `_IMPL` | .impl | PIMPL-Details |
 | Modules | `_MODULES` | .ixx, .cppm, .mpp | C++20 Module (experimentell) |
+| Übersetzungen | `_TRANSLATIONS` | .ts | Qt-Übersetzungen, nur aus Source.cmake (seit v0.21.0, §5.4) |
 
 ### 3.3 Verarbeitungsfluss
 
@@ -321,6 +322,19 @@ collect_files(_generated
 list(APPEND ${TARGET}_SOURCES ${_generated})
 ```
 
+### 5.4 Mit Übersetzungen (Qt)
+
+```cmake
+set(${TARGET}_TRANSLATIONS
+    "${CMAKE_CURRENT_LIST_DIR}/../translations/myapp_de.ts"
+)
+```
+
+Ein relativer Pfad zählt ab dem Ordner der Source.cmake. `_collect_sources_from_cmake()` legt die Liste nur ab (globale
+Property `CRAFT_TRANSLATIONS_<Target>`); geprüft und eingebaut wird sie nach den Externals des Ziels, siehe
+[Translations.md](../project/Translations.md). Im Modus `glob` wird Source.cmake nicht gelesen, dort gibt es keine
+Übersetzungen.
+
 ---
 
 ## 6. Verwendungsbeispiele
@@ -418,6 +432,7 @@ collect_files(_all DIRECTORY "${_dir}" ...)  # Besser: Explizit listen!
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.0** | **2026-12-26** | **CMakeCraft v0.21.0: Liste `_TRANSLATIONS` (§3.2, neuer §5.4)** |
 | **1.0.2** | **2026-12-26** | **CMakeCraft v0.19.0: `collect_files()` ohne Pflichtargument ist E007 (vorher E001)** |
 | **1.0.1** | **2026-12-26** | **CMakeCraft v0.18.0: leere Source.cmake ist in jedem Modus W111 (vorher W101 bei `explicit`); den Modus prüft Solution.cmake (E004)** |
 | **1.0.0** | **2025-12-26** | **Release 1 (aus newCMake übernommen, `2e00db7`)** |

@@ -1,6 +1,6 @@
 # Pakete schnüren und beziehen — Referenz
 
-> **Version:** 1.2.2  
+> **Version:** 1.2.3  
 > **Datum:** 2026-12-26  
 > **Typ:** Reference  
 > **Status:** Stabil  
@@ -214,7 +214,7 @@ target_link_libraries(ic_rechnung PRIVATE LumiKern::LumiKern)
 > Repo legt, dort `* -text`.
 
 Was ein Quellpaket nicht abbilden kann, bricht beim Konfigurieren mit **E106** ab: eine
-Bibliothek, die nicht `STATIC` ist, C++20-Module, eine Datei oder ein Include-Ordner außerhalb
+Bibliothek, die nicht `STATIC` ist, C++20-Module, Übersetzungen, eine Datei oder ein Include-Ordner außerhalb
 von `path` und `public_headers`, ein External wie oben.
 
 ---
@@ -427,6 +427,7 @@ nennen jede versuchte Quelle mit Grund.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.2.3** | **2026-12-26** | **CMakeCraft v0.21.0: E106 auch für eine Library mit Übersetzungen (§2.5)** |
 | **1.2.2** | **2026-12-26** | **CMakeCraft v0.20.0: E001 für eine leere Quelle, E004 für falsche Typen** |
 | **1.2.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006, E108 und E109 statt E001** |
 | **1.2.0** | **2026-11-07** | **CMakeCraft v0.14.0: Quellpaket einer Bibliothek (`library`, §2.5) mit erzeugtem `CMakeLists.txt`, `VERSION` und `SHA256SUMS`; `compile_options` für Bibliotheken (§6); E105, E106** |

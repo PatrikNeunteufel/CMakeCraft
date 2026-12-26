@@ -1,6 +1,6 @@
 # SourcePackage.cmake — Module Documentation
 
-> **Version:** 1.0.1  
+> **Version:** 1.0.2  
 > **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [SourcePackage.md](../../../../de/guide/module/project/SourcePackage.md)  
 > **Module:** [`cmake/project/SourcePackage.cmake`](../../../../../cmake/project/SourcePackage.cmake)  
-> **Module Version:** 1.0.1  
+> **Module Version:** 1.0.2  
 > **Phase:** 11 (Source Packages)
 
 ---
@@ -145,5 +145,6 @@ _create_source_package_target(PKG_JSON NAME)
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.21.0: E106 also for a library with translations** |
 | **1.0.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 for fields not allowed next to `library` (was E001)** |
 | **1.0.0** | **2026-11-07** | **Initial (CMakeCraft v0.14.0): source package of a STATIC library with generated plain CMakeLists.txt, carried-over local externals, E106** |

@@ -1,6 +1,6 @@
 # SourcePackage.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.1  
+> **Version:** 1.0.2  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** Aktiv  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [SourcePackage.md](../../../../en/guide/module/project/SourcePackage.md)  
 > **Modul:** [`cmake/project/SourcePackage.cmake`](../../../../../cmake/project/SourcePackage.cmake)  
-> **Modul-Version:** 1.0.1  
+> **Modul-Version:** 1.0.2  
 > **Phase:** 11 (Quellpakete)
 
 ---
@@ -161,5 +161,6 @@ die Vorgabe von CMake für GNU und Clang.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.2** | **2026-12-26** | **CMakeCraft v0.21.0: E106 auch für eine Library mit Übersetzungen** |
 | **1.0.1** | **2026-12-26** | **CMakeCraft v0.19.0: E006 für unzulässige Felder neben `library` (vorher E001)** |
 | **1.0.0** | **2026-11-07** | **Initial (CMakeCraft v0.14.0): Quellpaket einer STATIC-Bibliothek mit erzeugtem einfachem CMakeLists.txt, übertragenen lokalen Externals, E106** |

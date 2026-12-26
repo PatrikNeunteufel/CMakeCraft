@@ -3,7 +3,7 @@
 # ==============================================================================
 #
 # Project:      CMakeCraft (CMake Architecture V2)
-# Version:      0.20.0
+# Version:      0.21.0
 # Date:         2026-12-26
 #
 # Description:
@@ -24,11 +24,22 @@
 #   -DBUILD_TESTS=ON|OFF          Build project tests (default: OFF)
 #   -DRUN_BUILD_SYSTEM_TESTS=ON   Run phase tests (default: OFF; CMakeCraft
 #                                 repo itself: use preset "craft-selftest")
-#   -DTEST_PHASE=1..13            Specific phase(s) to test (default: all)
+#   -DTEST_PHASE=1..14            Specific phase(s) to test (default: all)
 #   -DDEBUG_MESSAGES=ON|OFF       Debug output on/off (default: ON)
 #   -DDEBUG_DEFAULT_LEVEL=1-5     Debug verbosity (default: 2)
 #
 # Changelog:
+#   v0.21.0 (2026-12-26): Translations of Qt programs. A target lists its .ts
+#                        files in Source.cmake, <Target>_TRANSLATIONS; lrelease
+#                        and rcc build them in as :/i18n/<name>_<language>.qm
+#                        together with :/i18n/qtbase_<language>.qm (texts of Qt
+#                        itself). Works for libraries, executables, apps and
+#                        tests; for a STATIC library the program calls
+#                        Q_INIT_RESOURCE(<Target>_i18n). New codes: E110 target
+#                        without Qt6, E111 file name without language or given
+#                        twice, E506 Qt without lrelease or catalog. Without
+#                        the list nothing changes. New: Translations.cmake,
+#                        phase 14.
 #   v0.20.0 (2026-12-26): Solution.json: every array, object and path field is
 #                        checked for its type (E004, names the place:
 #                        libraries[1].dependencies must be an array, got
@@ -392,7 +403,7 @@ if(RUN_BUILD_SYSTEM_TESTS)
         dbg(${DBG_COMMON} "Testing all completed phases" ID BUILD_TEST)
     endif()
 
-    foreach(_craft_phase RANGE 1 13)
+    foreach(_craft_phase RANGE 1 14)
         if("${TEST_PHASE}" STREQUAL "" OR "${_craft_phase}" IN_LIST TEST_PHASE)
             dbgspace(ID BUILD_TEST)
             include("${CMAKECRAFT_DIR}/buildSystemTest/phase${_craft_phase}.cmake")

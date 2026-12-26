@@ -1,6 +1,6 @@
 # Errors.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.5  
+> **Version:** 1.0.6  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [Errors.md](../../../../en/guide/module/core/Errors.md)  
 > **Modul:** [`cmake/core/Errors.cmake`](../../../../../cmake/core/Errors.cmake)  
-> **Modul-Version:** 1.1.8
+> **Modul-Version:** 1.1.9
 
 ---
 
@@ -326,7 +326,8 @@ Der Kopfkommentar der Funktionen nennt zusätzlich die Bereiche E3xx (Tests), E4
 E5xx (System Externals), W4xx (Apps) und W5xx (System Externals). E504 und E505 löst der System-Handler seit CMakeCraft v0.14.1 aus; E501 und W502
 entfallen. Codes, die nirgends ausgelöst werden, sind dort als „currently not raised“
 gekennzeichnet: E103, E217, W001, W002, W105–W108, W301. Seit Modul 1.1.6 (CMakeCraft v0.18.0) hat dort jeder W1xx- und
-W4xx-Code eine Bedeutung, seit 1.1.7 (v0.19.0) auch E001 und E002; E400 ist als nicht mehr ausgelöst vermerkt.
+W4xx-Code eine Bedeutung, seit 1.1.7 (v0.19.0) auch E001 und E002; E400 ist als nicht mehr ausgelöst vermerkt. Seit 1.1.9 (v0.21.0) stehen dort E110, E111 und E506
+(Übersetzungen).
 
 ---
 
@@ -390,6 +391,7 @@ endfunction()
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.6** | **2026-12-26** | **CMakeCraft v0.21.0: Katalog mit E110, E111 und E506** |
 | **1.0.5** | **2026-12-26** | **CMakeCraft v0.20.0: Katalog — E004 nennt auch den falschen Typ** |
 | **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: §6.4 — Katalog mit E006, E007, E108 und E109, E001 und E002 mit je einer Bedeutung; Codes von Validation.cmake berichtigt** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.4 — Katalog mit W113, W114, W306, W404, E004 erweitert, E400 nicht mehr ausgelöst; Zeilennummern des Katalogs entfernt, sie verschieben sich mit jedem Eintrag; Modul-Version nachgeführt** |

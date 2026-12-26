@@ -1,6 +1,6 @@
 # Getting Started – User Guide
 
-> **Version:** 1.0.11  
+> **Version:** 1.0.12  
 > **Date:** 2026-12-26  
 > **Type:** Guide  
 > **Status:** Stable  
@@ -120,7 +120,7 @@ cp ../CMakeCraft/CMakePresets.json .
 ```
 
 - `CMakeCraftBootstrap.cmake` — take it over unchanged.
-- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.20.0")`.
+- `cmakecraft.pin` — the CMakeCraft version as a Git tag, e.g. `set(CMAKECRAFT_VERSION "v0.21.0")`.
 - `CMakeLists.txt` — only adjust the name in `project(<Name> LANGUAGES NONE)`. The line is
   required (since v0.13.0, otherwise E005); CMakeCraft sets name and version from Solution.json.
 
@@ -935,6 +935,7 @@ cmake --build out/build/... --target help
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.12 | 2026-12-26 | CMakeCraft v0.21.0: pin example v0.21.0 |
 | 1.0.11 | 2026-12-26 | CMakeCraft v0.20.0: pin example v0.20.0 |
 | 1.0.10 | 2026-12-26 | CMakeCraft v0.19.0: pin example v0.19.0; §12.2 E108 instead of E001 |
 | 1.0.9 | 2026-12-26 | CMakeCraft v0.18.0: pin example v0.18.0; W111 and W113 instead of W101 |

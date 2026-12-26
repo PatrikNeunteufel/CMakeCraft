@@ -1,6 +1,6 @@
 # SourceCollect.cmake — Module Documentation
 
-> **Version:** 1.0.2  
+> **Version:** 1.1.0  
 > **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** In development (pre-release)  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [SourceCollect.md](../../../../de/guide/module/core/SourceCollect.md)  
 > **Module:** [`cmake/core/SourceCollect.cmake`](../../../../../cmake/core/SourceCollect.cmake)  
-> **Module Version:** 1.0.2
+> **Module Version:** 1.1.0
 
 ---
 
@@ -84,6 +84,7 @@ Explicit source control as the default, with flexible modes for different use ca
 | Inlines | `_INLINES` | .inl | Inline implementations |
 | Impl | `_IMPL` | .impl | PIMPL details |
 | Modules | `_MODULES` | .ixx, .cppm, .mpp | C++20 modules (experimental) |
+| Translations | `_TRANSLATIONS` | .ts | Qt translations, only from Source.cmake (since v0.21.0, §5.4) |
 
 ### 3.3 Processing Flow
 
@@ -321,6 +322,18 @@ collect_files(_generated
 list(APPEND ${TARGET}_SOURCES ${_generated})
 ```
 
+### 5.4 With Translations (Qt)
+
+```cmake
+set(${TARGET}_TRANSLATIONS
+    "${CMAKE_CURRENT_LIST_DIR}/../translations/myapp_de.ts"
+)
+```
+
+A relative path counts from the folder of Source.cmake. `_collect_sources_from_cmake()` only stores the list (global
+property `CRAFT_TRANSLATIONS_<Target>`); it is checked and built in after the externals of the target, see
+[Translations.md](../project/Translations.md). In mode `glob` Source.cmake is not read, so there are no translations.
+
 ---
 
 ## 6. Usage Examples
@@ -418,6 +431,7 @@ collect_files(_all DIRECTORY "${_dir}" ...)  # Better: list explicitly!
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.0** | **2026-12-26** | **CMakeCraft v0.21.0: list `_TRANSLATIONS` (§3.2, new §5.4)** |
 | **1.0.2** | **2026-12-26** | **CMakeCraft v0.19.0: `collect_files()` without a mandatory argument is E007 (was E001)** |
 | **1.0.1** | **2026-12-26** | **CMakeCraft v0.18.0: an empty Source.cmake is W111 in every mode (was W101 for `explicit`); Solution.cmake checks the mode (E004)** |
 | **1.0.0** | **2025-12-26** | **Release 1 (carried over from newCMake, `2e00db7`)** |

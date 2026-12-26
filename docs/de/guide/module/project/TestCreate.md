@@ -1,6 +1,6 @@
 # TestCreate.cmake — Modul-Dokumentation
 
-> **Version:** 1.1.5  
+> **Version:** 1.1.6  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [TestCreate.md](../../../../en/guide/module/project/TestCreate.md)  
 > **Modul:** [`cmake/project/TestCreate.cmake`](../../../../../cmake/project/TestCreate.cmake)  
-> **Modul-Version:** 1.1.2
+> **Modul-Version:** 1.2.0
 
 ---
 
@@ -56,7 +56,8 @@ Analog zu ExecutableCreate — aber mit Test-spezifischer Logik (Framework, CTes
 | Warnings.cmake | 1.0.0 | `apply_warnings` |
 | CompilerOptions.cmake | 1.3.0 | `apply_compiler_options` |
 | OutputDirs.cmake | 1.0.0 | `setup_output_dirs` |
-| SourceCollect.cmake | 1.0.2 | `collect_sources` |
+| SourceCollect.cmake | 1.1.0 | `collect_sources` |
+| Translations.cmake | 1.0.0 | `_craft_apply_translations` |
 | Orchestrator.cmake | 1.0.1 | `apply_external_to_target` |
 | TestDiscover.cmake | 1.1.1 | `_craft_discover_tests` (bei `discover`) |
 
@@ -235,7 +236,7 @@ ctest --output-on-failure           # Output bei Fehlern
 
 Ist `DISCOVER` gesetzt, ruft das Modul statt `add_test()` und `set_tests_properties()`
 `_craft_discover_tests(name framework timeout labels parallel)` aus [TestDiscover.cmake](TestDiscover.md) auf
-(`cmake/project/TestCreate.cmake:331-333`). Jeder Testfall wird ein CTest-Test `<name>: <Fall>`, gelistet beim
+(`cmake/project/TestCreate.cmake:342-344`). Jeder Testfall wird ein CTest-Test `<name>: <Fall>`, gelistet beim
 Start von ctest; `TIMEOUT`, `LABELS` und `RUN_SERIAL` gelten je Fall. catch2 und doctest listet
 CMakeCraft selbst auf ([TestDiscoverList.cmake](TestDiscoverList.md)); das External braucht kein Skript des
 Frameworks (seit v0.16.1).
@@ -275,6 +276,7 @@ Frameworks (seit v0.16.1).
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.1.6** | **2026-12-26** | **CMakeCraft v0.21.0: Übersetzungen des Tests und seines `source_from`-Executables ([Translations.md](Translations.md))** |
 | **1.1.5** | **2026-12-26** | **Modul-Versionen der Abhängigkeiten nachgeführt (CMakeCraft v0.19.0)** |
 | **1.1.4** | **2026-12-26** | **CMakeCraft v0.18.0: §7.2 W113 statt W101** |
 | **1.1.3** | **2026-12-26** | **CMakeCraft v0.17.0: E302 für das unbekannte Framework (vorher E301), E305 für den fehlenden Source-Pfad (vorher E303), E308 für `source_from` (vorher E302) — §4.1, §7.1** |

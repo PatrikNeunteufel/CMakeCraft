@@ -1,7 +1,7 @@
 # Qt6.cmake — Qt6 Package Hook
 
-> **Version:** 1.1.0  
-> **Date:** 2026-11-09  
+> **Version:** 1.2.0  
+> **Date:** 2026-12-26  
 > **Type:** ModuleDoc  
 > **Status:** Active  
 > **Based on:** ModuleDoc v0.5  
@@ -9,7 +9,7 @@
 > **Language:** English  
 > **German:** [Qt6_cmake.md](../../../../../../de/guide/module/externals/system/packages/Qt6_cmake.md)  
 > **Module:** [cmake/externals/system/packages/Qt6.cmake](../../../../../../../cmake/externals/system/packages/Qt6.cmake)  
-> **Module Version:** 1.1.0  
+> **Module Version:** 1.2.0  
 > **Phase:** 9 (System Externals)
 
 ---
@@ -173,6 +173,32 @@ _Qt6_configure_deployment(TARGET_NAME)
 | STATIC_LIBRARY | **No** (skipped) |
 | INTERFACE_LIBRARY | **No** (skipped) |
 | OBJECT_LIBRARY | **No** (skipped) |
+
+---
+
+### 2.6 _Qt6_configure_translations()
+
+Builds `.ts` files into a target as a resource (since 1.2.0, CMakeCraft v0.21.0).
+
+```cmake
+_Qt6_configure_translations(TARGET_NAME FILES...)
+```
+
+| Parameter | Type | Description |
+|-----------|-----|--------------|
+| `TARGET_NAME` | String | CMake target that links Qt6 |
+| `FILES` | List | Absolute paths `<name>_<language>.ts`, already checked |
+
+**Call:** not via `_Qt6_configure_target()` but from `_craft_apply_translations()`, which checks the list
+`<Target>_TRANSLATIONS` ([Translations.md](../../../project/Translations.md)).
+
+**Actions:**
+- `lrelease -nounfinished` per `.ts` when it has changed; output below `<build>/i18n/<Target>/`
+- Resource `:/i18n/<name>_<language>.qm` and, once per language, `:/i18n/qtbase_<language>.qm`; if `qtbase_pt_BR.qm`
+  is missing, `qtbase_pt.qm` is used
+- Name of the resource `<Target>_i18n` (characters other than letters, digits and `_` become `_`)
+
+**Errors:** E506 if the Qt installation lacks `lrelease` or Qt's own catalog.
 
 ---
 
@@ -411,6 +437,7 @@ export QT_ROOT=$HOME/Qt/6.8.0/gcc_64
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.2.0** | **2026-12-26** | **CMakeCraft v0.21.0: new §2.6 `_Qt6_configure_translations()`** |
 | **1.1.0** | **2026-11-09** | **`_Qt6_configure_entry_point()`: explicit entry point `WinMainCRTStartup` for Windows GUI programs (MSVC and clang); limitation 6.3** |
 | 1.0.0 | 2025-12-27 | Release: documented the windeployqt limitations with fetched externals |
 | 0.6.1 | 2025-12-21 | Fix: skip deployment for STATIC_LIBRARY |

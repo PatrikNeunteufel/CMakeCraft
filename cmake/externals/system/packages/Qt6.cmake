@@ -2,8 +2,8 @@
 # ==========================================
 # Qt6-specific configuration for system externals
 #
-# Version: 1.1.0
-# Date:    2026-11-09
+# Version: 1.2.0
+# Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
 #
@@ -16,11 +16,15 @@
 #   - _Qt6_configure_target(TARGET)    - Configure target (AUTOMOC etc.)
 #   - _Qt6_configure_entry_point(TARGET) - Explicit /ENTRY for Windows GUI (MSVC ABI)
 #   - _Qt6_configure_deployment(TARGET) - Setup deployment (windeployqt etc.)
+#   - _Qt6_configure_translations(TARGET FILES...) - *.ts as resource :/i18n
 #
 # Used by:
 #   - system/Handler.cmake
+#   - project/Translations.cmake (_Qt6_configure_translations)
 #
 # Changelog:
+#   v1.2.0 (2026-12-26): Translations: lrelease, resource :/i18n together with
+#                        qtbase_<language>.qm (E506 if Qt lacks a part)
 #   v1.1.0 (2026-11-09): Explicit entry point /ENTRY:WinMainCRTStartup for
 #                        Windows GUI executables (MSVC and clang, MSVC ABI);
 #                        removes lld-link "found both wWinMain and WinMain"
@@ -191,6 +195,123 @@ function(_Qt6_configure_entry_point TARGET_NAME)
     )
 
     dbg(${DBG_RARE} "  [Qt6] Entry point WinMainCRTStartup for GUI target ${TARGET_NAME}" ID EXTERNALS)
+endfunction()
+
+# ==============================================================================
+# _Qt6_configure_translations - Build *.ts files into a target
+# ==============================================================================
+#[[
+    _Qt6_configure_translations(TARGET_NAME FILES...)
+
+    <name>_<language>.ts --lrelease--> <name>_<language>.qm --rcc--> resource
+    of the target:
+
+        :/i18n/<name>_<language>.qm
+        :/i18n/qtbase_<language>.qm    (texts of Qt itself, once per language)
+
+    lrelease runs when a .ts file has changed. Unfinished texts are left out
+    (-nounfinished): the program shows the source text there.
+
+    The resource is named <Target>_i18n (characters other than letters, digits
+    and _ become _). In a STATIC library the linker drops it unless the program
+    calls Q_INIT_RESOURCE(<Target>_i18n).
+
+    Parameters:
+        TARGET_NAME - CMake target that links Qt6
+        FILES       - Absolute paths, checked by _craft_apply_translations()
+
+    Errors:
+        E506 - Qt has no lrelease or no qtbase_<language>.qm. Without them the
+               program would silently stay in the language of the source.
+]]
+function(_Qt6_configure_translations TARGET_NAME)
+    # Tools of the Qt that find_package(Qt6) found (Qt6_DIR is cached)
+    find_package(Qt6 QUIET COMPONENTS LinguistTools)
+    if(NOT TARGET Qt6::lrelease)
+        cmake_fatal("E506" "Target '${TARGET_NAME}' has translations, but this Qt has no lrelease "
+            "(package Qt6LinguistTools): ${Qt6_DIR}\n"
+            "Install the Qt Linguist tools of this Qt (Linux: e.g. qt6-tools-dev, qt6-l10n-tools).")
+    endif()
+
+    # Folder of Qt's own catalogs; Linux packages keep it below share/qt6
+    get_property(_prefix GLOBAL PROPERTY QT6_PREFIX)
+    set(_catalog_dirs "")
+    if(QT6_INSTALL_PREFIX AND QT6_INSTALL_TRANSLATIONS)
+        list(APPEND _catalog_dirs "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_TRANSLATIONS}")
+    endif()
+    list(APPEND _catalog_dirs "${_prefix}/translations")
+    list(REMOVE_DUPLICATES _catalog_dirs)
+
+    set(_dir "${CMAKE_BINARY_DIR}/i18n/${TARGET_NAME}")
+    file(MAKE_DIRECTORY "${_dir}")
+
+    set(_languages "")
+    set(_parts "")
+    set(_entries "")
+    foreach(_ts IN LISTS ARGN)
+        get_filename_component(_name "${_ts}" NAME_WLE)
+        string(REGEX MATCH "_([a-z][a-z][a-z]?(_[A-Z][A-Za-z]+)?)$" _match "${_name}")
+        set(_language "${CMAKE_MATCH_1}")
+
+        add_custom_command(
+            OUTPUT "${_dir}/${_name}.qm"
+            COMMAND Qt6::lrelease -silent -nounfinished "${_ts}" -qm "${_dir}/${_name}.qm"
+            DEPENDS "${_ts}"
+            COMMENT "[Qt6] ${_name}.ts -> ${_name}.qm"
+            VERBATIM
+        )
+        list(APPEND _parts "${_dir}/${_name}.qm")
+        string(APPEND _entries "    <file>${_name}.qm</file>\n")
+
+        if("${_language}" IN_LIST _languages)
+            continue()
+        endif()
+        list(APPEND _languages "${_language}")
+
+        # pt_BR: qtbase_pt_BR.qm, else qtbase_pt.qm (Qt searches the same way)
+        string(REGEX REPLACE "_.*$" "" _base_language "${_language}")
+        set(_catalog "")
+        foreach(_candidate IN ITEMS "${_language}" "${_base_language}")
+            foreach(_catalog_dir IN LISTS _catalog_dirs)
+                if(NOT _catalog AND EXISTS "${_catalog_dir}/qtbase_${_candidate}.qm")
+                    set(_catalog "${_catalog_dir}/qtbase_${_candidate}.qm")
+                endif()
+            endforeach()
+        endforeach()
+        if(NOT _catalog)
+            list(JOIN _catalog_dirs ", " _catalog_text)
+            cmake_fatal("E506" "Target '${TARGET_NAME}' has translations for '${_language}', but this Qt has no "
+                "qtbase_${_language}.qm (texts of Qt itself, e.g. of buttons). Searched in: ${_catalog_text}\n"
+                "Install the translations of this Qt (Linux: e.g. qt6-translations-l10n), or correct the "
+                "language in the file name: ${_ts}")
+        endif()
+        list(APPEND _parts "${_catalog}")
+        string(REPLACE "&" "&amp;" _catalog_xml "${_catalog}")
+        string(APPEND _entries "    <file alias=\"qtbase_${_language}.qm\">${_catalog_xml}</file>\n")
+    endforeach()
+
+    # Written only when the content changes, so rcc does not run each time
+    string(CONFIGURE "<RCC>\n  <qresource prefix=\"/i18n\">\n@_entries@  </qresource>\n</RCC>\n" _qrc @ONLY)
+    file(CONFIGURE OUTPUT "${_dir}/i18n.qrc" CONTENT "@_qrc@" @ONLY)
+
+    string(MAKE_C_IDENTIFIER "${TARGET_NAME}_i18n" _resource)
+    add_custom_command(
+        OUTPUT "${_dir}/qrc_i18n.cpp"
+        COMMAND Qt6::rcc --name "${_resource}" -o "${_dir}/qrc_i18n.cpp" "${_dir}/i18n.qrc"
+        DEPENDS ${_parts} "${_dir}/i18n.qrc"
+        COMMENT "[Qt6] Translations of ${TARGET_NAME}"
+        VERBATIM
+    )
+    set_source_files_properties("${_dir}/qrc_i18n.cpp" PROPERTIES
+        SKIP_AUTOGEN ON
+        SKIP_PRECOMPILE_HEADERS ON
+        SKIP_LINTING ON
+    )
+    # The .ts files themselves only appear in the IDE
+    target_sources(${TARGET_NAME} PRIVATE "${_dir}/qrc_i18n.cpp" ${ARGN})
+
+    list(JOIN _languages ", " _language_text)
+    dbg(${DBG_COMMON} "  [Qt6] Translations of ${TARGET_NAME}: ${_language_text} (resource ${_resource})" ID EXTERNALS)
 endfunction()
 
 # ==============================================================================

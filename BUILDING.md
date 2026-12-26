@@ -47,7 +47,7 @@ cmake --preset craft-selftest
 ```
 
 Das Preset ist Ninja + Clang + Debug mit `RUN_BUILD_SYSTEM_TESTS=ON`. Es lässt
-die **Phasentests 1–13** aus `cmake/buildSystemTest/` mitlaufen — sie prüfen das
+die **Phasentests 1–14** aus `cmake/buildSystemTest/` mitlaufen — sie prüfen das
 Build-System an sich selbst: JSON-Auswertung, Validierung, Target-Erzeugung,
 Externals aller drei Bezugswege, App-Container, Test-Targets.
 

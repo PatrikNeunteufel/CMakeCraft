@@ -2,7 +2,7 @@
 # =====================================
 # Creates executable targets from prepared Context
 #
-# Version: 1.0.2
+# Version: 1.1.0
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -23,6 +23,9 @@
 # Used by:
 #   - Executables.cmake
 #
+# Changes v1.1.0 (CMakeCraft v0.21.0):
+#   - Translations of the target (<Target>_TRANSLATIONS, Translations.cmake)
+#
 # Changes v1.0.2 (CMakeCraft v0.19.0):
 #   - Source path does not exist is E108 (was E001)
 #
@@ -30,6 +33,8 @@
 #   - No source files is W113, PCH header not found is W114 (both were W101)
 
 include_guard(GLOBAL)
+
+include("${CMAKECRAFT_DIR}/project/Translations.cmake")
 
 # ============================================================================
 # _create_executable_target - Creates CMake executable from Context
@@ -221,6 +226,12 @@ function(_create_executable_target CTX)
         dbg(${DBG_RARE} "    External: ${_ext} applied" ID EXECUTABLES)
     endforeach()
     
+    # --------------------------------------------------------------------------
+    # Translations (<Target>_TRANSLATIONS in Source.cmake)
+    # --------------------------------------------------------------------------
+
+    _craft_apply_translations(${_name})
+
     # --------------------------------------------------------------------------
     # Preprocessor Definitions
     # --------------------------------------------------------------------------

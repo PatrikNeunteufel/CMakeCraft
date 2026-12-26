@@ -1,6 +1,6 @@
 # Neues Projekt mit CMakeCraft — Bedienungsanleitung
 
-> **Version:** 1.5.6  
+> **Version:** 1.5.7  
 > **Datum:** 2026-12-26  
 > **Typ:** Guide  
 > **Status:** Entwurf  
@@ -102,7 +102,7 @@ In `cmakecraft.pin` die gewünschte CMakeCraft-Version (Git-Tag) eintragen — d
 **einzige** Ort, an dem die Build-System-Version steht:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.20.0")
+set(CMAKECRAFT_VERSION "v0.21.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
@@ -371,6 +371,7 @@ Mehr: [Getting_Started.md](Getting_Started.md) Abschnitt 12–13 · Debug-Ausgab
 
 ## Changelog
 
+- **1.5.7** (2026-12-26): Pin-Beispiel v0.21.0
 - **1.5.6** (2026-12-26): Pin-Beispiel v0.20.0
 - **1.5.5** (2026-12-26): Pin-Beispiel v0.19.0
 - **1.5.4** (2026-12-26): Pin-Beispiel v0.18.0

@@ -1,6 +1,6 @@
 # LibraryCreate.cmake — Modul-Dokumentation
 
-> **Version:** 1.0.4  
+> **Version:** 1.0.5  
 > **Datum:** 2026-12-26  
 > **Typ:** ModuleDoc  
 > **Status:** In Entwicklung (Pre-Release)  
@@ -9,7 +9,7 @@
 > **Sprache:** Deutsch  
 > **English:** [LibraryCreate.md](../../../../en/guide/module/project/LibraryCreate.md)  
 > **Modul:** [`cmake/project/LibraryCreate.cmake`](../../../../../cmake/project/LibraryCreate.cmake)  
-> **Modul-Version:** 1.1.2
+> **Modul-Version:** 1.2.0
 
 ---
 
@@ -241,6 +241,7 @@ Link-Options-, Source- und PCH-Properties, jeweils auch `INTERFACE_*`) vor und n
 | Code | Bedingung | Lösung |
 |------|-----------|--------|
 | E108 | Source-Pfad existiert nicht | Pfad prüfen/anlegen |
+| E110, E111, E506 | Übersetzungen (`<Target>_TRANSLATIONS`) | Siehe [Translations.md](Translations.md) §4 |
 | E101 | Interne Dependency existiert nicht | Library-Reihenfolge prüfen |
 | E105 | `compile_options` an einer INTERFACE Library | Flags an eine STATIC Library verlegen oder entfernen |
 
@@ -265,6 +266,7 @@ Link-Options-, Source- und PCH-Properties, jeweils auch `INTERFACE_*`) vor und n
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| **1.0.5** | **2026-12-26** | **CMakeCraft v0.21.0: Übersetzungen des Targets nach den Externals ([Translations.md](Translations.md))** |
 | **1.0.4** | **2026-12-26** | **CMakeCraft v0.19.0: E108 für den fehlenden Source-Pfad (vorher E001)** |
 | **1.0.3** | **2026-12-26** | **CMakeCraft v0.18.0: §6.2 mit W113 und W114 (vorher beide W101)** |
 | **1.0.2** | **2026-11-07** | **CMakeCraft v0.14.0: COMPILE_OPTIONS (PRIVATE, nach `apply_compiler_options`, E105 bei INTERFACE); Beschreibung für Quellpakete (`CRAFT_LIB_*`, `CRAFT_EXT_*`); Modul-Version 1.1.0** |

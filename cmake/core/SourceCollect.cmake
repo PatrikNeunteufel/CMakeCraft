@@ -2,7 +2,7 @@
 # ================================
 # Source file management for executables, libraries, and tests
 #
-# Version: 1.0.2
+# Version: 1.1.0
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -31,6 +31,11 @@
 #   - INLINES:   .inl (inline impl)
 #   - IMPL:      .impl (PIMPL details)
 #   - MODULES:   .ixx, .cppm, .mpp (C++20, experimental)
+#   - TRANSLATIONS: .ts (Qt; only from Source.cmake, see Translations.cmake)
+#
+# Changes v1.1.0 (CMakeCraft v0.21.0):
+#   - Source.cmake may set <Target>_TRANSLATIONS; kept in the global property
+#     CRAFT_TRANSLATIONS_<Target>
 #
 # Changes v1.0.2 (CMakeCraft v0.19.0):
 #   - collect_files() without DIRECTORY or EXTENSIONS is E007 (was E001)
@@ -99,6 +104,10 @@ endfunction()
         OUT_MODULES  - Mandatory: Output: C++20 module interface units
         OUT_INCLUDES - Mandatory: Output: Additional include paths
     
+    Also sets the global property CRAFT_TRANSLATIONS_<TARGET_NAME> to the
+    files of <Target>_TRANSLATIONS (absolute; a relative path counts from
+    SOURCE_DIR). _craft_apply_translations() reads it.
+
     Errors:
         E104 - Source.cmake not found
     
@@ -127,6 +136,7 @@ function(_collect_sources_from_cmake TARGET_NAME SOURCE_DIR OUT_SOURCES OUT_HEAD
     set(${TARGET_NAME}_IMPL "")
     set(${TARGET_NAME}_MODULES "")
     set(${TARGET_NAME}_INCLUDES "")
+    set(${TARGET_NAME}_TRANSLATIONS "")
     
     # Include Source.cmake (sets the variables)
     include("${_source_cmake}")
@@ -143,6 +153,14 @@ function(_collect_sources_from_cmake TARGET_NAME SOURCE_DIR OUT_SOURCES OUT_HEAD
     list(APPEND _extras ${${TARGET_NAME}_INLINES})
     list(APPEND _extras ${${TARGET_NAME}_IMPL})
     
+    # Translations: built in after the externals (Translations.cmake)
+    set(_translations "")
+    foreach(_ts IN LISTS ${TARGET_NAME}_TRANSLATIONS)
+        cmake_path(ABSOLUTE_PATH _ts BASE_DIRECTORY "${SOURCE_DIR}" NORMALIZE)
+        list(APPEND _translations "${_ts}")
+    endforeach()
+    set_property(GLOBAL PROPERTY CRAFT_TRANSLATIONS_${TARGET_NAME} "${_translations}")
+
     # Note: Validation for empty sources is done in collect_sources()
     # to allow proper fallback handling in auto mode
     

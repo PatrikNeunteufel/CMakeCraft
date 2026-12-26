@@ -67,13 +67,13 @@ Drei Dateien in den Projekt-Root kopieren — Vorlagen liegen unter
 `cmakecraft.pin` ist der einzige Ort, an dem die Build-System-Version steht:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.20.0")
+set(CMAKECRAFT_VERSION "v0.21.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
 
 Beim ersten Konfigurieren klont CMake diesen Tag nach
-`.externals/cmakecraft/v0.20.0/` und lädt von dort den Entry-Point
+`.externals/cmakecraft/v0.21.0/` und lädt von dort den Entry-Point
 `CMakeCraft.cmake`. Danach liegt alles im Cache und der Build ist offlinefähig.
 **Ein Versionswechsel ist eine geänderte Zeile im Pin** — kein Kopieren, kein
 Abgleichen, kein Submodule.
@@ -147,7 +147,7 @@ cmake --preset craft-selftest
 ```
 
 Das Preset konfiguriert mit `RUN_BUILD_SYSTEM_TESTS=ON` und lässt dabei die
-**Phasentests 1–13** mitlaufen: dreizehn Prüfungen, die das Build-System an sich
+**Phasentests 1–14** mitlaufen: vierzehn Prüfungen, die das Build-System an sich
 selbst durchmisst — JSON-Auswertung, Target-Erzeugung, Externals, App-Container,
 Tests, Pakete. Läuft das Konfigurieren fehlerfrei durch, ist das Build-System gesund.
 Einzelne Phase: zusätzlich `-DTEST_PHASE=5`.
@@ -174,7 +174,7 @@ Weitere Presets (Visual Studio, Ninja, MSVC/Clang, Linux) stehen in
 | `CMakeCraftPackage.cmake` | fertige Pakete beziehen, auch ohne CMakeCraft nutzbar |
 | `cmake/project/` | `Solution.json` → Targets: Libraries, Executables, Apps, Tests, Pakete, Doku-Ziel |
 | `cmake/externals/` | Orchestrator plus die Handler `local/`, `fetched/`, `system/`; PreFetch-/PostFetch-Hooks; Include-Definitionen |
-| `cmake/buildSystemTest/` | die Phasentests 1–13 |
+| `cmake/buildSystemTest/` | die Phasentests 1–14 |
 | `templates/` | Kopiervorlagen: `consumer/` (Bootstrap), `App/` (App-Container), `Source_*.cmake`, `Solution.json` |
 | `projects/`, `Solution.json` | die Demo-Solution |
 | `externals/` | Local Externals der Demo-Solution (doctest, glad, Lua-Header, calcext; BASS nur als Anleitung) |

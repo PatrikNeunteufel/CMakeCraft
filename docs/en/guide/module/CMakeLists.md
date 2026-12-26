@@ -1,7 +1,7 @@
 # CMakeLists.txt — Reference
 
-> **Version:** 1.0.5  
-> **Date:** 2026-12-16  
+> **Version:** 1.0.6  
+> **Date:** 2026-12-26  
 > **Type:** Reference  
 > **Status:** Stable  
 > **Target Audience:** All developers  
@@ -89,7 +89,7 @@ How a consumer obtains CMakeCraft (bootstrap fetch via `cmakecraft.pin`, develop
 | **Phase 10** | Packages (needs the targets above) |
 | **Phase 12** | Documentation: target `docs` from `documentation.doxygen` |
 | **Phase 7** | Tests (only with `BUILD_TESTS`); with `discover`, TestDiscover (phase 13) registers every test case on its own |
-| **Build system tests** | Phase tests 1–13 (only with `RUN_BUILD_SYSTEM_TESTS`) |
+| **Build system tests** | Phase tests 1–14 (only with `RUN_BUILD_SYSTEM_TESTS`) |
 | **Cleanup** | Clean up temporary variables |
 
 ### 2.2 Phase Numbers
@@ -118,6 +118,7 @@ How a consumer obtains CMakeCraft (bootstrap fetch via `cmakecraft.pin`, develop
 | **11** | Library `compile_options` & source package | LibraryCreate, SourcePackage | ✅ |
 | **12** | Documentation (Doxygen) | Documentation | ✅ |
 | **13** | Test cases one by one (`discover`) | TestDiscover, TestDiscoverList (from TestCreate and AppCreate) | ✅ |
+| **14** | Translations (Qt) | Translations, system/packages/Qt6 (from LibraryCreate, ExecutableCreate, AppCreate and TestCreate) | ✅ |
 
 ### Execution Order
 
@@ -133,7 +134,7 @@ How a consumer obtains CMakeCraft (bootstrap fetch via `cmakecraft.pin`, develop
  9. Packages         (Phase 10, 11) ← needs the targets above
 10. Documentation    (Phase 12) ← only with block documentation
 11. Tests            (Phase 7, 13) ← only with BUILD_TESTS; 13 = discover
-12. Phase tests 1–13            ← only with RUN_BUILD_SYSTEM_TESTS
+12. Phase tests 1–14            ← only with RUN_BUILD_SYSTEM_TESTS
 ```
 
 ---
@@ -363,10 +364,11 @@ The phase tests live under `cmake/buildSystemTest/` and run after the pipeline w
 | 11 | `phase11.cmake` | `compile_options` of libraries and source packages |
 | 12 | `phase12.cmake` | Target `docs` from `documentation.doxygen` |
 | 13 | `phase13.cmake` | Test cases one by one (`discover`; builds Catch2 and GoogleTest, takes a few minutes) |
+| 14 | `phase14.cmake` | Translations (`<Target>_TRANSLATIONS`; builds a small Qt project) |
 
 ### 7.2 Test Flags
 
-After a successful test each phase sets a cache flag, `PHASE1_TEST_PASSED` to `PHASE13_TEST_PASSED`:
+After a successful test each phase sets a cache flag, `PHASE1_TEST_PASSED` to `PHASE14_TEST_PASSED`:
 
 ```cmake
 set(PHASE1_TEST_PASSED TRUE CACHE BOOL "Phase 1 Test passed" FORCE)
@@ -421,7 +423,8 @@ CMakeCraft/
 │   │   ├── Apps.cmake, AppCollect.cmake, AppCreate.cmake
 │   │   ├── Packages.cmake, PackageBuild.cmake, SourcePackage.cmake
 │   │   ├── Documentation.cmake
-│   │   └── Tests.cmake, TestCollect.cmake, TestCreate.cmake, TestDiscover.cmake, TestDiscoverList.cmake
+│   │   ├── Tests.cmake, TestCollect.cmake, TestCreate.cmake, TestDiscover.cmake, TestDiscoverList.cmake
+│   │   └── Translations.cmake
 │   ├── externals/              ← externals system (phase 5, 6, 9, 10)
 │   │   ├── Orchestrator.cmake
 │   │   ├── core/Fetch.cmake
@@ -438,7 +441,7 @@ CMakeCraft/
 │   │       └── lua54/
 │   └── buildSystemTest/        ← build system tests
 │       ├── README.md
-│       └── phase1.cmake … phase13.cmake
+│       └── phase1.cmake … phase14.cmake
 ├── externals/                  ← local externals of the demo solution
 │   ├── bass/
 │   ├── calcext/
@@ -601,6 +604,7 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.6.0/gcc_64
 - [Tests.md](project/Tests.md)
 - [TestDiscover.md](project/TestDiscover.md)
 - [TestDiscoverList.md](project/TestDiscoverList.md)
+- [Translations.md](project/Translations.md)
 
 ### Build System Tests
 
@@ -619,6 +623,7 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.6.0/gcc_64
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.6** | **2026-12-26** | **CMakeCraft v0.21.0: phase 14 (Translations.cmake) and phase test 14** |
 | **1.0.5** | **2026-12-16** | **CMakeCraft v0.16.1: TestDiscoverList.cmake in phase 13, directory tree and see also** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.0: phase 13 (TestDiscover.cmake, field `discover`) and phase test 13; §7.2 names the success flags up to `PHASE13_TEST_PASSED` (still said 11)** |
 | **1.0.3** | **2026-11-26** | **CMakeCraft v0.15.0: phase 12 (Documentation.cmake, target `docs`) and phase test 12; section 5.9 new, tests now 5.10** |

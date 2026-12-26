@@ -3,7 +3,7 @@
 # Source package of one library - target package_<name> for an entry
 # { "name": ..., "library": ... } of "packages"
 #
-# Version: 1.0.1
+# Version: 1.0.2
 # Date:    2026-12-26
 # Status:  Release
 # Author:  CMake Architecture Team
@@ -35,6 +35,9 @@
 #
 # Used by:
 #   - Packages.cmake
+#
+# Changes v1.0.2 (CMakeCraft v0.21.0):
+#   - Library with translations is E106 (they need the Qt build step)
 #
 # Changes v1.0.1 (CMakeCraft v0.19.0):
 #   - A field not allowed together with "library" is E006 (was E001)
@@ -338,6 +341,11 @@ function(_create_source_package_target PKG_JSON NAME)
 
     if(_modules)
         cmake_fatal("E106" "Source package '${NAME}': library '${_lib}' has C++20 module units - not supported in a source package")
+    endif()
+
+    get_property(_translations GLOBAL PROPERTY CRAFT_TRANSLATIONS_${_lib})
+    if(_translations)
+        cmake_fatal("E106" "Source package '${NAME}': library '${_lib}' has translations (${_lib}_TRANSLATIONS) - not supported in a source package")
     endif()
 
     _json_get_string_or_default("${PKG_JSON}" "archive" "${NAME}-v{version}" _archive)

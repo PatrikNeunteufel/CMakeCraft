@@ -67,13 +67,13 @@ Copy three files into the project root — templates are in
 `cmakecraft.pin` is the only place that states the build system version:
 
 ```cmake
-set(CMAKECRAFT_VERSION "v0.20.0")
+set(CMAKECRAFT_VERSION "v0.21.0")
 set(CMAKECRAFT_GIT_URL "https://github.com/PatrikNeunteufel/CMakeCraft.git")
 set(CMAKECRAFT_FALLBACK_PATHS "../CMakeCraft")
 ```
 
 On the first configure, CMake clones this tag to
-`.externals/cmakecraft/v0.20.0/` and loads the entry point `CMakeCraft.cmake`
+`.externals/cmakecraft/v0.21.0/` and loads the entry point `CMakeCraft.cmake`
 from there. After that everything is cached and the build works offline.
 **Changing the version means changing one line in the pin** — no copying, no
 syncing, no submodule.
@@ -147,7 +147,7 @@ cmake --preset craft-selftest
 ```
 
 The preset configures with `RUN_BUILD_SYSTEM_TESTS=ON` and runs **phase tests
-1–13** along the way: thirteen checks with which the build system examines
+1–14** along the way: fourteen checks with which the build system examines
 itself — JSON evaluation, target creation, externals, app containers, tests,
 packages. If configuring completes without errors, the build system is healthy.
 For a single phase, add `-DTEST_PHASE=5`.
@@ -174,7 +174,7 @@ More presets (Visual Studio, Ninja, MSVC/Clang, Linux) are in
 | `CMakeCraftPackage.cmake` | consumes prebuilt packages, also usable without CMakeCraft |
 | `cmake/project/` | `Solution.json` → targets: libraries, executables, apps, tests, packages, documentation target |
 | `cmake/externals/` | orchestrator plus the handlers `local/`, `fetched/`, `system/`; PreFetch/PostFetch hooks; include definitions |
-| `cmake/buildSystemTest/` | phase tests 1–13 |
+| `cmake/buildSystemTest/` | phase tests 1–14 |
 | `templates/` | templates to copy: `consumer/` (bootstrap), `App/` (app container), `Source_*.cmake`, `Solution.json` |
 | `projects/`, `Solution.json` | the demo solution |
 | `externals/` | local externals of the demo solution (doctest, glad, Lua headers, calcext; BASS as instructions only) |

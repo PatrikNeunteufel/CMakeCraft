@@ -1,7 +1,7 @@
 # Build System Tests — Phase Test Documentation
 
-> **Version:** 1.0.4  
-> **Date:** 2026-12-16  
+> **Version:** 1.0.5  
+> **Date:** 2026-12-26  
 > **Language:** English  
 > **German:** [buildSystemTest_README.md](../../../../de/guide/module/buildSystemTest/buildSystemTest_README.md)
 
@@ -32,7 +32,7 @@ The build system tests validate the correct functioning of all CMake modules. Ea
 CMakeCraft.cmake  (after the pipeline)
      │
      └── if(RUN_BUILD_SYSTEM_TESTS)          ← Default OFF
-             │   foreach 1..13, filtered by TEST_PHASE
+             │   foreach 1..14, filtered by TEST_PHASE
              │
              ├── phase1.cmake  → Core modules
              ├── phase2.cmake  → Solution
@@ -46,7 +46,8 @@ CMakeCraft.cmake  (after the pipeline)
              ├── phase10.cmake → Packages, archive externals
              ├── phase11.cmake → compile_options per library, source packages
              ├── phase12.cmake → target docs (Doxygen)
-             └── phase13.cmake → test cases one by one (discover)
+             ├── phase13.cmake → test cases one by one (discover)
+             └── phase14.cmake → translations (Qt)
 
 Files: cmake/buildSystemTest/phase<n>.cmake
 ```
@@ -70,6 +71,7 @@ Files: cmake/buildSystemTest/phase<n>.cmake
 | [Phase11_doc.md](Phase11_doc.md) | 11 | compile_options per library, source package, E105, E106 |
 | [Phase12_doc.md](Phase12_doc.md) | 12 | Target `docs` from `documentation.doxygen`, W202, E107 |
 | [Phase13_doc.md](Phase13_doc.md) | 13 | Test cases one by one (`discover`), placeholders, names with `;`, `,`, `[` |
+| [Phase14_doc.md](Phase14_doc.md) | 14 | Translations (`<Target>_TRANSLATIONS`, Qt) |
 
 ---
 
@@ -98,7 +100,7 @@ Files: cmake/buildSystemTest/phase<n>.cmake
 | Flag | Default | Description |
 |------|---------|-------------|
 | `RUN_BUILD_SYSTEM_TESTS` | OFF | Enable build system tests (in the CMakeCraft repo: preset `craft-selftest`) |
-| `TEST_PHASE` | "" (all) | Test specific phase(s) (`1`–`13`, list separated by `;`); only takes effect with `RUN_BUILD_SYSTEM_TESTS=ON` |
+| `TEST_PHASE` | "" (all) | Test specific phase(s) (`1`–`14`, list separated by `;`); only takes effect with `RUN_BUILD_SYSTEM_TESTS=ON` |
 | `BUILD_TESTS` | OFF | Enable project tests (for phase 7/8) |
 
 ### Examples
@@ -157,6 +159,7 @@ Each phase sets a cache flag on success:
 | 11 | `PHASE11_TEST_PASSED` |
 | 12 | `PHASE12_TEST_PASSED` |
 | 13 | `PHASE13_TEST_PASSED` |
+| 14 | `PHASE14_TEST_PASSED` |
 
 ---
 
@@ -172,6 +175,7 @@ Each phase sets a cache flag on success:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.5** | **2026-12-26** | **CMakeCraft v0.21.0: phase 14 (translations)** |
 | **1.0.4** | **2026-12-16** | **CMakeCraft v0.16.1: phase 13 with names containing `;`, `,`, `[` and catch2 without `Catch.cmake` (instead of E307)** |
 | **1.0.3** | **2026-12-16** | **CMakeCraft v0.16.0: phase 13 (test cases one by one, `discover`)** |
 | **1.0.2** | **2026-11-26** | **CMakeCraft v0.15.0: phase 12 (target `docs`, Doxygen)** |
